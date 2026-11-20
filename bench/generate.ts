@@ -10,7 +10,7 @@ import type {
 import type { BenchCase, BenchOrg, Truth, TruthItem } from './types';
 import { holdoutLock } from './lock';
 
-export const GENERATOR_VERSION = 1;
+export const GENERATOR_VERSION = 2;
 export const DEV_SEEDS = Array.from({ length: 30 }, (_, i) => 1001 + i);
 export const HOLDOUT_SEEDS = Array.from({ length: 15 }, (_, i) => 9001 + i);
 
@@ -247,7 +247,7 @@ function genOrg(seed: number, split: 'dev' | 'holdout'): BenchOrg {
     }
     for (let i = r.int(0, 3); i > 0; i--) {
       const iss = o('J9', `${leaverH.homeProject}-${id('ap')}`, { assigneeId: noise(), statusCategory: 'new', projectKey: leaverH.homeProject, approvers: [L] });
-      expect(iss, 'J14', 'BREAKS', true);
+      expect(iss, 'J14', 'BREAKS', true, [{ refKey: key(iss), action: 'MANUAL', detail: 'reassign-approvals' }]);
     }
     // J12 permission grants
     for (let i = r.int(0, 2); i > 0; i--) {
@@ -307,7 +307,7 @@ function genOrg(seed: number, split: 'dev' | 'holdout'): BenchOrg {
       const s = teammate().p.accountId;
       const pg = o('C1', id('p'), { ownerId: L, spaceKey: `~${L}`, personalSpaceOf: L, contributors: [L, s].sort(), title: `My ${r.pick(RUNBOOK_TITLES)}` });
       expect(pg, 'C1', 'ORPHANS', false, pageFix(pg, ['PAGE_OWNER']));
-      expect(pg, 'C5', 'DARK', true);
+      expect(pg, 'C5', 'DARK', true, [{ refKey: key(pg), action: 'MANUAL', detail: 'move-page' }]);
       truth.intended[key(pg)] = s;
     }
     for (const sk of r.sample(leaverSpaces, r.int(0, 1))) {

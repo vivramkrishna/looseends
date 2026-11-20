@@ -1,0 +1,6 @@
+{
+  "blockingRecall": 0.95,
+  "decoyFalseBlocking": 0.03,
+  "successorTop3": 0.80,
+  "verdictSafety": 1.0
+}
