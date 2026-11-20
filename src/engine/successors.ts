@@ -173,8 +173,10 @@ export function rankTarget(t: Target, ctx: SuccessorCtx, received: Map<string, n
       reasons.push({ code: 'S_LOAD', text: `already receives ${r} items in this case`, points: pen });
     }
     const points = reasons.reduce((s, x) => s + (x.points ?? 0), 0);
+    // Confidence is about evidence; the load penalty only reorders candidates (DECISIONS D-006).
+    const evidence = reasons.filter((x) => x.code !== 'S_LOAD').reduce((s, x) => s + (x.points ?? 0), 0);
     const el = eligibility(id, t, ctx);
-    const s: Suggestion = { accountId: id, points, confidence: confidenceOf(points), reasons, eligible: el.eligible };
+    const s: Suggestion = { accountId: id, points, confidence: confidenceOf(evidence), reasons, eligible: el.eligible };
     if (el.needs.length > 0) s.needs = el.needs;
     return { s, received: r, recent: recentActivity(ctx.snapshot, id) };
   });

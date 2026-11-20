@@ -141,8 +141,10 @@ function issueRules(obj: OwnedObject, ctx: RuleCtx): RawFinding[] {
       'AUTO', fields.map((f) => self(obj, 'USER_FIELD', f))));
   }
   if ((obj.approvers ?? []).includes(L)) {
-    out.push(finding(obj, 'J14', 'BREAKS', 35, { code: 'R_PENDING_APPROVAL', text: 'waiting for the leaver to approve', factRef: `obj:${key}.approvers` },
-      'REPORT', fields.map((f) => self(obj, 'USER_FIELD', f))));
+    // Fixed by the approver user field when it is one (J10), else by hand (DECISIONS D-007).
+    out.push(fields.length > 0
+      ? finding(obj, 'J14', 'BREAKS', 35, { code: 'R_PENDING_APPROVAL', text: 'waiting for the leaver to approve', factRef: `obj:${key}.approvers` }, 'AUTO', fields.map((f) => self(obj, 'USER_FIELD', f)))
+      : finding(obj, 'J14', 'BREAKS', 35, { code: 'R_PENDING_APPROVAL', text: 'waiting for the leaver to approve', factRef: `obj:${key}.approvers` }, 'MANUAL', [self(obj, 'MANUAL', 'reassign-approvals')]));
   }
   return out;
 }
@@ -179,7 +181,7 @@ function pageRules(obj: OwnedObject, ctx: RuleCtx): RawFinding[] {
     const dup = out.find((f) => f.mode === 'DARK');
     const reason: Reason = { code: 'R_PERSONAL_SPACE', text: 'in the leaver\'s personal space, which may be deleted with them', points: 0, factRef: `obj:${key}.personalSpaceOf` };
     if (dup) dup.reasons.push(reason);
-    else out.push(finding(obj, 'C5', 'DARK', 25, { code: reason.code, text: reason.text, factRef: reason.factRef }, 'REPORT', []));
+    else out.push(finding(obj, 'C5', 'DARK', 25, { code: reason.code, text: reason.text, factRef: reason.factRef }, 'MANUAL', [self(obj, 'MANUAL', 'move-page')]));
   }
   const contributors = obj.contributors ?? [];
   if (contributors.length > 0 && contributors.every((c) => c === L)) {
