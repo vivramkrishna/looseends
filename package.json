@@ -1,0 +1,35 @@
+{
+  "name": "looseends",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Loose Ends: find every loose end before someone leaves (Atlassian Forge app)",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "bench": "tsx bench/run.ts --split dev",
+    "bench:holdout": "tsx bench/run.ts --split holdout --gate",
+    "bench:report": "tsx bench/run.ts --split all --report",
+    "bench:generate": "tsx bench/generate.ts",
+    "check:holdout": "tsx bench/check-holdout.ts",
+    "forge:lint": "forge lint",
+    "deploy:dev": "forge deploy -e development",
+    "deploy:prod": "forge deploy -e production"
+  },
+  "devDependencies": {
+    "@types/node": "^22.18.12",
+    "eslint": "^9.38.0",
+    "fast-check": "^4.3.0",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.46.2",
+    "vitest": "^3.2.4",
+    "yaml": "^2.8.1"
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "_note": "SYNTHETIC sample for the Loose Ends demo (label DEMO). Structure is a best guess until spike S12 records a real export. {{LEAVER_ACCOUNT_ID}} is replaced at download time.",
+  "cloud": true,
+  "rules": [
+    {
+      "id": 910001,
+      "name": "Auto-triage new payment incidents",
+      "state": "ENABLED",
+      "authorAccountId": "557058:00000000-0000-4000-8000-000000000001",
+      "actor": { "type": "ACCOUNT_ID", "value": "{{LEAVER_ACCOUNT_ID}}" },
+      "trigger": { "component": "TRIGGER", "type": "jira.issue.event.trigger:created", "value": { "eventKey": "jira:issue_created" } },
+      "components": [
+        { "component": "CONDITION", "type": "jira.jql.condition", "value": "project = LEOPS AND issuetype = Incident" },
+        { "component": "ACTION", "type": "jira.issue.edit", "value": { "operations": [{ "field": { "type": "NAME", "value": "priority" }, "value": { "type": "NAME", "value": "High" } }] } }
+      ],
+      "ruleScope": { "resources": ["ari:cloud:jira:00000000-0000-4000-8000-000000000000:project/10000"] }
+    },
+    {
+      "id": 910002,
+      "name": "Weekly stale ticket nudge",
+      "state": "ENABLED",
+      "authorAccountId": "557058:00000000-0000-4000-8000-000000000001",
+      "actor": { "type": "ACCOUNT_ID", "value": "{{LEAVER_ACCOUNT_ID}}" },
+      "trigger": { "component": "TRIGGER", "type": "jira.jql.scheduled", "value": { "jql": "updated < -7d AND statusCategory != Done" } },
+      "components": [
+        { "component": "ACTION", "type": "jira.issue.comment", "value": { "comment": "This ticket has not moved for a week." } }
+      ],
+      "ruleScope": { "resources": [] }
+    },
+    {
+      "id": 910003,
+      "name": "Route payments bugs",
+      "state": "ENABLED",
+      "authorAccountId": "557058:00000000-0000-4000-8000-000000000001",
+      "actor": { "type": "ACCOUNT_ID", "value": "557058:00000000-0000-4000-8000-000000000002" },
+      "trigger": { "component": "TRIGGER", "type": "jira.issue.event.trigger:created" },
+      "components": [
+        { "component": "ACTION", "type": "jira.issue.assign", "value": { "assignee": { "type": "ACCOUNT_ID", "value": "{{LEAVER_ACCOUNT_ID}}" } } }
+      ],
+      "ruleScope": { "resources": ["ari:cloud:jira:00000000-0000-4000-8000-000000000000:project/10000"] }
+    },
+    {
+      "id": 910004,
+      "name": "Notify on Highest priority",
+      "state": "ENABLED",
+      "authorAccountId": "557058:00000000-0000-4000-8000-000000000001",
+      "actor": { "type": "ACCOUNT_ID", "value": "557058:00000000-0000-4000-8000-000000000002" },
+      "trigger": { "component": "TRIGGER", "type": "jira.issue.field.changed" },
+      "components": [
+        { "component": "ACTION", "type": "jira.issue.outgoing.email", "value": { "to": [{ "type": "ACCOUNT_ID", "value": "{{LEAVER_ACCOUNT_ID}}" }], "subject": "Highest priority issue" } }
+      ],
+      "ruleScope": { "resources": ["ari:cloud:jira:00000000-0000-4000-8000-000000000000:project/10000"] }
+    },
+    {
+      "id": 910005,
+      "name": "Close resolved after 14 days",
+      "state": "ENABLED",
+      "authorAccountId": "557058:00000000-0000-4000-8000-000000000001",
+      "actor": { "type": "ACCOUNT_ID", "value": "557058:00000000-0000-4000-8000-000000000002" },
+      "trigger": { "component": "TRIGGER", "type": "jira.jql.scheduled", "value": { "jql": "status = Resolved AND updated < -14d" } },
+      "components": [{ "component": "ACTION", "type": "jira.issue.transition", "value": { "destinationStatus": { "type": "NAME", "value": "Closed" } } }],
+      "ruleScope": { "resources": [] }
+    }
+  ]
+}

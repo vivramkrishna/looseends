@@ -1,0 +1,124 @@
+// Executor orchestration (plan §12.3–12.5). No Forge imports: adapters do the HTTP, this file
+// enforces approval, idempotency, drift safety and read-back verification.
+import type { ActionType, PlanItem } from '../../shared/types';
+
+export type PrecheckResult =
+  | { status: 'ok'; before?: unknown }
+  | { status: 'already-done' }
+  | { status: 'drifted'; now?: string }
+  | { status: 'error'; message: string };
+
+export interface Adapter {
+  precheck(item: PlanItem): Promise<PrecheckResult>;
+  apply(item: PlanItem): Promise<void>;
+  verify(item: PlanItem): Promise<boolean>;
+  undo?(item: PlanItem): Promise<void>;
+}
+
+export type Phase = 'precheck' | 'apply' | 'verify' | 'undo';
+
+export interface ExecStore {
+  /** True when an apply for this plan item was already recorded (unique key plan_item_id + phase). */
+  hasApplied(itemId: string): Promise<boolean>;
+  record(itemId: string, phase: Phase, ok: boolean, detail?: string): Promise<void>;
+}
+
+export interface RunOptions {
+  verifyTries?: number;
+  sleep?: (ms: number) => Promise<void>;
+}
+
+const NO_WRITE: readonly ActionType[] = ['KEEP', 'NOT_NEEDED', 'MANUAL'];
+/** Undo of these puts the leaver back as owner, which Jira refuses for inactive accounts (V7). */
+export const UNDO_NEEDS_ACTIVE_LEAVER: readonly ActionType[] = ['FILTER_OWNER', 'DASHBOARD_OWNER', 'PROJECT_LEAD', 'COMPONENT_LEAD', 'ISSUE_ASSIGNEE', 'USER_FIELD', 'PAGE_OWNER'];
+
+const realSleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+async function verifyWithRetry(adapter: Adapter, item: PlanItem, opts: RunOptions): Promise<boolean> {
+  const tries = opts.verifyTries ?? 3;
+  const sleep = opts.sleep ?? realSleep;
+  for (let i = 0; i < tries; i++) {
+    if (await adapter.verify(item)) return true;
+    if (i < tries - 1) await sleep(1000);
+  }
+  return false;
+}
+
+export async function executeItem(
+  item: PlanItem, adapters: Partial<Record<ActionType, Adapter>>, store: ExecStore, opts: RunOptions = {},
+): Promise<PlanItem> {
+  if (item.state !== 'APPROVED') return item; // rule 3: no write without approval
+  if (NO_WRITE.includes(item.action)) return item;
+  const adapter = adapters[item.action];
+  if (!adapter) return { ...item, state: 'FAILED', error: `No adapter for ${item.action}` };
+
+  if (await store.hasApplied(item.id)) {
+    // Idempotency (I-6): never apply twice; finish the verify that may have been interrupted.
+    const ok = await verifyWithRetry(adapter, item, opts);
+    await store.record(item.id, 'verify', ok);
+    return ok ? { ...item, state: 'VERIFIED' } : { ...item, state: 'FAILED', error: 'Applied earlier but the change is not visible' };
+  }
+
+  let pre: PrecheckResult;
+  try { pre = await adapter.precheck(item); } catch (e) { pre = { status: 'error', message: String((e as Error).message ?? e) }; }
+  await store.record(item.id, 'precheck', pre.status === 'ok', pre.status);
+  if (pre.status === 'already-done') return { ...item, state: 'SKIPPED', error: 'already done' };
+  if (pre.status === 'drifted') return { ...item, state: 'SKIPPED', error: `changed by someone else since the scan${pre.now ? `: now ${pre.now}` : ''}` };
+  if (pre.status === 'error') return { ...item, state: 'FAILED', error: pre.message };
+
+  try {
+    await adapter.apply(item);
+  } catch (e) {
+    await store.record(item.id, 'apply', false, String((e as Error).message ?? e));
+    return { ...item, state: 'FAILED', error: String((e as Error).message ?? e) };
+  }
+  await store.record(item.id, 'apply', true);
+  const ok = await verifyWithRetry(adapter, item, opts);
+  await store.record(item.id, 'verify', ok);
+  const next: PlanItem = { ...item, state: ok ? 'VERIFIED' : 'FAILED' };
+  if (pre.before !== undefined) next.before = pre.before;
+  if (!ok) next.error = 'The write went through but a fresh read does not show it yet';
+  return next;
+}
+
+export interface BatchResult { items: PlanItem[]; done: boolean }
+
+/** One client-driven step: approved items in order, at most `max` writes or `budgetMs`. */
+export async function executeStep(
+  items: PlanItem[], adapters: Partial<Record<ActionType, Adapter>>, store: ExecStore,
+  opts: RunOptions & { max?: number; budgetMs?: number; now?: () => number } = {},
+): Promise<BatchResult> {
+  const now = opts.now ?? Date.now;
+  const start = now();
+  const max = opts.max ?? 10;
+  const out = [...items].sort((a, b) => a.order - b.order);
+  let n = 0;
+  for (let i = 0; i < out.length; i++) {
+    const it = out[i]!;
+    if (it.state !== 'APPROVED' || NO_WRITE.includes(it.action)) continue;
+    if (n >= max || now() - start > (opts.budgetMs ?? 12_000)) return { items: out, done: false };
+    out[i] = await executeItem(it, adapters, store, opts);
+    n++;
+  }
+  return { items: out, done: true };
+}
+
+export async function undoItem(
+  item: PlanItem, adapters: Partial<Record<ActionType, Adapter>>, store: ExecStore, leaverActive: boolean,
+): Promise<PlanItem> {
+  if (item.state !== 'VERIFIED') return item;
+  if (UNDO_NEEDS_ACTIVE_LEAVER.includes(item.action) && !leaverActive) {
+    return { ...item, error: 'Not possible: the original owner is deactivated. Pick another owner instead.' };
+  }
+  const adapter = adapters[item.action];
+  if (!adapter?.undo) return { ...item, error: 'This change cannot be undone automatically.' };
+  await adapter.undo(item);
+  const back = await adapter.precheck(item);
+  await store.record(item.id, 'undo', back.status === 'ok', back.status);
+  return back.status === 'ok' ? { ...item, state: 'UNDONE' } : { ...item, error: 'Undo sent but a fresh read does not show the original state' };
+}
+
+/** Page owner change must not change the page body (I-12). */
+export function pageOwnerVerified(to: string, before: { bodyHash: string }, after: { ownerId?: string; bodyHash: string }): boolean {
+  return after.ownerId === to && after.bodyHash === before.bodyHash;
+}
