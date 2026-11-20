@@ -1,0 +1,32 @@
+# Failures
+
+Append-only. Wrong behaviour → root cause → fix → measured effect.
+
+### F-001 (2026-11-20) Well-evidenced successors defaulted to "needs walkthrough"
+- **Behaviour:** dev benchmark, REST + GRAPH: "needs walkthrough" precision 0.470 (118/251). 51 C1 rows and 43 J3 rows proposed a walkthrough although the intended successor had a co-author or share tie.
+- **Root cause:** the load penalty (−0.5 per item over 10) was part of the points used for confidence, so a busy successor fell below 4 points.
+- **Fix:** confidence uses evidence points only; ranking keeps the penalty (D-006).
+- **Effect:** dev walkthrough precision 0.470 → 0.682 (118/173); recall unchanged 1.000 (118/118); top-3 unchanged 0.975.
+
+### F-002 (2026-11-20) Report-only blocking findings could not be resolved without skipping the owner move
+- **Behaviour:** dev verdict scenarios with everything verified reached READY in only 24 of 1,200 scenarios; 83 cases stayed NOT READY on "dark (medium)".
+- **Root cause:** C5 (personal-space page) and J14 (pending approval) had no fix action; only "Keep as is" on the row cleared them, and that also cancels the row's PAGE_OWNER move.
+- **Fix:** both get a MANUAL fix action the admin attests (D-007).
+- **Effect:** READY scenarios 24 → 492 of 1,200 on dev; verdict safety stayed 1.000.
+
+### F-003 (2026-11-20) Automation "assign" and "notify" hits classified as plain references
+- **Behaviour:** unit test on the sample export: rules 910003/910004 came out as `references` instead of `assigns`/`notifies`.
+- **Root cause:** the classifier used the nearest `type` key, which was the value wrapper `{type: "ACCOUNT_ID"}` inside the action.
+- **Fix:** use the nearest enclosing type that matches assign/notify/condition (D-019).
+- **Effect:** sample export yields the 4 expected findings (2 BREAKS, 1 MISROUTES, 1 STALE).
+
+### F-004 (2026-11-20) Severity reasons pointed at facts that may not exist
+- **Behaviour:** I-4 property test failed: `R_USED_BY` pointed at `obj:<filter>.usedBy` when the link was only recorded on the dashboard's `uses`; `R_PRIVATE_USED` pointed at an absent `shares`.
+- **Fix:** point at the edge that exists (the consumer's `uses`, else the filter's `usedBy`).
+- **Effect:** I-4 passes (150 random snapshots) plus a unit test for the `usedBy`-only case.
+
+### F-005 (2026-11-20) Benchmark counted an attested automation check as unsafe READY
+- **Behaviour:** dev verdict safety 0.999 (1199/1200).
+- **Root cause:** the scenario dropped the automation export, had the admin attest "checked by hand", but the truth still counted the planted rule as unfixed: a dishonest attestation.
+- **Fix:** scenarios model honest attestations (D-015); the limitation is stated in BENCHMARK.md. Engine unchanged.
+- **Effect:** 1.000 (1200/1200) with 492 READY scenarios.
