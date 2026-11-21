@@ -14,7 +14,7 @@ interface Found {
   counts: { toFix: number; done: number; manual: number };
   override?: GateOverride;
 }
-interface View { admin: boolean; configured: boolean; issueKey: string; verdict?: string | null; consolePath?: string; found?: Found }
+interface View { admin: boolean; configured: boolean; issueKey: string; verdict?: string | null; consolePath?: string; found?: Found; suggestedLeaverId?: string }
 
 const LOZENGE: Record<string, 'success' | 'removed' | 'moved'> = { READY: 'success', NOT_READY: 'removed', CANNOT_DETERMINE: 'moved' };
 const label = (v?: string | null) => (v ? v.replace('_', ' ') : 'not scanned');
@@ -40,7 +40,7 @@ function Panel() {
 
   if (error) return <SectionMessage appearance="error"><Text>{error}</Text></SectionMessage>;
   if (!v) return <Spinner label="Loading" />;
-  if (!v.configured) return <Text>{`Not an offboarding ticket (${PRODUCT_NAME} is set up for other projects).`}</Text>;
+  if (!v.configured) return <Text>{`Not an offboarding ticket (${PRODUCT_NAME} is set up for other projects or work types).`}</Text>;
   if (!v.admin) {
     return (
       <Inline space="space.100" alignBlock="center">
@@ -51,14 +51,15 @@ function Panel() {
   }
   const open = () => v.consolePath && router.navigate(v.consolePath);
   if (!v.found) {
+    const who = leaverId ?? v.suggestedLeaverId;
     return (
       <Stack space="space.100">
         <Text>No offboarding case for this ticket yet.</Text>
-        <UserPicker label="Who is leaving?" name="leaver" onChange={(u: { id?: string; accountId?: string } | undefined) => setLeaver(u?.id ?? u?.accountId)} />
+        <UserPicker label="Who is leaving?" name="leaver" {...(v.suggestedLeaverId ? { defaultValue: v.suggestedLeaverId } : {})} onChange={(u: { id?: string; accountId?: string } | undefined) => setLeaver(u?.id ?? u?.accountId)} />
         <Label labelFor="lastDay">Last day (optional)</Label>
         <DatePicker id="lastDay" placeholder="Pick a date" onChange={(d: string) => setLastDay(d || undefined)} />
         <ButtonGroup>
-          <Button appearance="primary" isDisabled={busy || !leaverId} onClick={() => act(() => call('panel.start', { leaverId, ...(lastDay ? { lastDay } : {}) }))}>Start case</Button>
+          <Button appearance="primary" isDisabled={busy || !who} onClick={() => act(() => call('panel.start', { leaverId: who, ...(lastDay ? { lastDay } : {}) }))}>Start case</Button>
           {v.consolePath && <Button onClick={open}>Open {PRODUCT_NAME}</Button>}
         </ButtonGroup>
       </Stack>

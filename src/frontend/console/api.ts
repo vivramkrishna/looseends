@@ -33,6 +33,7 @@ export interface CaseView {
   attestations: Partial<Record<SurfaceId, Attestation>>;
   activityNote?: string;
   runbook?: { pageId: string; spaceKey: string; url?: string };
+  runbookSpaceDefault?: string;
   automation?: AutomationScan;
   automationCompare?: { resolved: Array<{ ruleId: string; kind: string }>; remaining: Array<{ ruleId: string; kind: string }>; at: string };
   override?: GateOverride;
@@ -40,7 +41,8 @@ export interface CaseView {
   graph?: { ok: boolean; reason?: string };
 }
 
-export interface InitData { me: string; settings: Settings; seed?: SeedState; seedComplete: boolean; seedCaseId?: string }
+export interface GraphTest { ok: boolean; at: string; detail: string }
+export interface InitData { me: string; settings: Settings; seed?: SeedState; seedComplete: boolean; seedCaseId?: string; graphTest?: GraphTest }
 export interface LiveCheck { rows: Array<Expected & { found: boolean; moved: boolean }>; extra: Array<{ surface: SurfaceId; id: string; title: string; mode: string }>; foundCount: number; movedCount: number; expectedCount: number; coverage: Coverage[] }
 
 export const api = {
@@ -73,6 +75,7 @@ export const api = {
   refreshVerdict: (caseId: string) => call<{ verdict: { value: string; reasons: Reason[] } }>('verdict.refresh', { caseId }),
   audit: (caseId?: string) => call<{ entries: AuditEntry[] }>('audit.list', caseId ? { caseId } : {}),
   verifyAudit: () => call<ChainCheck>('audit.verify'),
+  graphTest: () => call<{ status: GraphTest }>('graph.test'),
   saveSettings: (s: Partial<Settings>) => call<{ settings: Settings }>('settings.save', s as Record<string, unknown>),
   seedStep: () => call<{ seed: SeedState; caseId?: string }>('seed.step'),
   seedRemove: () => call<{ done: boolean; log: string[] }>('seed.remove'),

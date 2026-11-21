@@ -104,6 +104,31 @@ function Demo({ init, reload, open }: { init: InitData; reload: () => Promise<vo
   );
 }
 
+/** First-run checklist (plan §16.1) until the admin closes it. */
+function FirstRun({ init, cases, reloadInit }: { init: InitData; cases: CaseRow[]; reloadInit: () => Promise<void> }) {
+  const s = init.settings;
+  if (s.firstRunHidden) return null;
+  const steps: Array<[boolean, string]> = [
+    [init.seedComplete, 'Load the demo data (below) and open the demo case'],
+    [cases.some((c) => !c.isDemo), 'Start a case for someone who is leaving'],
+    [!!s.offboardingProjects?.length, 'Settings: name your offboarding project (the ticket panel, the gate and auto-start use it)'],
+    [init.graphTest?.ok === true, 'Optional, Settings: test the Teamwork Graph (better successor suggestions)'],
+  ];
+  return (
+    <SectionMessage appearance={steps.every(([d]) => d) ? 'success' : 'information'} title={`Getting started with ${PRODUCT_NAME}`}>
+      <Stack space="space.050">
+        {steps.map(([done, text], i) => (
+          <Inline key={String(i)} space="space.100" alignBlock="center">
+            <Lozenge appearance={done ? 'success' : 'default'}>{done ? 'done' : `step ${i + 1}`}</Lozenge>
+            <Text>{text}</Text>
+          </Inline>
+        ))}
+        <Inline><Button appearance="subtle" onClick={async () => { await api.saveSettings({ firstRunHidden: true }); await reloadInit(); }}>Hide this</Button></Inline>
+      </Stack>
+    </SectionMessage>
+  );
+}
+
 function Cases({ init, reloadInit }: { init: InitData; reloadInit: () => Promise<void> }) {
   const [cases, setCases] = useState<CaseRow[]>();
   const [open, setOpen] = useState<string>();
@@ -116,6 +141,7 @@ function Cases({ init, reloadInit }: { init: InitData; reloadInit: () => Promise
   return (
     <Stack space="space.300">
       {error && <SectionMessage appearance="error"><Text>{error}</Text></SectionMessage>}
+      {cases && <FirstRun init={init} cases={cases} reloadInit={reloadInit} />}
       {!cases ? <Spinner label="Loading cases" /> : cases.length === 0 ? (
         <EmptyState header="No cases yet" description="Load the demo data to see a full case on objects you own, or start a case for someone who is leaving." />
       ) : (
@@ -259,42 +285,67 @@ function BenchmarkTab({ init }: { init: InitData }) {
   );
 }
 
+type Draft = { taskProject?: string; offboardingProjects?: string; offboardingIssueTypes?: string; leaverField?: string; runbookSpaceKey?: string; retentionDays?: string };
+
 function SettingsTab({ init, reloadInit }: { init: InitData; reloadInit: () => Promise<void> }) {
   const [error, setError] = useState<string>();
-  const [draft, setDraft] = useState<{ taskProject?: string; offboardingProjects?: string }>({});
+  const [draft, setDraft] = useState<Draft>({});
+  const [testing, setTesting] = useState(false);
   const save = async (patch: Parameters<typeof api.saveSettings>[0]) => {
     setError(undefined);
     try { await api.saveSettings(patch); await reloadInit(); } catch (e) { setError(errText(e)); }
   };
   const s = init.settings;
+  const list = (t?: string) => (t ?? '').split(',').map((x) => x.trim()).filter(Boolean);
+  const field = (key: keyof Draft, label: string, placeholder: string, toPatch: (t: string) => Parameters<typeof api.saveSettings>[0]) => (
+    <Stack space="space.050">
+      <Label labelFor={key}>{label}</Label>
+      <Inline space="space.050">
+        <Textfield id={key} placeholder={placeholder} onChange={(e) => { const t = e.target.value; setDraft((d) => ({ ...d, [key]: t })); }} />
+        <Button isDisabled={draft[key] === undefined} onClick={() => save(toPatch(draft[key] ?? ''))}>Save</Button>
+      </Inline>
+    </Stack>
+  );
+  const g = init.graphTest;
   return (
     <Stack space="space.200">
       {error && <SectionMessage appearance="error"><Text>{error}</Text></SectionMessage>}
+      <Heading as="h3">Offboarding tickets</Heading>
+      {field('offboardingProjects', 'Offboarding projects (comma-separated keys; empty = all)', s.offboardingProjects?.join(', ') || 'all projects', (t) => ({ offboardingProjects: list(t).map((x) => x.toUpperCase()) }))}
+      {field('offboardingIssueTypes', 'Offboarding work types (names or ids, comma-separated; empty = all)', s.offboardingIssueTypes?.join(', ') || 'all work types', (t) => ({ offboardingIssueTypes: list(t) }))}
+      {field('leaverField', 'User field naming the person leaving (field id)', s.leaverField || 'e.g. customfield_10050', (t) => ({ leaverField: t.trim() }))}
+      <Inline space="space.100" alignBlock="center">
+        <Toggle id="autoStart" isChecked={s.autoStart === true} onChange={() => save({ autoStart: !s.autoStart })} />
+        <Label labelFor="autoStart">Open a case when an offboarding ticket naming the person is created (needs the project and the field above)</Label>
+      </Inline>
+      <Heading as="h3">Cases</Heading>
+      <UserPicker label="Default successor (gets a small bonus in suggestions)" name="defaultSuccessor"
+        onChange={(u: { id?: string; accountId?: string } | undefined) => { const id = u?.id ?? u?.accountId; if (id) void save({ defaultSuccessor: id }); }} />
+      {s.defaultSuccessor && <Inline space="space.050" alignBlock="center"><Text>Current default successor:</Text><User accountId={s.defaultSuccessor} /></Inline>}
+      {field('runbookSpaceKey', 'Space for handover runbooks (key)', s.runbookSpaceKey || 'e.g. OPS', (t) => ({ runbookSpaceKey: t }))}
+      {field('taskProject', 'Project for walkthrough tasks when a case has no ticket (key)', s.taskProject || 'e.g. OPS', (t) => ({ taskProject: t }))}
+      {field('retentionDays', 'Purge cases after this many days (0 = keep)', String(s.retentionDays ?? 365), (t) => ({ retentionDays: Number(t) }))}
       <Inline space="space.100" alignBlock="center">
         <Toggle id="checklist" isChecked={s.requireChecklist} onChange={() => save({ requireChecklist: !s.requireChecklist })} />
         <Label labelFor="checklist">The checklist must be ticked before a case can be READY</Label>
       </Inline>
       <Inline space="space.100" alignBlock="center">
-        <Toggle id="sweep" isChecked={s.sweepEnabled !== false} onChange={() => save({ sweepEnabled: s.sweepEnabled === false })} />
-        <Label labelFor="sweep">Run the orphan sweep every week</Label>
-      </Inline>
-      <Inline space="space.100" alignBlock="center">
         <Toggle id="knowledge" isChecked={s.blockOnCriticalKnowledge} onChange={() => save({ blockOnCriticalKnowledge: !s.blockOnCriticalKnowledge })} />
         <Label labelFor="knowledge">Critical "only they know it" items block READY</Label>
       </Inline>
-      <UserPicker label="Default successor (gets a small bonus in suggestions)" name="defaultSuccessor"
-        onChange={(u: { id?: string; accountId?: string } | undefined) => { const id = u?.id ?? u?.accountId; if (id) void save({ defaultSuccessor: id }); }} />
-      {s.defaultSuccessor && <Inline space="space.050" alignBlock="center"><Text>Current default successor:</Text><User accountId={s.defaultSuccessor} /></Inline>}
-      <Label labelFor="taskProject">Project for walkthrough tasks when a case has no ticket (key)</Label>
-      <Inline space="space.050">
-        <Textfield id="taskProject" placeholder={s.taskProject ?? 'e.g. OPS'} onChange={(e) => { const t = e.target.value; setDraft((d) => ({ ...d, taskProject: t })); }} />
-        <Button isDisabled={draft.taskProject === undefined} onClick={() => save({ taskProject: draft.taskProject ?? '' })}>Save</Button>
+      <Inline space="space.100" alignBlock="center">
+        <Toggle id="acceptance" isChecked={s.requireAcceptance === true} onChange={() => save({ requireAcceptance: !s.requireAcceptance })} />
+        <Label labelFor="acceptance">Execute waits until successors accept their items (Incoming handovers page)</Label>
       </Inline>
-      <Label labelFor="offboardingProjects">Projects whose tickets show the offboarding panel (comma-separated keys; empty = all)</Label>
-      <Inline space="space.050">
-        <Textfield id="offboardingProjects" placeholder={s.offboardingProjects?.join(', ') || 'all projects'} onChange={(e) => { const t = e.target.value; setDraft((d) => ({ ...d, offboardingProjects: t })); }} />
-        <Button isDisabled={draft.offboardingProjects === undefined} onClick={() => save({ offboardingProjects: (draft.offboardingProjects ?? '').split(',').map((x) => x.trim()).filter(Boolean) })}>Save</Button>
+      <Inline space="space.100" alignBlock="center">
+        <Toggle id="sweep" isChecked={s.sweepEnabled !== false} onChange={() => save({ sweepEnabled: s.sweepEnabled === false })} />
+        <Label labelFor="sweep">Run the orphan sweep every week</Label>
       </Inline>
+      <Heading as="h3">Teamwork Graph</Heading>
+      <Text>The graph adds co-authors and teammates to successor suggestions. It needs an org admin to approve the app's graph access; without it, suggestions use Jira and Confluence history only.</Text>
+      {g && <SectionMessage appearance={g.ok ? 'success' : 'warning'}><Text>{`${g.ok ? 'Working' : 'Not available'} (checked ${g.at.replace('T', ' ').slice(0, 16)} UTC): ${g.detail}`}</Text></SectionMessage>}
+      <Inline><Button isDisabled={testing} onClick={async () => { setTesting(true); setError(undefined); try { await api.graphTest(); await reloadInit(); } catch (e) { setError(errText(e)); } setTesting(false); }}>{testing ? 'Testing…' : 'Test the graph'}</Button></Inline>
+      {!s.firstRunHidden ? null : <Inline><Button appearance="subtle" onClick={() => save({ firstRunHidden: false })}>Show the getting-started card again</Button></Inline>}
     </Stack>
   );
 }

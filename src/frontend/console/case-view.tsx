@@ -493,7 +493,7 @@ function VerdictStep({ v, act, busy }: StepProps) {
 function HandoverStep({ v, act, busy, setStep }: StepProps) {
   const [space, setSpace] = useState<string>();
   const [csv, setCsv] = useState<{ caseCsv: string; auditCsv: string }>();
-  const key = space ?? v.runbook?.spaceKey ?? '';
+  const key = space ?? v.runbook?.spaceKey ?? v.runbookSpaceDefault ?? '';
   const noConfluence = !!v.snapshot?.coverage.find((c) => c.surface === 'C1')?.notApplicable;
   return (
     <Stack space="space.200">
@@ -501,7 +501,7 @@ function HandoverStep({ v, act, busy, setStep }: StepProps) {
       {!v.announced && <SectionMessage appearance="warning"><Text>This case is confidential: the runbook, ticket comments and walkthrough tasks wait until you press Announce (top of the case). Ownership moves are made quietly: no notification emails for reassigned work items.</Text></SectionMessage>}
       <Inline space="space.100" alignBlock="end">
         <Box xcss={{ width: '220px' }}>
-          <Textfield placeholder={v.runbook?.spaceKey ?? 'Space key, e.g. OPS'} onChange={(e) => { const t = e.target.value; setSpace(t.trim().toUpperCase()); }} />
+          <Textfield placeholder={v.runbook?.spaceKey ?? v.runbookSpaceDefault ?? 'Space key, e.g. OPS'} onChange={(e) => { const t = e.target.value; setSpace(t.trim().toUpperCase()); }} />
         </Box>
         <Button appearance="primary" isDisabled={!!busy || !key || noConfluence} onClick={() => act('Publishing the runbook', () => api.publishRunbook(v.case.id, key))}>{v.runbook ? 'Update runbook' : 'Publish runbook'}</Button>
       </Inline>

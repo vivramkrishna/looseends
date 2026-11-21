@@ -5,9 +5,12 @@ import type { AutomationScan, RowDecision, Settings, SurfaceId } from '../../sha
 import { confluenceAdapters } from '../executor/confluence';
 import { jiraAdapters } from '../executor/jira';
 import { adminOnly, cachedChecker, type ResolverRequest } from '../guard';
+import { isOffboardingTicket, ticketLeaver } from '../offboarding';
 import { graph, http, repo } from '../platform';
 import { removeStep, SEED_KEY, SEED_VERSION, type SeedState, seedStep } from '../seed';
 import { caseService, UserError } from '../service';
+import { userAri } from '../twg/client';
+import { PERSISTED_QUERIES } from '../twg/queries';
 import { startSweep, SWEEP_LAST, SWEEP_STATE, type SweepState, sweepStep } from '../sweep';
 
 const isAdmin = cachedChecker(async () => {
@@ -21,7 +24,7 @@ type Ctx = {
   accountId?: string;
   siteUrl?: string;
   localId?: string;
-  extension?: { issue?: { key?: string }; project?: { key?: string } };
+  extension?: { issue?: { key?: string; type?: string; typeId?: string }; project?: { key?: string } };
 };
 const resolver = new Resolver();
 
@@ -65,6 +68,7 @@ def('app.init', async (_p, svc, ctx) => {
   seed,
   seedComplete: !!seed?.done && (seed.version ?? 1) >= SEED_VERSION,
   seedCaseId: await repo.getKv<string>('seed:case'),
+  graphTest: await repo.getKv<{ ok: boolean; at: string; detail: string }>('graph:test'),
   };
 });
 
@@ -115,10 +119,15 @@ def('panel.view', async (_p, svc, ctx) => {
   if (!issueKey) return { error: 'No work item in context.' };
   const admin = !!ctx.accountId && (await isAdmin(ctx.accountId));
   const s = await svc.settings();
-  const configured = !s.offboardingProjects?.length || (!!projectKey && s.offboardingProjects.includes(projectKey));
+  const issue = ctx.extension?.issue;
+  const configured = isOffboardingTicket(s, projectKey, { ...(issue?.typeId ? { id: issue.typeId } : {}), ...(issue?.type ? { name: issue.type } : {}) });
   const found = configured ? await svc.caseForTicket(issueKey) : undefined;
   if (!admin) return { admin, configured, issueKey, verdict: found?.verdict?.value ?? found?.case.verdict ?? null };
-  return { admin, configured, issueKey, consolePath: consolePath(ctx), ...(found ? { found } : {}) };
+  let suggestedLeaverId: string | undefined;
+  if (configured && !found && s.leaverField) {
+    try { suggestedLeaverId = (await ticketLeaver(http, { ...s, offboardingProjects: [], offboardingIssueTypes: [] }, issueKey)).leaverId; } catch { /* field unreadable: the admin picks */ }
+  }
+  return { admin, configured, issueKey, consolePath: consolePath(ctx), ...(found ? { found } : {}), ...(suggestedLeaverId ? { suggestedLeaverId } : {}) };
 }, { open: true });
 def<{ leaverId: string; lastDay?: string }>('panel.start', async (p, svc, ctx) => {
   const issueKey = ctx.extension?.issue?.key;
@@ -137,6 +146,20 @@ def<{ caseId: string }>('verdict.refresh', async (p, svc) => ({ verdict: await s
 def<{ caseId?: string }>('audit.list', async (p, svc) => ({ entries: (await svc.auditLog(p.caseId)).slice(-500) }));
 def('audit.verify', async (_p, svc) => svc.verifyAudit());
 
+/** Settings → Graph status: run the teammates query for the admin and keep the result for the first-run card. */
+def('graph.test', async (_p, _svc, ctx) => {
+  const at = new Date().toISOString();
+  let status: { ok: boolean; at: string; detail: string };
+  try {
+    const r = await graph.custom('graph_test', PERSISTED_QUERIES.teammates, { userId: userAri(ctx.accountId ?? '') });
+    status = { ok: true, at, detail: `the graph answered (${r.rows.length} teammate row(s) for you)` };
+  } catch (e) {
+    status = { ok: false, at, detail: e instanceof Error ? e.message : String(e) };
+  }
+  await repo.setKv('graph:test', status);
+  return { status };
+});
+
 def<Partial<Settings>>('settings.save', async (p, svc) => {
   const allowed: Partial<Settings> = {};
   if (typeof p.requireChecklist === 'boolean') allowed.requireChecklist = p.requireChecklist;
@@ -145,6 +168,25 @@ def<Partial<Settings>>('settings.save', async (p, svc) => {
   if (typeof p.sweepEnabled === 'boolean') allowed.sweepEnabled = p.sweepEnabled;
   if (typeof p.taskProject === 'string') allowed.taskProject = p.taskProject.trim().toUpperCase().slice(0, 20);
   if (Array.isArray(p.offboardingProjects)) allowed.offboardingProjects = p.offboardingProjects.map((k) => String(k).trim().toUpperCase()).filter(Boolean).slice(0, 20);
+  if (Array.isArray(p.offboardingIssueTypes)) allowed.offboardingIssueTypes = p.offboardingIssueTypes.map((k) => String(k).trim().slice(0, 60)).filter(Boolean).slice(0, 20);
+  if (typeof p.leaverField === 'string') {
+    const f = p.leaverField.trim();
+    if (f && !/^customfield_\d+$/.test(f)) throw new UserError('The leaver field must be a field id like customfield_10050 (Jira settings → Work items → Fields).');
+    allowed.leaverField = f;
+  }
+  if (typeof p.autoStart === 'boolean') allowed.autoStart = p.autoStart;
+  if (typeof p.requireAcceptance === 'boolean') allowed.requireAcceptance = p.requireAcceptance;
+  if (typeof p.firstRunHidden === 'boolean') allowed.firstRunHidden = p.firstRunHidden;
+  if (typeof p.runbookSpaceKey === 'string') allowed.runbookSpaceKey = p.runbookSpaceKey.trim().toUpperCase().slice(0, 255);
+  if (p.retentionDays !== undefined) {
+    const d = Number(p.retentionDays);
+    if (!Number.isInteger(d) || (d !== 0 && (d < 30 || d > 3650))) throw new UserError('Keep cases for 30 to 3650 days, or 0 to keep them.');
+    allowed.retentionDays = d;
+  }
+  if (allowed.autoStart) {
+    const cur = { ...(await svc.settings()), ...allowed };
+    if (!cur.offboardingProjects?.length || !cur.leaverField) throw new UserError('Auto-start needs the offboarding project(s) and the leaver field set first.');
+  }
   return { settings: await svc.saveSettings(allowed) };
 });
 

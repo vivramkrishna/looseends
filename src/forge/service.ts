@@ -343,6 +343,7 @@ export function caseService(deps: ServiceDeps) {
         planBlocked: (await repo.getKv<Array<{ rowKey: string; reason: string }>>(`planBlocked:${caseId}`)) ?? [],
         dryRun: await repo.getKv<DryRun>(`dryrun:${caseId}`),
         runbook: await repo.getKv<{ pageId: string; spaceKey: string; url?: string }>(`runbook:${caseId}`),
+        runbookSpaceDefault: (await settings()).runbookSpaceKey,
         graph: await repo.getMeta<{ ok: boolean; reason?: string }>(caseId, 'graph:status'),
         automation: await repo.getKv<AutomationScan>(`automation:${caseId}`),
         automationCompare: await repo.getKv<{ resolved: Array<{ ruleId: string; kind: string }>; remaining: Array<{ ruleId: string; kind: string }>; at: string }>(`automation:cmp:${caseId}`),

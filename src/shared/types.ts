@@ -264,6 +264,20 @@ export interface Settings {
   offboardingProjects?: string[];
   /** Weekly orphan sweep on (default) or off. */
   sweepEnabled?: boolean;
+  /** Issue types (names or ids) that are offboarding tickets; empty = every type. */
+  offboardingIssueTypes?: string[];
+  /** User field on the offboarding ticket that names the person leaving (e.g. customfield_10050). */
+  leaverField?: string;
+  /** Open a case automatically when an offboarding ticket with the leaver field set is created (needs offboardingProjects). */
+  autoStart?: boolean;
+  /** Space the runbook is published in unless the admin picks another. */
+  runbookSpaceKey?: string;
+  /** Cases older than this many days are purged by the daily job; 0 = keep. Default 365. */
+  retentionDays?: number;
+  /** Execute waits until each successor has accepted their items (default off). */
+  requireAcceptance?: boolean;
+  /** The admin closed the first-run card on the Cases tab. */
+  firstRunHidden?: boolean;
 }
 
 export interface Row {

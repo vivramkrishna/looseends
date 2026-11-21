@@ -38,6 +38,8 @@ const db: Db = {
 };
 
 export const http = createHttp(transport);
+/** For triggers: no user is present, so every call runs as the app. */
+export const httpApp = createHttp(transport, { defaultPrincipal: 'app' });
 
 // Teamwork Graph only answers asUser (S1).
 export const graph = graphClient(async (query, variables) => {

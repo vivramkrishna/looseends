@@ -39,6 +39,14 @@ modules:
     - key: orphan-sweep-weekly
       function: orphan-sweep
       interval: week
+    - key: maintenance-daily
+      function: maintenance
+      interval: day
+
+  trigger:
+    - key: offboarding-created
+      function: on-issue-created
+      events: [avi:jira:created:issue]
 
   rovo:agent:
     - key: looseends-agent
@@ -127,6 +135,11 @@ modules:
     - key: orphan-sweep
       handler: forge/triggers.orphanSweep
       timeoutSeconds: 900
+    - key: maintenance
+      handler: forge/triggers.maintenance
+      timeoutSeconds: 900
+    - key: on-issue-created
+      handler: forge/triggers.onIssueCreated
     - key: action-impact
       handler: forge/rovo.impact
     - key: action-successor

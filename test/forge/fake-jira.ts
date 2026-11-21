@@ -10,7 +10,7 @@ export interface FakeComponent { id: string; name: string; project: string; lead
 export interface FakeIssue {
   key: string; summary: string; project: string; assignee?: string; status: 'new' | 'indeterminate' | 'done'; priority: string; components: string[]; comments: string[];
   /** customfield id -> account ids; `multi` lists the multi-user fields */
-  userFields?: Record<string, string[]>; approvers?: string[]; labels?: string[]; duedate?: string; description?: unknown;
+  userFields?: Record<string, string[]>; approvers?: string[]; labels?: string[]; duedate?: string; description?: unknown; issueType?: string;
 }
 export interface FakeField { id: string; name: string; custom: string; multi: boolean }
 export interface FakeScheme { id: number; name: string; grants: Array<{ permission: string; type: string; value: string }> }
@@ -234,11 +234,15 @@ export function fakeTransport(s: FakeSite): Transport {
       }
       const want = (q.get('fields') ?? '').split(',');
       const fieldDefs = (s.fields ?? []).filter((f) => want.includes(f.id));
-      if (fieldDefs.length > 0) {
-        return res(200, { key: i.key, fields: Object.fromEntries(fieldDefs.map((f) => {
+      const basic = {
+        ...(want.includes('project') ? { project: { key: i.project } } : {}),
+        ...(want.includes('issuetype') ? { issuetype: { id: i.issueType === 'Offboarding' ? '10050' : '10001', name: i.issueType ?? 'Task' } } : {}),
+      };
+      if (fieldDefs.length > 0 || Object.keys(basic).length > 0) {
+        return res(200, { key: i.key, fields: { ...basic, ...Object.fromEntries(fieldDefs.map((f) => {
           const ids = i.userFields?.[f.id] ?? [];
           return [f.id, f.multi ? ids.map((accountId) => ({ accountId })) : ids[0] ? { accountId: ids[0] } : null];
-        })) });
+        })) } });
       }
       if (m[2] === '/assignee' && method === 'PUT') { i.assignee = b!.accountId as string; return res(204); }
       return res(200, { key: i.key, fields: { assignee: i.assignee ? userBody(user(s, i.assignee)) : null } });
