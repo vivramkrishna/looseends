@@ -1,9 +1,12 @@
-// Console resolver. Phase 0: spike endpoints only; the case/scan/plan resolvers replace them in Phase 2.
+// Console resolver: thin glue from UI calls to caseService. Every call is admin-only (plan §21.1).
 import api, { route } from '@forge/api';
 import Resolver from '@forge/resolver';
+import type { RowDecision, Settings, SurfaceId } from '../../shared/types';
+import { jiraAdapters } from '../executor/jira';
 import { adminOnly, cachedChecker, type ResolverRequest } from '../guard';
-import { READ_PROBES, WRITE_PROBES, probeById, type Principal } from '../spikes/probes';
-import { runProbe, sqlProbe } from '../spikes/run';
+import { http, repo } from '../platform';
+import { removeStep, SEED_KEY, type SeedState, seedStep } from '../seed/jira';
+import { caseService, UserError } from '../service';
 
 const isAdmin = cachedChecker(async () => {
   const res = await api.asUser().requestJira(route`/rest/api/3/mypermissions?permissions=ADMINISTER`);
@@ -12,31 +15,109 @@ const isAdmin = cachedChecker(async () => {
   return body.permissions?.ADMINISTER?.havePermission === true;
 });
 
+type Ctx = { accountId?: string; siteUrl?: string };
 const resolver = new Resolver();
 
-// The Forge resolver request type is wider than ours; we only read payload and context.accountId.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const def = <P, R>(key: string, h: (req: ResolverRequest<P>) => Promise<R>) => resolver.define(key, adminOnly(isAdmin, h) as any);
+function service(ctx: Ctx) {
+  return caseService({
+    repo, http, actor: ctx.accountId ?? 'unknown', siteUrl: ctx.siteUrl ?? '', adapters: jiraAdapters(http),
+    log: (m) => console.warn(m),
+  });
+}
 
-def('spike.list', async () => ({
-  read: READ_PROBES.map(({ id, spike, title, product, principals, params }) => ({ id, spike, title, product, principals, params: params ?? [] })),
-  write: WRITE_PROBES.map(({ id, spike, title, product, principals, params }) => ({ id, spike, title, product, principals, params: params ?? [] })),
+/** Admin check, migrations, and errors turned into `{ error }` so the UI can show them. */
+function def<P>(key: string, h: (payload: P, svc: ReturnType<typeof service>, ctx: Ctx) => Promise<unknown>) {
+  const run = async (req: ResolverRequest<P>) => {
+    try {
+      await repo.migrate();
+      const ctx = req.context as Ctx;
+      return await h(req.payload ?? ({} as P), service(ctx), ctx);
+    } catch (e) {
+      if (e instanceof UserError) return { error: e.message };
+      console.error(`${key} failed`, e);
+      return { error: `Something went wrong (${e instanceof Error ? e.message : String(e)}). Nothing was changed by this call unless the case log says so.` };
+    }
+  };
+  // The Forge request type is wider than ours; we only read payload and context.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  resolver.define(key, adminOnly(isAdmin, run) as any);
+}
+
+def('app.init', async (_p, svc, ctx) => ({
+  me: ctx.accountId,
+  settings: await svc.settings(),
+  seed: await repo.getKv<SeedState>(SEED_KEY),
+  seedCaseId: await repo.getKv<string>('seed:case'),
 }));
 
-def<{ id: string; principal: Principal; params: Record<string, string>; confirm?: boolean }, unknown>('spike.run', async ({ payload, context }) => {
-  const probe = probeById(payload.id);
-  if (!probe) return { error: `unknown probe ${payload.id}` };
-  if (probe.write && payload.confirm !== true) return { error: 'write probes need confirm: true' };
-  return runProbe(probe, payload.principal, payload.params ?? {}, context.accountId ?? '');
+def('cases.list', async (_p, svc) => ({ cases: await svc.listCases() }));
+def<{ leaverId: string; lastDay?: string; managerId?: string; ticketKey?: string }>('case.create', async (p, svc) => ({ case: await svc.createCase(p) }));
+def<{ caseId: string }>('case.delete', async (p, svc) => { await svc.deleteCase(p.caseId); return { ok: true }; });
+def<{ caseId: string }>('case.view', async (p, svc) => svc.view(p.caseId));
+
+def<{ caseId: string }>('scan.start', async (p, svc) => svc.startScan(p.caseId));
+def<{ caseId: string }>('scan.step', async (p, svc) => svc.scanStep(p.caseId));
+
+def<{ caseId: string; rowKey: string; decision: RowDecision | null }>('decision.set', async (p, svc) => ({ decisions: await svc.setDecision(p.caseId, p.rowKey, p.decision) }));
+def<{ caseId: string }>('plan.build', async (p, svc) => svc.buildPlan(p.caseId));
+def<{ caseId: string }>('plan.approve', async (p, svc) => ({ items: await svc.approve(p.caseId) }));
+def<{ caseId: string }>('plan.dryRun', async (p, svc) => svc.dryRunStep(p.caseId));
+def<{ caseId: string }>('plan.execute', async (p, svc) => svc.execStep(p.caseId));
+def<{ caseId: string; itemId?: string }>('plan.undo', async (p, svc) => svc.undo(p.caseId, p.itemId));
+
+def<{ caseId: string; key: string; state: 'done' | 'na' | null; note?: string }>('checklist.tick', async (p, svc) => ({ checklist: await svc.tick(p.caseId, p.key, p.state, p.note) }));
+def<{ caseId: string; surface: SurfaceId; note: string | null }>('coverage.attest', async (p, svc) => ({ attestations: await svc.attest(p.caseId, p.surface, p.note) }));
+def<{ caseId: string }>('verdict.refresh', async (p, svc) => ({ verdict: await svc.refreshVerdict(p.caseId) }));
+
+def<{ caseId?: string }>('audit.list', async (p, svc) => ({ entries: (await svc.auditLog(p.caseId)).slice(-500) }));
+def('audit.verify', async (_p, svc) => svc.verifyAudit());
+
+def<Partial<Settings>>('settings.save', async (p, svc) => {
+  const allowed: Partial<Settings> = {};
+  if (typeof p.requireChecklist === 'boolean') allowed.requireChecklist = p.requireChecklist;
+  if (typeof p.blockOnCriticalKnowledge === 'boolean') allowed.blockOnCriticalKnowledge = p.blockOnCriticalKnowledge;
+  if (typeof p.defaultSuccessor === 'string') allowed.defaultSuccessor = p.defaultSuccessor;
+  return { settings: await svc.saveSettings(allowed) };
 });
 
-def('spike.sql', async () => sqlProbe());
+/** Demo data: seed in steps, then open a case for the admin as the demo leaver. */
+def('seed.step', async (_p, svc, ctx) => {
+  const st = await seedStep(http, repo, ctx.accountId ?? '');
+  if (st.done && !(await repo.getKv<string>('seed:case'))) {
+    const c = await svc.createCase({ leaverId: st.me, isDemo: true, ...(st.ticketKey ? { ticketKey: st.ticketKey } : {}) });
+    await repo.setKv('seed:case', c.id);
+    await svc.audit('seed.load', c.id, { created: st.created.length, expected: st.expected.length });
+  }
+  return { seed: st, caseId: await repo.getKv<string>('seed:case') };
+});
 
-/** S8: how long a resolver may run, and how stable a client-driven loop of short calls is. */
-def<{ ms: number }, unknown>('spike.sleep', async ({ payload }) => {
-  const t0 = Date.now();
-  await new Promise((r) => setTimeout(r, Math.min(Math.max(payload.ms ?? 0, 0), 30_000)));
-  return { slept: Date.now() - t0 };
+def('seed.remove', async (_p, svc) => {
+  const r = await removeStep(http, repo);
+  if (r.done) {
+    const caseId = await repo.getKv<string>('seed:case');
+    if (caseId) {
+      await svc.deleteCase(caseId).catch(() => undefined);
+      await repo.deleteKv('seed:case');
+    }
+    await svc.audit('seed.remove', caseId, { log: r.log.slice(0, 20) });
+  }
+  return r;
+});
+
+/** Live check (plan §18.2): expected demo findings vs what the demo case's last scan found. */
+def('seed.check', async (_p, svc) => {
+  const st = await repo.getKv<SeedState>(SEED_KEY);
+  const caseId = await repo.getKv<string>('seed:case');
+  if (!st || !caseId) throw new UserError('Load the demo data first.');
+  const v = await svc.view(caseId);
+  if (!v.analysis) throw new UserError('Scan the demo case first.');
+  const found = new Set(v.analysis.findings.map((f) => `${f.surface}:${f.ref.id}`));
+  const rows = st.expected.map((e) => ({ ...e, found: found.has(`${e.surface}:${e.id}`) }));
+  const expectedKeys = new Set(st.expected.map((e) => `${e.surface}:${e.id}`));
+  const extra = v.analysis.findings
+    .filter((f) => !expectedKeys.has(`${f.surface}:${f.ref.id}`))
+    .map((f) => ({ surface: f.surface, id: f.ref.id, title: f.title, mode: f.mode }));
+  return { rows, extra, foundCount: rows.filter((r) => r.found).length, expectedCount: rows.length, coverage: v.snapshot?.coverage ?? [] };
 });
 
 export const handler = resolver.getDefinitions();
