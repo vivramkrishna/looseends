@@ -2,10 +2,13 @@
 // real counts, never "fixed" unless verified.
 import React, { useCallback, useEffect, useState } from 'react';
 import {
-  Box, Button, ButtonGroup, CodeBlock, DonutChart, DynamicTable, Heading, Inline, Link, Lozenge, ProgressBar, ProgressTracker,
+  Box, Button, ButtonGroup, CodeBlock, DonutChart, FilePicker, List, ListItem, DynamicTable, Heading, Inline, Link, Lozenge, ProgressBar, ProgressTracker,
   SectionMessage, Select, Spinner, Stack, Text, Textfield, User, UserPicker,
 } from '@forge/react';
 import { headlineSentence, rowSentence, verdictSentence } from '../../engine/explain';
+import { manualSteps, transferUserHint } from '../../engine/automation/instructions';
+import { parseAutomationExport } from '../../engine/automation/parse';
+import sampleExport from '../../../static/samples/automation-sample.json';
 import { SURFACE_NAMES } from '../../engine/util';
 import type { ActionType, BreakMode, Coverage, Finding, OrgSnapshot, PlanItem, Row, RowDecision, SurfaceId, Tier } from '../../shared/types';
 import { api, type CaseView, loop } from './api';
@@ -465,13 +468,15 @@ function VerdictStep({ v, act, busy }: StepProps) {
       />
       <Heading size="small">Coverage</Heading>
       <CoverageTable v={v} act={act} busy={busy} setStep={() => undefined} />
-      <Text>{`Automation rules (J15): ${v.attestations.J15 ? `checked by hand: "${v.attestations.J15.note}"` : 'not checked yet. Upload of the automation export comes in a later version; until then you can attest below.'}`}</Text>
-      {!v.attestations.J15 && (
+      <AutomationCard v={v} act={act} busy={busy} setStep={() => undefined} />
+      {!v.automation && !v.attestations.J15 && (
         <Inline space="space.050">
-          <Textfield placeholder="How did you check automation rules?" onChange={(e) => { const x = e.target.value; setNotes((n) => ({ ...n, J15: x })); }} />
-          <Button isDisabled={!!busy || !notes.J15?.trim()} onClick={() => act('Recording your check', () => api.attest(v.case.id, 'J15' as SurfaceId, notes.J15 ?? ''))}>I checked automation</Button>
+          <Textfield placeholder="Or: how did you check automation rules?" onChange={(e) => { const x = e.target.value; setNotes((n) => ({ ...n, J15: x })); }} />
+          <Button isDisabled={!!busy || !notes.J15?.trim()} onClick={() => act('Recording your check', () => api.attest(v.case.id, 'J15' as SurfaceId, notes.J15 ?? ''))}>I checked automation by hand</Button>
         </Inline>
       )}
+      {v.attestations.J15 && <Text>{`Automation rules checked by hand: "${v.attestations.J15.note}"`}</Text>}
+      {v.case.ticketKey && <GateCard v={v} act={act} busy={busy} setStep={() => undefined} />}
     </Stack>
   );
 }
@@ -501,6 +506,103 @@ function HandoverStep({ v, act, busy, setStep }: StepProps) {
         </Stack>
       )}
       <Button onClick={() => setStep('verdict')}>Verdict →</Button>
+    </Stack>
+  );
+}
+
+/** Automation for Jira's own account: what the sample re-export puts where the leaver was. */
+const AUTOMATION_APP = '557058:00000000-0000-4000-8000-000000000002';
+
+function decodeFile(data: string): string {
+  const b64 = data.includes(',') && data.startsWith('data:') ? data.slice(data.indexOf(',') + 1) : data;
+  return new TextDecoder().decode(Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0)));
+}
+
+/**
+ * Automation (plan §13.2): the export is parsed here in the browser; only rule ids, names, scope, state and
+ * hit paths go to the server. Re-uploading after fixing compares with the last upload.
+ */
+function AutomationCard({ v, act, busy }: StepProps) {
+  const leaver = v.case.leaverId;
+  const upload = (text: string, source: 'EXPORT' | 'DEMO') => act('Reading the automation export', async () => {
+    const scan = parseAutomationExport(text, leaver, { source, uploadedAt: new Date().toISOString() });
+    if (scan.warnings.length > 0 && scan.ruleCount === 0) throw new Error(scan.warnings.join(' '));
+    await api.setAutomation(v.case.id, scan);
+  });
+  const sample = (after: boolean) => JSON.stringify(sampleExport).replaceAll('{{LEAVER_ACCOUNT_ID}}', after ? AUTOMATION_APP : leaver);
+  const scan = v.automation;
+  const site = v.snapshot?.siteUrl ?? '';
+  const name = v.case.leaverName;
+  const findings = (v.analysis?.findings ?? []).filter((f) => f.surface === 'J15');
+  const anyActorOrOwner = scan?.rules.some((r) => r.hits.some((h) => h.kind === 'actor' || h.kind === 'owner'));
+  return (
+    <Stack space="space.100">
+      <Heading size="small">Automation rules (J15)</Heading>
+      <Text>Apps can't read automation rules. Export them (Jira settings → System → Automation → ••• → Export flows) and pick the file here: it is read in your browser and only the rules that name the person are kept. We never change rules.</Text>
+      <FilePicker label="Automation export (.json)" onChange={(files: Array<{ data: string; name: string }>) => { const f = files[0]; if (f) void upload(decodeFile(f.data), 'EXPORT'); }} />
+      <ButtonGroup>
+        <Button isDisabled={!!busy} onClick={() => upload(sample(false), 'DEMO')}>Use the sample export (demo)</Button>
+        <Button isDisabled={!!busy || !scan} onClick={() => upload(sample(true), 'DEMO')}>Use the sample re-export after fixing (demo)</Button>
+        <Button appearance="subtle" isDisabled={!!busy || !scan} onClick={() => act('Removing the upload', () => api.setAutomation(v.case.id, null))}>Remove upload</Button>
+      </ButtonGroup>
+      {scan && (
+        <Text>{`${scan.source === 'DEMO' ? 'DEMO sample' : 'Export'} uploaded ${scan.uploadedAt.slice(0, 16).replace('T', ' ')}: ${scan.ruleCount} rule(s) read, ${scan.rules.length} name ${name}.${scan.warnings.length ? ` Note: ${scan.warnings.join(' ')}` : ''}`}</Text>
+      )}
+      {v.automationCompare && (
+        <SectionMessage appearance={v.automationCompare.remaining.length === 0 ? 'success' : 'information'}>
+          <Text>{`Since the previous upload: ${v.automationCompare.resolved.length} reference(s) fixed (verified by re-export), ${v.automationCompare.remaining.length} still there.`}</Text>
+        </SectionMessage>
+      )}
+      {scan && scan.rules.length > 0 && (
+        <Stack space="space.100">
+          {anyActorOrOwner && <Text>{transferUserHint(site, name)}</Text>}
+          {scan.rules.map((r) => {
+            const decision = v.decisions[`J15:${r.ruleId}`];
+            const successor = decision && 'to' in decision && decision.to ? v.snapshot?.people[decision.to]?.displayName : undefined;
+            const kinds = [...new Set(r.hits.map((h) => h.kind))];
+            const modes = findings.filter((f) => f.ref.id === r.ruleId).map((f) => f.mode);
+            return (
+              <Box key={r.ruleId}>
+                <Inline space="space.100" alignBlock="center">
+                  <Text>{`${r.name} (${r.state.toLowerCase()}, ${r.scope})`}</Text>
+                  {modes.map((m) => <Lozenge key={m} appearance={MODE_LOZENGE[m]}>{m}</Lozenge>)}
+                  {scan.source === 'DEMO' && <Lozenge appearance="new">demo</Lozenge>}
+                </Inline>
+                {kinds.map((k) => (
+                  <List key={k} type="ordered">
+                    {manualSteps(r, k, site, name, successor).map((step, i) => <ListItem key={i}>{step}</ListItem>)}
+                  </List>
+                ))}
+              </Box>
+            );
+          })}
+        </Stack>
+      )}
+    </Stack>
+  );
+}
+
+/** Override the deactivation gate with a reason (plan §16.4); audited, shown on the ticket panel. */
+function GateCard({ v, act, busy }: StepProps) {
+  const [reason, setReason] = useState('');
+  return (
+    <Stack space="space.100">
+      <Heading size="small">{`Deactivation gate on ${v.case.ticketKey}`}</Heading>
+      <Text>The ticket can't pass the "offboarding is ready" step until the verdict is READY. In an emergency you can let it through with a reason (recorded in the audit log).</Text>
+      {v.override
+        ? (
+          <Inline space="space.100" alignBlock="center">
+            <Lozenge appearance="moved">overridden</Lozenge>
+            <Text>{`"${v.override.reason}" (${v.override.at.slice(0, 10)})`}</Text>
+            <Button appearance="subtle" isDisabled={!!busy} onClick={() => act('Removing the override', () => api.overrideGate(v.case.id, null))}>Remove override</Button>
+          </Inline>
+        )
+        : (
+          <Inline space="space.050">
+            <Textfield placeholder="Reason (required)" onChange={(e) => { const t = e.target.value; setReason(t); }} />
+            <Button appearance="warning" isDisabled={!!busy || !reason.trim()} onClick={() => act('Overriding the gate', () => api.overrideGate(v.case.id, reason))}>Override gate</Button>
+          </Inline>
+        )}
     </Stack>
   );
 }

@@ -138,6 +138,7 @@ function Cases({ init, reloadInit }: { init: InitData; reloadInit: () => Promise
 
 function SettingsTab({ init, reloadInit }: { init: InitData; reloadInit: () => Promise<void> }) {
   const [error, setError] = useState<string>();
+  const [draft, setDraft] = useState<{ taskProject?: string; offboardingProjects?: string }>({});
   const save = async (patch: Parameters<typeof api.saveSettings>[0]) => {
     setError(undefined);
     try { await api.saveSettings(patch); await reloadInit(); } catch (e) { setError(errText(e)); }
@@ -157,6 +158,16 @@ function SettingsTab({ init, reloadInit }: { init: InitData; reloadInit: () => P
       <UserPicker label="Default successor (gets a small bonus in suggestions)" name="defaultSuccessor"
         onChange={(u: { id?: string; accountId?: string } | undefined) => { const id = u?.id ?? u?.accountId; if (id) void save({ defaultSuccessor: id }); }} />
       {s.defaultSuccessor && <Inline space="space.050" alignBlock="center"><Text>Current default successor:</Text><User accountId={s.defaultSuccessor} /></Inline>}
+      <Label labelFor="taskProject">Project for walkthrough tasks when a case has no ticket (key)</Label>
+      <Inline space="space.050">
+        <Textfield id="taskProject" placeholder={s.taskProject ?? 'e.g. OPS'} onChange={(e) => { const t = e.target.value; setDraft((d) => ({ ...d, taskProject: t })); }} />
+        <Button isDisabled={draft.taskProject === undefined} onClick={() => save({ taskProject: draft.taskProject ?? '' })}>Save</Button>
+      </Inline>
+      <Label labelFor="offboardingProjects">Projects whose tickets show the offboarding panel (comma-separated keys; empty = all)</Label>
+      <Inline space="space.050">
+        <Textfield id="offboardingProjects" placeholder={s.offboardingProjects?.join(', ') || 'all projects'} onChange={(e) => { const t = e.target.value; setDraft((d) => ({ ...d, offboardingProjects: t })); }} />
+        <Button isDisabled={draft.offboardingProjects === undefined} onClick={() => save({ offboardingProjects: (draft.offboardingProjects ?? '').split(',').map((x) => x.trim()).filter(Boolean) })}>Save</Button>
+      </Inline>
     </Stack>
   );
 }
@@ -199,7 +210,7 @@ function About() {
     <Stack space="space.100">
       <Text>{`${PRODUCT_NAME} finds what breaks, locks, goes dark or still routes to someone when they leave, moves it to the right person after your approval, and checks every change by reading it back.`}</Text>
       <Text>What we read, as you: filters, dashboards, boards, projects, components, project roles and open work items in Jira; page owners, restrictions, labels, authors, space administrators and tasks in Confluence; co-authors and teammates from the Teamwork Graph; plus account names. We never store email addresses or page bodies.</Text>
-      <Text>What we change, only after you approve a plan and run a dry run: filter and dashboard owners, project and component leads, work item assignees, project role members, page owners and page restrictions (you stay in a restriction you change: Confluence requires it). Space administrators are added by you from a link; we check it afterwards.</Text>
+      <Text>What we change, only after you approve a plan and run a dry run: filter and dashboard owners, project and component leads, work item assignees and user fields, project role members, page owners and page restrictions (you stay in a restriction you change: Confluence requires it); we create walkthrough tasks. Space administrators are added by you from a link; we check it afterwards. Automation rules: we read the export you pick (in your browser) and give exact steps; we never change rules.</Text>
       <Text>What we can't see: anything your own permissions hide, board administrators (no API), API tokens and integrations. Those show as "not checked" or as checklist items, never as "nothing found".</Text>
       <Text>Data stays in this app's Forge storage on your site. The app calls no outside service and uses no AI.</Text>
     </Stack>

@@ -1,16 +1,32 @@
-// S11 spike: a workflow validator that blocks the transition unless the issue property
-// looseends.verdict says READY. Logs the payload shape so the real gate (Phase 4) can rely on it.
+// Deactivation gate (plan §16.4): a workflow validator that blocks the transition unless the linked case is
+// READY (or an admin overrode the gate with a reason). It reads the issue property the case service writes
+// whenever the verdict is published (S11: one REST call, well inside the validator's time limit).
 import api, { route } from '@forge/api';
+import { PRODUCT_NAME, VERDICT_PROPERTY_KEY } from '../shared/brand';
+import type { VerdictProperty } from './service';
 
 interface ValidatorPayload { issue?: { key?: string; id?: string }; [k: string]: unknown }
+export type GateResult = { result: true } | { result: false; errorMessage: string };
 
-export async function handler(payload: ValidatorPayload) {
-  console.log(`SPIKE_VALIDATOR payload keys=${Object.keys(payload ?? {}).join(',')} issue=${JSON.stringify(payload?.issue ?? null)}`);
+export function gateDecision(prop: Partial<VerdictProperty> | undefined): GateResult {
+  if (!prop?.verdict) {
+    return { result: false, errorMessage: `${PRODUCT_NAME}: no offboarding case is linked to this ticket. Start one from the ${PRODUCT_NAME} panel on this ticket.` };
+  }
+  if (prop.verdict === 'READY' || prop.override) return { result: true };
+  const who = prop.name ? ` ${prop.name}` : '';
+  const parts: string[] = [];
+  if (prop.open) parts.push(`${prop.open} item(s) still break, lock, go dark or misroute`);
+  if (prop.unchecked) parts.push(`${prop.unchecked} check(s) not done`);
+  if (parts.length === 0) parts.push(`verdict is ${prop.verdict.replace('_', ' ').toLowerCase()}`);
+  return { result: false, errorMessage: `${PRODUCT_NAME}: not ready to deactivate${who}: ${parts.join(', ')}. Open the ${PRODUCT_NAME} panel on this ticket.` };
+}
+
+export async function handler(payload: ValidatorPayload): Promise<GateResult> {
   const key = payload?.issue?.key ?? payload?.issue?.id;
-  if (!key) return { result: false, errorMessage: 'Loose Ends (spike): no issue in validator payload.' };
-  const res = await api.asApp().requestJira(route`/rest/api/3/issue/${key}/properties/looseends.verdict`);
-  const verdict = res.ok ? ((await res.json()) as { value?: { verdict?: string } }).value?.verdict : undefined;
-  console.log(`SPIKE_VALIDATOR key=${key} status=${res.status} verdict=${verdict ?? '(none)'}`);
-  if (verdict === 'READY') return { result: true };
-  return { result: false, errorMessage: `Loose Ends: offboarding is not ready (verdict: ${verdict ?? 'no case linked'}). Open the case in Loose Ends.` };
+  if (!key) return { result: false, errorMessage: `${PRODUCT_NAME}: no work item in the validator call.` };
+  const res = await api.asApp().requestJira(route`/rest/api/3/issue/${key}/properties/${VERDICT_PROPERTY_KEY}`);
+  const prop = res.ok ? ((await res.json()) as { value?: Partial<VerdictProperty> }).value : undefined;
+  const out = gateDecision(prop);
+  console.log(`gate ${key}: ${out.result ? 'allowed' : 'blocked'} (verdict ${prop?.verdict ?? 'none'}${prop?.override ? ', overridden' : ''})`);
+  return out;
 }

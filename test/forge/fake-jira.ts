@@ -7,7 +7,13 @@ export interface FakeFilter { id: string; name: string; owner: string; jql: stri
 export interface FakeDashboard { id: string; name: string; owner: string; shares: unknown[] }
 export interface FakeProject { key: string; name: string; lead: string; assigneeType: string; roles: Record<string, { name: string; users: string[]; groups: string[] }> }
 export interface FakeComponent { id: string; name: string; project: string; lead?: string; assigneeType: string }
-export interface FakeIssue { key: string; summary: string; project: string; assignee?: string; status: 'new' | 'indeterminate' | 'done'; priority: string; components: string[]; comments: string[] }
+export interface FakeIssue {
+  key: string; summary: string; project: string; assignee?: string; status: 'new' | 'indeterminate' | 'done'; priority: string; components: string[]; comments: string[];
+  /** customfield id -> account ids; `multi` lists the multi-user fields */
+  userFields?: Record<string, string[]>; approvers?: string[]; labels?: string[]; duedate?: string; description?: unknown;
+}
+export interface FakeField { id: string; name: string; custom: string; multi: boolean }
+export interface FakeScheme { id: number; name: string; grants: Array<{ permission: string; type: string; value: string }> }
 export interface FakeBoard { id: number; name: string; filterId: string; projectKey: string }
 export interface FakePage {
   id: string; title: string; spaceId: string; ownerId: string; authorId: string; body: string; version: number;
@@ -26,6 +32,11 @@ export interface FakeSite {
   issues: FakeIssue[];
   boards: FakeBoard[];
   properties: Record<string, unknown>;
+  fields?: FakeField[];
+  schemes?: FakeScheme[];
+  comments?: Array<{ key: string; body: unknown }>;
+  /** No Jira Service Management: approvals JQL is a 400, like Jira answers. */
+  noJsm?: boolean;
   confluence: boolean;
   wiki?: FakeConfluence;
   calls: string[];
@@ -147,20 +158,42 @@ export function fakeTransport(s: FakeSite): Transport {
     if (p === 'search/jql') {
       const jql = String(b!.jql);
       const who = /assignee = "([^"]+)"/.exec(jql)?.[1];
-      const open = s.issues.filter((i) => i.assignee === who && i.status !== 'done');
+      const cf = /cf\[(\d+)\] = "([^"]+)"/.exec(jql);
+      const appr = /approver = "([^"]+)"/.exec(jql)?.[1];
+      if (appr && s.noJsm) return res(400, { errorMessages: ["Field 'approver' does not exist or you do not have permission to view it."] });
+      const label = /labels = "([^"]+)"/.exec(jql)?.[1];
+      const open = cf ? s.issues.filter((i) => (i.userFields?.[`customfield_${cf[1]}`] ?? []).includes(cf[2]!) && i.status !== 'done')
+        : appr ? s.issues.filter((i) => (i.approvers ?? []).includes(appr))
+          : label ? s.issues.filter((i) => (i.labels ?? []).includes(label) && jql.includes(i.summary.slice(0, 20)))
+            : s.issues.filter((i) => i.assignee === who && i.status !== 'done');
       const start = Number(b!.nextPageToken ?? 0);
       const max = Number(b!.maxResults ?? 50);
       const slice = open.slice(start, start + max);
       const more = start + slice.length < open.length;
+      const fieldDefs = s.fields ?? [];
       return res(200, {
         issues: slice.map((i) => ({ key: i.key, fields: {
           summary: i.summary, status: { statusCategory: { key: i.status } }, priority: { name: i.priority }, duedate: null,
-          project: { key: i.project }, components: i.components.map((id) => ({ id })), labels: [], watches: { watchCount: 1 },
+          project: { key: i.project }, components: i.components.map((id) => ({ id })), labels: i.labels ?? [], watches: { watchCount: 1 },
           comment: { comments: i.comments.map((a) => ({ author: { accountId: a } })) },
+          ...Object.fromEntries(fieldDefs.map((f) => {
+            const ids = i.userFields?.[f.id] ?? [];
+            return [f.id, f.multi ? ids.map((accountId) => ({ accountId })) : ids[0] ? { accountId: ids[0] } : null];
+          })),
         } })),
         ...(more ? { nextPageToken: String(start + slice.length) } : {}),
         isLast: !more,
       });
+    }
+    if (p === 'field') return res(200, (s.fields ?? []).map((f) => ({ id: f.id, name: f.name, schema: { custom: f.custom } })));
+    if (p === 'permissionscheme') {
+      return res(200, { permissionSchemes: (s.schemes ?? []).map((sc) => ({ id: sc.id, name: sc.name, permissions: sc.grants.map((g) => ({ permission: g.permission, holder: { type: g.type, parameter: g.value, value: g.value } })) })) });
+    }
+    if (p === 'issue' && method === 'POST') {
+      const f = b!.fields as { project: { key: string }; summary: string; assignee?: { accountId: string } | null; labels?: string[]; duedate?: string; description?: unknown };
+      const key = `${f.project.key}-${100 + s.issues.length}`;
+      s.issues.push({ key, summary: f.summary, project: f.project.key, ...(f.assignee ? { assignee: f.assignee.accountId } : {}), status: 'new', priority: 'Medium', components: [], comments: [], labels: f.labels ?? [], ...(f.duedate ? { duedate: f.duedate } : {}), description: f.description });
+      return res(201, { key });
     }
     if (p === 'search/approximate-count') {
       const jql = String(b!.jql);
@@ -169,11 +202,31 @@ export function fakeTransport(s: FakeSite): Transport {
       const comp = /component = (\d+)/.exec(jql)?.[1];
       return res(200, { count: s.issues.filter((i) => i.assignee === who && (!proj || i.project === proj) && (!comp || i.components.includes(comp)) && (proj || comp ? true : i.status !== 'done')).length });
     }
-    m = /^issue\/([A-Z0-9]+-\d+)(\/assignee|\/properties\/(.+))?$/.exec(p);
+    m = /^issue\/([A-Z0-9]+-\d+)(\/assignee|\/comment|\/properties\/(.+))?$/.exec(p);
     if (m) {
       const i = s.issues.find((x) => x.key === m![1]);
       if (!i) return res(404);
       if (m[3]) { s.properties[`${i.key}/${m[3]}`] = b; return res(200, {}); }
+      if (m[2] === '/comment') { (s.comments ??= []).push({ key: i.key, body: b!.body }); return res(201, {}); }
+      if (!m[2] && method === 'PUT') {
+        const body = b as { fields?: Record<string, { accountId: string }>; update?: Record<string, Array<{ remove?: { accountId: string }; add?: { accountId: string } }>> };
+        i.userFields ??= {};
+        for (const [fid, v] of Object.entries(body.fields ?? {})) i.userFields[fid] = [v.accountId];
+        for (const [fid, ops] of Object.entries(body.update ?? {})) {
+          let ids = i.userFields[fid] ?? [];
+          for (const op of ops) { if (op.remove) ids = ids.filter((x) => x !== op.remove!.accountId); if (op.add && !ids.includes(op.add.accountId)) ids = [...ids, op.add.accountId]; }
+          i.userFields[fid] = ids;
+        }
+        return res(204);
+      }
+      const want = (q.get('fields') ?? '').split(',');
+      const fieldDefs = (s.fields ?? []).filter((f) => want.includes(f.id));
+      if (fieldDefs.length > 0) {
+        return res(200, { key: i.key, fields: Object.fromEntries(fieldDefs.map((f) => {
+          const ids = i.userFields?.[f.id] ?? [];
+          return [f.id, f.multi ? ids.map((accountId) => ({ accountId })) : ids[0] ? { accountId: ids[0] } : null];
+        })) });
+      }
       if (m[2] === '/assignee' && method === 'PUT') { i.assignee = b!.accountId as string; return res(204); }
       return res(200, { key: i.key, fields: { assignee: i.assignee ? userBody(user(s, i.assignee)) : null } });
     }

@@ -1,7 +1,7 @@
 // Console resolver: thin glue from UI calls to caseService. Every call is admin-only (plan §21.1).
 import api, { route } from '@forge/api';
 import Resolver from '@forge/resolver';
-import type { RowDecision, Settings, SurfaceId } from '../../shared/types';
+import type { AutomationScan, RowDecision, Settings, SurfaceId } from '../../shared/types';
 import { confluenceAdapters } from '../executor/confluence';
 import { jiraAdapters } from '../executor/jira';
 import { adminOnly, cachedChecker, type ResolverRequest } from '../guard';
@@ -16,7 +16,12 @@ const isAdmin = cachedChecker(async () => {
   return body.permissions?.ADMINISTER?.havePermission === true;
 });
 
-type Ctx = { accountId?: string; siteUrl?: string };
+type Ctx = {
+  accountId?: string;
+  siteUrl?: string;
+  localId?: string;
+  extension?: { issue?: { key?: string }; project?: { key?: string } };
+};
 const resolver = new Resolver();
 
 function service(ctx: Ctx) {
@@ -28,7 +33,7 @@ function service(ctx: Ctx) {
 }
 
 /** Admin check, migrations, and errors turned into `{ error }` so the UI can show them. */
-function def<P>(key: string, h: (payload: P, svc: ReturnType<typeof service>, ctx: Ctx) => Promise<unknown>) {
+function def<P>(key: string, h: (payload: P, svc: ReturnType<typeof service>, ctx: Ctx) => Promise<unknown>, opts: { open?: boolean } = {}) {
   const run = async (req: ResolverRequest<P>) => {
     try {
       await repo.migrate();
@@ -42,7 +47,13 @@ function def<P>(key: string, h: (payload: P, svc: ReturnType<typeof service>, ct
   };
   // The Forge request type is wider than ours; we only read payload and context.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  resolver.define(key, adminOnly(isAdmin, run) as any);
+  resolver.define(key, (opts.open ? run : adminOnly(isAdmin, run)) as any);
+}
+
+/** `/jira/settings/apps/{appId}/{envId}` from the module's localId (ari:…:extension/{appId}/{envId}/static/{key}). */
+function consolePath(ctx: Ctx): string | undefined {
+  const m = /extension\/([0-9a-f-]{36})\/([0-9a-f-]{36})\//.exec(ctx.localId ?? '');
+  return m ? `/jira/settings/apps/${m[1]}/${m[2]}` : undefined;
 }
 
 def('app.init', async (_p, svc, ctx) => {
@@ -74,6 +85,31 @@ def<{ caseId: string }>('plan.dryRun', async (p, svc) => svc.dryRunStep(p.caseId
 def<{ caseId: string }>('plan.execute', async (p, svc) => svc.execStep(p.caseId));
 def<{ caseId: string; itemId?: string }>('plan.undo', async (p, svc) => svc.undo(p.caseId, p.itemId));
 
+def<{ caseId: string; scan: AutomationScan | null }>('automation.set', async (p, svc) => svc.setAutomation(p.caseId, p.scan ?? null));
+def<{ caseId: string; reason: string | null }>('gate.override', async (p, svc) => ({ override: await svc.overrideGate(p.caseId, p.reason ?? null) }));
+
+/**
+ * Issue panel (plan §16.2). Anyone who can see the ticket gets the status; names, counts and actions are
+ * for Jira admins only. The ticket key comes from the Forge context, never from the payload.
+ */
+def('panel.view', async (_p, svc, ctx) => {
+  const issueKey = ctx.extension?.issue?.key;
+  const projectKey = ctx.extension?.project?.key;
+  if (!issueKey) return { error: 'No work item in context.' };
+  const admin = !!ctx.accountId && (await isAdmin(ctx.accountId));
+  const s = await svc.settings();
+  const configured = !s.offboardingProjects?.length || (!!projectKey && s.offboardingProjects.includes(projectKey));
+  const found = configured ? await svc.caseForTicket(issueKey) : undefined;
+  if (!admin) return { admin, configured, issueKey, verdict: found?.verdict?.value ?? found?.case.verdict ?? null };
+  return { admin, configured, issueKey, consolePath: consolePath(ctx), ...(found ? { found } : {}) };
+}, { open: true });
+def<{ leaverId: string; lastDay?: string }>('panel.start', async (p, svc, ctx) => {
+  const issueKey = ctx.extension?.issue?.key;
+  if (!issueKey) throw new UserError('No work item in context.');
+  if (await svc.caseForTicket(issueKey)) throw new UserError('This ticket already has a case.');
+  return { case: await svc.createCase({ leaverId: p.leaverId, ticketKey: issueKey, ...(p.lastDay ? { lastDay: p.lastDay } : {}) }) };
+});
+def<{ caseId: string }>('panel.comment', async (p, svc) => svc.postSummary(p.caseId));
 def<{ caseId: string }>('plan.retry', async (p, svc) => ({ retried: await svc.retryFailed(p.caseId) }));
 def<{ caseId: string; spaceKey: string }>('runbook.publish', async (p, svc) => svc.publishRunbook(p.caseId, p.spaceKey ?? ''));
 def<{ caseId: string }>('case.csv', async (p, svc) => svc.exportCsv(p.caseId));
@@ -89,6 +125,8 @@ def<Partial<Settings>>('settings.save', async (p, svc) => {
   if (typeof p.requireChecklist === 'boolean') allowed.requireChecklist = p.requireChecklist;
   if (typeof p.blockOnCriticalKnowledge === 'boolean') allowed.blockOnCriticalKnowledge = p.blockOnCriticalKnowledge;
   if (typeof p.defaultSuccessor === 'string') allowed.defaultSuccessor = p.defaultSuccessor;
+  if (typeof p.taskProject === 'string') allowed.taskProject = p.taskProject.trim().toUpperCase().slice(0, 20);
+  if (Array.isArray(p.offboardingProjects)) allowed.offboardingProjects = p.offboardingProjects.map((k) => String(k).trim().toUpperCase()).filter(Boolean).slice(0, 20);
   return { settings: await svc.saveSettings(allowed) };
 });
 

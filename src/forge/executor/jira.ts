@@ -72,7 +72,37 @@ export function jiraAdapters(http: Http): Partial<Record<ActionType, Adapter>> {
     },
   };
 
+  // USER_FIELD (J10/J14): single-user fields are set, multi-user fields get remove + add. No notification mails.
+  const fieldValue = async (item: PlanItem) => {
+    const f = item.detail ?? '';
+    const r = await http.json<{ fields?: Record<string, unknown> }>('jira', 'GET', p`/rest/api/3/issue/${item.ref.id}?fields=${f}`);
+    const v = r.fields?.[f];
+    const ids = (Array.isArray(v) ? v : v ? [v] : []).map((u) => (u as { accountId?: string }).accountId).filter((x): x is string => !!x);
+    return { multi: Array.isArray(v), ids };
+  };
+  const replaceIn = async (item: PlanItem, remove: string, add: string) => {
+    const f = item.detail ?? '';
+    const { multi } = await fieldValue(item);
+    const body = multi
+      ? { update: { [f]: [{ remove: { accountId: remove } }, { add: { accountId: add } }] } }
+      : { fields: { [f]: { accountId: add } } };
+    await http.json('jira', 'PUT', `${p`/rest/api/3/issue/${item.ref.id}`}?notifyUsers=false`, body);
+  };
+  const userField: Adapter = {
+    async precheck(item) {
+      if (!/^customfield_\d+$/.test(item.detail ?? '')) return { status: 'error', message: 'no user field on this item' };
+      const { ids } = await fieldValue(item);
+      if (ids.includes(item.to!) && !ids.includes(item.from!)) return { status: 'already-done' };
+      if (!ids.includes(item.from!)) return { status: 'drifted', now: ids.join(', ') || 'nobody' };
+      return { status: 'ok', before: { accountIds: ids } };
+    },
+    apply: (item) => replaceIn(item, item.from!, item.to!),
+    async verify(item) { const { ids } = await fieldValue(item); return ids.includes(item.to!) && !ids.includes(item.from!); },
+    undo: (item) => replaceIn(item, item.to!, item.from!),
+  };
+
   return {
+    USER_FIELD: userField,
     FILTER_OWNER: slotAdapter(
       owner((id) => p`/rest/api/3/filter/${id}?expand=owner&overrideSharePermissions=true`), // private filters of others are 404 without it
       async (item, to) => { await http.json('jira', 'PUT', p`/rest/api/3/filter/${item.ref.id}/owner`, { accountId: to }); },

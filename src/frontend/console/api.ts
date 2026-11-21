@@ -2,10 +2,10 @@
 import { invoke } from '@forge/bridge';
 import type { AuditEntry, ChainCheck } from '../../shared/audit';
 import type {
-  Analysis, Attestation, ChecklistTick, Coverage, Person, PlanItem, Reason, RowDecision, Settings, SurfaceId,
+  Analysis, Attestation, AutomationScan, ChecklistTick, Coverage, Person, PlanItem, Reason, RowDecision, Settings, SurfaceId,
 } from '../../shared/types';
 import type { CaseRow } from '../../forge/store/repo';
-import type { CaseFlow, DryRun } from '../../forge/service';
+import type { CaseFlow, DryRun, GateOverride } from '../../forge/service';
 import type { JobProgress, StepResult } from '../../forge/steps';
 import type { Expected, SeedState } from '../../forge/seed';
 
@@ -32,6 +32,9 @@ export interface CaseView {
   attestations: Partial<Record<SurfaceId, Attestation>>;
   activityNote?: string;
   runbook?: { pageId: string; spaceKey: string; url?: string };
+  automation?: AutomationScan;
+  automationCompare?: { resolved: Array<{ ruleId: string; kind: string }>; remaining: Array<{ ruleId: string; kind: string }>; at: string };
+  override?: GateOverride;
   graph?: { ok: boolean; reason?: string };
 }
 
@@ -53,6 +56,8 @@ export const api = {
   dryRun: (caseId: string) => call<DryRun | Busy>('plan.dryRun', { caseId }),
   execute: (caseId: string) => call<{ done: boolean; items: PlanItem[] } | Busy>('plan.execute', { caseId }),
   undo: (caseId: string, itemId?: string) => call<PlanItem[] | Busy>('plan.undo', itemId ? { caseId, itemId } : { caseId }),
+  setAutomation: (caseId: string, scan: AutomationScan | null) => call<{ automation?: AutomationScan }>('automation.set', { caseId, scan }),
+  overrideGate: (caseId: string, reason: string | null) => call<{ override?: GateOverride }>('gate.override', { caseId, reason }),
   retry: (caseId: string) => call<{ retried: number }>('plan.retry', { caseId }),
   publishRunbook: (caseId: string, spaceKey: string) => call<{ pageId: string; url: string }>('runbook.publish', { caseId, spaceKey }),
   csv: (caseId: string) => call<{ caseCsv: string; auditCsv: string }>('case.csv', { caseId }),

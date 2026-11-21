@@ -1,4 +1,4 @@
-# Phase 3 manifest: console (Jira + Confluence + graph) + the S11 validator. The full target is docs/manifest.target.yml;
+# Phase 4 manifest: console, offboarding ticket panel and the deactivation gate (validator). The full target is docs/manifest.target.yml;
 # modules move over from there as each is built. Run `forge lint` after every change.
 # Zero egress: never add permissions.external. No llm module.
 app:
@@ -16,6 +16,15 @@ modules:
     - key: looseends-console
       title: Loose Ends
       resource: console-ui
+      render: native
+      resolver:
+        function: ui-resolver
+
+  jira:issuePanel:
+    - key: looseends-panel
+      title: Loose Ends
+      icon: resource:assets;icon.svg
+      resource: panel-ui
       render: native
       resolver:
         function: ui-resolver
@@ -39,6 +48,10 @@ modules:
 resources:
   - key: console-ui
     path: src/frontend/console/index.tsx
+  - key: panel-ui
+    path: src/frontend/panel/index.tsx
+  - key: assets
+    path: static/assets
 
 permissions:
   scopes:

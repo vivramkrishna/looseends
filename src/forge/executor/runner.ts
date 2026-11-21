@@ -10,7 +10,8 @@ export type PrecheckResult =
 
 export interface Adapter {
   precheck(item: PlanItem): Promise<PrecheckResult>;
-  apply(item: PlanItem): Promise<void>;
+  /** May return facts about what it created (kept as `after`, e.g. a new task key). */
+  apply(item: PlanItem): Promise<unknown>;
   verify(item: PlanItem): Promise<boolean>;
   undo?(item: PlanItem): Promise<void>;
   /** Shown when the read-back does not show the change yet (assist actions done by hand). */
@@ -73,16 +74,18 @@ export async function executeItem(
   if (pre.status === 'drifted') return { ...item, state: 'SKIPPED', error: `changed by someone else since the scan${pre.now ? `: now ${pre.now}` : ''}` };
   if (pre.status === 'error') return { ...item, state: 'FAILED', error: pre.message };
 
+  let applied = item;
   try {
-    await adapter.apply(item);
+    const after = await adapter.apply(item);
+    if (after !== undefined) applied = { ...item, after };
   } catch (e) {
     await store.record(item.id, 'apply', false, String((e as Error).message ?? e));
     return { ...item, state: 'FAILED', error: String((e as Error).message ?? e) };
   }
-  await store.record(item.id, 'apply', true);
-  const v = await verifyWithRetry(adapter, item, opts);
+  await store.record(item.id, 'apply', true, applied.after === undefined ? undefined : JSON.stringify(applied.after).slice(0, 500));
+  const v = await verifyWithRetry(adapter, applied, opts);
   await store.record(item.id, 'verify', v.ok, v.error);
-  const next: PlanItem = { ...item, state: v.ok ? 'VERIFIED' : 'FAILED' };
+  const next: PlanItem = { ...applied, state: v.ok ? 'VERIFIED' : 'FAILED' };
   if (pre.before !== undefined) next.before = pre.before;
   if (!v.ok) next.error = adapter.pendingMessage ?? `The write went through but a fresh read does not show it yet${v.error ? ` (${v.error})` : ''}`;
   return next;

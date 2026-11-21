@@ -1,13 +1,15 @@
 // caseService (plan §7.3 rule 10): the console, ticket panel, validator and Rovo actions all go
 // through here. No Forge imports: repo, http and the clock are injected.
-import { analyse, approvePlan, buildPlan, resolveSettings } from '../engine';
+import { analyse, approvePlan, buildPlan, isBlocking, isResolved, resolveSettings } from '../engine';
+import { compareScans } from '../engine/automation/parse';
 import { appendAudit, type AuditEntry, verifyChain } from '../shared/audit';
 import { VERDICT_PROPERTY_KEY } from '../shared/brand';
 import type {
-  AccessFacts, Analysis, Attestation, CaseState, ChecklistTick, OrgSnapshot, Person, PlanItem, RowDecision, Settings, SurfaceId,
+  AccessFacts, Analysis, Attestation, AutomationScan, CaseState, ChecklistTick, OrgSnapshot, Person, PlanItem, RowDecision, Settings, SurfaceId,
 } from '../shared/types';
 import { canViewSpace, personOf } from './collectors/people';
 import type { GraphClient } from './twg/client';
+import { dueBefore, knowledgeTaskAdapter, type TaskOptions } from './executor/tasks';
 import { buildRunbook, runbookTitle } from '../engine/runbook/storage';
 import { auditCsv, type ExecutionMeta, planCsv } from '../engine/runbook/csv';
 import { HANDOVER_LABEL } from '../shared/brand';
@@ -36,6 +38,12 @@ export interface DryRunRow { status: PrecheckResult['status']; now?: string; mes
 export interface DryRun { startedAt: string; done: boolean; results: Record<string, DryRunRow> }
 
 export class UserError extends Error {}
+
+export interface GateOverride { by: string; at: string; reason: string }
+/** Issue property `looseends.verdict` on the offboarding ticket; the validator reads it. */
+export interface VerdictProperty { verdict: string; caseId: string; at: string; name: string; open: number; unchecked: number; override?: GateOverride }
+
+const MAX_AUTOMATION_RULES = 2000;
 
 const LOCK_TTL_MS = 30_000;
 const WRITE_STATES = new Set(['APPROVED']);
@@ -96,22 +104,36 @@ export function caseService(deps: ServiceDeps) {
   async function analysed(c: CaseRow): Promise<{ snapshot: OrgSnapshot; analysis: Analysis; settings: Settings } | undefined> {
     const snapshot = await loadSnapshot(repo, c.id);
     if (!snapshot) return undefined;
+    // The automation upload belongs to the case, not to one scan: it survives re-scans.
+    const automation = await repo.getKv<AutomationScan>(`automation:${c.id}`);
+    if (automation) snapshot.automation = automation;
     const s = await settings();
     const appAccountId = await repo.getMeta<string>(c.id, 'appAccountId');
     if (appAccountId) s.appAccountId = appAccountId;
     return { snapshot, analysis: analyse(snapshot, s, await caseState(c), await decisions(c.id)), settings: s };
   }
 
-  async function publishVerdict(c: CaseRow, value: string) {
-    if (c.verdict === value) return;
-    await repo.updateCase(c.id, { verdict: value, verdictAt: iso() });
-    await audit('verdict', c.id, { verdict: value, was: c.verdict ?? null });
-    if (c.ticketKey) {
-      // The deactivation gate reads this property (S11); failure here must not hide the verdict.
-      try {
-        await http.json('jira', 'PUT', p`/rest/api/3/issue/${c.ticketKey}/properties/${VERDICT_PROPERTY_KEY}`, { verdict: value, caseId: c.id, at: iso() });
-      } catch (e) { deps.log?.(`verdict property on ${c.ticketKey} failed: ${String(e)}`); }
+  /**
+   * Store the verdict on the case and mirror it to the ticket's issue property, which the deactivation gate
+   * reads (S11). The property is rewritten every time (counts change without the verdict changing).
+   */
+  async function publishVerdict(c: CaseRow, a: Analysis) {
+    const value = a.verdict.value;
+    if (c.verdict !== value) {
+      await repo.updateCase(c.id, { verdict: value, verdictAt: iso() });
+      await audit('verdict', c.id, { verdict: value, was: c.verdict ?? null });
     }
+    if (!c.ticketKey) return;
+    const items = await repo.listPlan(c.id);
+    const s = await settings();
+    const open = new Set(a.findings.filter((f) => isBlocking(f, s) && !isResolved(f, items)).map((f) => `${f.ref.surface}:${f.ref.id}`)).size;
+    const unchecked = a.verdict.reasons.filter((r) => r.code === 'V_COVERAGE' || r.code === 'V_AUTOMATION').length;
+    const override = await repo.getKv<GateOverride>(`override:${c.id}`);
+    const property: VerdictProperty = { verdict: value, caseId: c.id, at: iso(), name: c.leaverName, open, unchecked, ...(override ? { override } : {}) };
+    try {
+      // Failure here must not hide the verdict in the console.
+      await http.json('jira', 'PUT', p`/rest/api/3/issue/${c.ticketKey}/properties/${VERDICT_PROPERTY_KEY}`, property);
+    } catch (e) { deps.log?.(`verdict property on ${c.ticketKey} failed: ${String(e)}`); }
   }
 
   /** A successor picked by hand may not be in the snapshot yet: read them (never their email). */
@@ -161,6 +183,18 @@ export function caseService(deps: ServiceDeps) {
       }
       if (changed) await repo.putMeta(caseId, `access:${id}`, { ...access, assignable, spaceView });
     }
+  }
+
+  /** Static adapters plus the walkthrough-task adapter, which needs the case (project, due date, names). */
+  async function adaptersFor(c: CaseRow): Promise<Partial<Record<PlanItem['action'], Adapter>>> {
+    const people = (await repo.getMeta<Record<string, Person>>(c.id, 'people')) ?? {};
+    const leaver = await repo.getMeta<Person>(c.id, 'leaver');
+    const s = await settings();
+    const projectKey = c.ticketKey?.split('-')[0] ?? s.taskProject;
+    const opts: TaskOptions = { nameOf: (id) => (id && (people[id]?.displayName ?? (leaver?.accountId === id ? leaver.displayName : undefined))) || 'the successor' };
+    if (projectKey) opts.projectKey = projectKey;
+    if (c.lastDay) opts.dueDate = dueBefore(c.lastDay);
+    return { ...deps.adapters, KNOWLEDGE_TASK: knowledgeTaskAdapter(http, opts) };
   }
 
   const execStore = (): ExecStore => ({
@@ -237,7 +271,7 @@ export function caseService(deps: ServiceDeps) {
             coverage: (a?.snapshot.coverage ?? []).map((x) => `${x.surface}:${x.status}`),
           });
           if (c.step === 'scan') await repo.updateCase(caseId, { step: 'impact' });
-          if (a) await publishVerdict({ ...c, ...(await repo.getCase(caseId)) }, a.analysis.verdict.value);
+          if (a) await publishVerdict({ ...c, ...(await repo.getCase(caseId)) }, a.analysis);
         }
         return res;
       });
@@ -265,6 +299,9 @@ export function caseService(deps: ServiceDeps) {
         dryRun: await repo.getKv<DryRun>(`dryrun:${caseId}`),
         runbook: await repo.getKv<{ pageId: string; spaceKey: string; url?: string }>(`runbook:${caseId}`),
         graph: await repo.getMeta<{ ok: boolean; reason?: string }>(caseId, 'graph:status'),
+        automation: await repo.getKv<AutomationScan>(`automation:${caseId}`),
+        automationCompare: await repo.getKv<{ resolved: Array<{ ruleId: string; kind: string }>; remaining: Array<{ ruleId: string; kind: string }>; at: string }>(`automation:cmp:${caseId}`),
+        override: await repo.getKv<GateOverride>(`override:${caseId}`),
         checklist: (await repo.getKv<Record<string, ChecklistTick>>(`checklist:${caseId}`)) ?? {},
         attestations: (await repo.getKv<Partial<Record<SurfaceId, Attestation>>>(`attest:${caseId}`)) ?? {},
         activityNote: a ? await repo.getMeta<string>(caseId, 'activity:note') : undefined,
@@ -350,11 +387,12 @@ export function caseService(deps: ServiceDeps) {
         const prev = await repo.getKv<DryRun>(`dryrun:${caseId}`);
         const run: DryRun = prev && !prev.done ? prev : { startedAt: iso(), done: false, results: {} };
         const start = now();
-        const todo = (await repo.listPlan(caseId)).filter((i) => WRITE_STATES.has(i.state) && deps.adapters[i.action] && !run.results[i.id]);
+        const adapters = await adaptersFor(await mustCase(caseId));
+        const todo = (await repo.listPlan(caseId)).filter((i) => WRITE_STATES.has(i.state) && adapters[i.action] && !run.results[i.id]);
         for (const item of todo) {
           if (now() - start > (deps.budgetMs ?? 12_000)) break;
           let r: PrecheckResult;
-          try { r = await deps.adapters[item.action]!.precheck(item); } catch (e) { r = { status: 'error', message: e instanceof Error ? e.message : String(e) }; }
+          try { r = await adapters[item.action]!.precheck(item); } catch (e) { r = { status: 'error', message: e instanceof Error ? e.message : String(e) }; }
           run.results[item.id] = { status: r.status, ...(r.status === 'drifted' && r.now ? { now: r.now } : {}), ...(r.status === 'error' ? { message: r.message } : {}) };
         }
         run.done = todo.every((i) => run.results[i.id]);
@@ -378,9 +416,10 @@ export function caseService(deps: ServiceDeps) {
           throw new UserError('Run a dry run after the last plan change first.');
         }
         const all = await repo.listPlan(caseId);
-        const runnable = all.filter((i) => deps.adapters[i.action] || i.action === 'KEEP' || i.action === 'NOT_NEEDED' || i.action === 'MANUAL');
+        const adapters = await adaptersFor(c);
+        const runnable = all.filter((i) => adapters[i.action] || i.action === 'KEEP' || i.action === 'NOT_NEEDED' || i.action === 'MANUAL');
         const before = new Map(runnable.map((i) => [i.id, i]));
-        const res = await executeStep(runnable, deps.adapters, execStore(), { now, ...(deps.budgetMs !== undefined ? { budgetMs: deps.budgetMs } : {}) });
+        const res = await executeStep(runnable, adapters, execStore(), { now, ...(deps.budgetMs !== undefined ? { budgetMs: deps.budgetMs } : {}) });
         for (const it of res.items) {
           const was = before.get(it.id)!;
           if (it.state === was.state && it.error === was.error) continue;
@@ -392,7 +431,7 @@ export function caseService(deps: ServiceDeps) {
           await repo.updateCase(caseId, { step: 'verdict' });
           await audit('exec.finish', caseId, { verified: res.items.filter((i) => i.state === 'VERIFIED').length, failed: res.items.filter((i) => i.state === 'FAILED').length });
           const a = await analysed({ ...c, ...(await repo.getCase(caseId)) });
-          if (a) await publishVerdict({ ...c, ...(await repo.getCase(caseId)) }, a.analysis.verdict.value);
+          if (a) await publishVerdict({ ...c, ...(await repo.getCase(caseId)) }, a.analysis);
         }
         return { done: res.done, items: await repo.listPlan(caseId) };
       });
@@ -414,7 +453,7 @@ export function caseService(deps: ServiceDeps) {
           out.push(next);
         }
         const a = await analysed(c);
-        if (a) await publishVerdict({ ...c, ...(await repo.getCase(caseId)) }, a.analysis.verdict.value);
+        if (a) await publishVerdict({ ...c, ...(await repo.getCase(caseId)) }, a.analysis);
         return out;
       });
     },
@@ -448,7 +487,7 @@ export function caseService(deps: ServiceDeps) {
       const c = await mustCase(caseId);
       const a = await analysed(c);
       if (!a) throw new UserError('Run the scan first.');
-      await publishVerdict(c, a.analysis.verdict.value);
+      await publishVerdict(c, a.analysis);
       return a.analysis.verdict;
     },
 
@@ -522,6 +561,76 @@ export function caseService(deps: ServiceDeps) {
       return { caseCsv: planCsv(await repo.listPlan(caseId), a.analysis, a.snapshot, meta), auditCsv: auditCsv(entries) };
     },
 
+    /**
+     * Automation scan from the browser (plan §13.2): only rule ids, names, scope, state and hit paths arrive;
+     * the export file itself never leaves the admin's browser. A re-upload is compared with the last one.
+     */
+    async setAutomation(caseId: string, scan: AutomationScan | null) {
+      const c = await mustCase(caseId);
+      const prev = await repo.getKv<AutomationScan>(`automation:${caseId}`);
+      if (scan === null) {
+        await repo.deleteKv(`automation:${caseId}`);
+        await audit('automation.clear', caseId, {});
+      } else {
+        const clean = sanitizeScan(scan);
+        await repo.setKv(`automation:${caseId}`, clean);
+        const cmp = prev ? compareScans(prev, clean) : undefined;
+        await audit('automation.upload', caseId, { source: clean.source, ruleCount: clean.ruleCount, rules: clean.rules.length, resolvedSinceLast: cmp?.resolved.length ?? null });
+        if (cmp) await repo.setKv(`automation:cmp:${caseId}`, { ...cmp, at: iso() });
+        else await repo.deleteKv(`automation:cmp:${caseId}`);
+      }
+      const a = await analysed(c);
+      if (a) await publishVerdict({ ...c, ...(await repo.getCase(caseId)) }, a.analysis);
+      return { automation: await repo.getKv<AutomationScan>(`automation:${caseId}`), compare: await repo.getKv(`automation:cmp:${caseId}`) };
+    },
+
+    /** Let the ticket through the gate although the verdict is not READY (plan §16.4). Reason required; audited. */
+    async overrideGate(caseId: string, reason: string | null) {
+      const c = await mustCase(caseId);
+      if (reason === null) await repo.deleteKv(`override:${caseId}`);
+      else {
+        if (!reason.trim()) throw new UserError('Say why the gate is overridden.');
+        await repo.setKv(`override:${caseId}`, { by: actor, at: iso(), reason: reason.trim() } satisfies GateOverride);
+      }
+      await audit('gate.override', caseId, { reason });
+      const a = await analysed(c);
+      if (a) await publishVerdict(c, a.analysis);
+      return repo.getKv<GateOverride>(`override:${caseId}`);
+    },
+
+    /** The case linked to a ticket, for the issue panel. */
+    async caseForTicket(ticketKey: string) {
+      const c = (await repo.listCases()).find((x) => x.ticketKey === ticketKey);
+      if (!c) return undefined;
+      const a = await analysed(c);
+      const items = await repo.listPlan(c.id);
+      return {
+        case: c,
+        verdict: a?.analysis.verdict,
+        headline: a?.analysis.headline,
+        counts: {
+          toFix: items.filter((i) => i.state === 'PLANNED' || i.state === 'APPROVED' || i.state === 'FAILED').length,
+          done: items.filter((i) => i.state === 'VERIFIED').length,
+          manual: items.filter((i) => i.action === 'MANUAL').length,
+        },
+        override: await repo.getKv<GateOverride>(`override:${c.id}`),
+      };
+    },
+
+    /** Post a short status as a comment on the ticket (plan §16.2). */
+    async postSummary(caseId: string) {
+      const c = await mustCase(caseId);
+      if (!c.ticketKey) throw new UserError('This case has no ticket.');
+      const a = await analysed(c);
+      if (!a) throw new UserError('Run the scan first.');
+      const items = await repo.listPlan(caseId);
+      const text = `Loose Ends: ${a.analysis.verdict.value.replace('_', ' ')}. ${items.filter((i) => i.state === 'VERIFIED').length} moved and checked, `
+        + `${a.analysis.headline.total} object(s) still flagged, ${a.analysis.checklist.length} checklist item(s). ${a.analysis.verdict.reasons[0]?.text ?? ''}`.trim();
+      await http.json('jira', 'POST', p`/rest/api/3/issue/${c.ticketKey}/comment`, { body: { type: 'doc', version: 1, content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] } });
+      await audit('ticket.comment', caseId, { ticketKey: c.ticketKey });
+      return { text };
+    },
+
     async auditLog(caseId?: string) {
       return repo.listAudit(caseId);
     },
@@ -546,3 +655,23 @@ export function caseService(deps: ServiceDeps) {
 }
 
 export type CaseService = ReturnType<typeof caseService>;
+
+/** The browser sends the scan; keep only the expected fields and sizes (never trust the payload). */
+export function sanitizeScan(scan: AutomationScan): AutomationScan {
+  const str = (v: unknown, n: number) => String(v ?? '').slice(0, n);
+  const kinds = new Set(['actor', 'owner', 'assigns', 'notifies', 'condition', 'references']);
+  const rules = (Array.isArray(scan?.rules) ? scan.rules : []).slice(0, MAX_AUTOMATION_RULES).map((r) => ({
+    ruleId: str(r.ruleId, 64),
+    name: str(r.name, 255),
+    state: (r.state === 'ENABLED' || r.state === 'DISABLED' ? r.state : 'UNKNOWN') as AutomationScan['rules'][number]['state'],
+    scope: str(r.scope, 255),
+    hits: (Array.isArray(r.hits) ? r.hits : []).slice(0, 50).filter((h) => kinds.has(h.kind)).map((h) => ({ path: str(h.path, 300), kind: h.kind })),
+  })).filter((r) => r.ruleId && r.hits.length > 0);
+  return {
+    source: scan?.source === 'DEMO' ? 'DEMO' : 'EXPORT',
+    uploadedAt: str(scan?.uploadedAt, 32) || new Date().toISOString(),
+    ruleCount: Math.max(0, Math.min(Number(scan?.ruleCount) || 0, 100_000)),
+    rules,
+    warnings: (Array.isArray(scan?.warnings) ? scan.warnings : []).slice(0, 10).map((w) => str(w, 300)),
+  };
+}

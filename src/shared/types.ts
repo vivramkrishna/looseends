@@ -258,6 +258,10 @@ export interface Settings {
   defaultSuccessor?: string;
   appAccountId?: string;
   useGraph: boolean;
+  /** Project for walkthrough tasks when the case has no ticket. */
+  taskProject?: string;
+  /** Projects whose tickets show the offboarding panel; empty = every project. */
+  offboardingProjects?: string[];
 }
 
 export interface Row {

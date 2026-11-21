@@ -1,7 +1,10 @@
 // Client-driven step runner (plan §11.1): the UI calls scan.step in a loop; each call runs jobs for
 // at most 12 s and saves progress, so a closed tab resumes where it stopped.
 import type { AccessFacts, Activity, Coverage, OrgSnapshot, Person } from '../shared/types';
-import { collectBoards, collectComponents, collectDashboards, collectFilters, collectIssues, collectProjects, collectRoles } from './collectors/jira';
+import {
+  collectApprovals, collectBoards, collectComponents, collectDashboards, collectFilters, collectIssues, collectJqlRefs,
+  collectPermissionGrants, collectProjects, collectRoles, collectUserFields,
+} from './collectors/jira';
 import { collectGraph, collectPageCandidates, collectPages, collectSpaces, collectTasks } from './collectors/confluence';
 import { collectActivity, collectLeaver, collectPeople } from './collectors/people';
 import { type Collector, type CollectCtx, mergeCoverage } from './collectors/types';
@@ -22,6 +25,10 @@ export const SCAN_JOBS: ReadonlyArray<readonly [string, Collector, string]> = [
   ['J9', collectIssues, 'open work items'],
   ['J5', collectBoards, 'boards'],
   ['J11', collectRoles, 'project roles'],
+  ['J10', collectUserFields, 'user fields on open work'],
+  ['J14', collectApprovals, 'pending approvals'],
+  ['J13', collectJqlRefs, 'filters naming the person'],
+  ['J12', collectPermissionGrants, 'permission grants'],
   ['C1cand', collectPageCandidates, 'pages to check'],
   ['C1', collectPages, 'pages: owners, restrictions, authors'],
   ['C4', collectSpaces, 'space administrators'],

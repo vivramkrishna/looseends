@@ -4,7 +4,7 @@ import type { OwnedObject, Principal, Share } from '../../shared/types';
 import { HttpError, p } from '../http';
 import type { Collector, CollectCtx, CoverageDelta, JobOutput } from './types';
 
-export const CAPS = { dashboards: 1000, projects: 300, boards: 500, issues: 500, roleProjects: 50 } as const;
+export const CAPS = { dashboards: 1000, projects: 300, boards: 500, issues: 500, roleProjects: 50, userFields: 20, fieldIssues: 50, allFilters: 2000 } as const;
 
 interface Paged<T> { values?: T[]; isLast?: boolean; total?: number; startAt?: number }
 interface SharePermission {
@@ -231,7 +231,7 @@ export const collectIssues: Collector = async (ctx, cursor) => {
 
 /** J5: boards whose saved filter is one of the leaver's filters (J1 must have run first). */
 export const collectBoards: Collector = async (ctx, cursor) => {
-  const filters = new Set((await ctx.repo.listObjects(ctx.caseId, 'J1')).map((f) => f.ref.id));
+  const filters = new Set((await ctx.repo.listObjects(ctx.caseId, 'J1')).filter((f) => f.ownerId === ctx.leaverId).map((f) => f.ref.id));
   if (filters.size === 0) {
     return { coverage: [{ surface: 'J5', found: 0, scanned: 0, reason: 'the person owns no filters, so no board depends on them' }] };
   }
@@ -327,4 +327,147 @@ export const collectRoles: Collector = async (ctx, cursor) => {
   const out: JobOutput = { objects, meta, coverage };
   if (nextI < all.length) out.next = { i: nextI };
   return out;
+};
+
+const quoted = (id: string) => `"${id.replace(/"/g, '')}"`;
+
+/** Merge facts into the J9 issue objects already stored (a J9 job may have written the same issue). */
+async function mergeIssues(ctx: CollectCtx, found: Map<string, Partial<OwnedObject> & { title: string; projectKey?: string }>): Promise<OwnedObject[]> {
+  const existing = new Map((await ctx.repo.listObjects(ctx.caseId, 'J9')).map((o) => [o.ref.id, o]));
+  return [...found.entries()].map(([key, add]) => {
+    const prev = existing.get(key);
+    const base: OwnedObject = prev ?? { ref: { surface: 'J9', product: 'jira', id: key }, title: add.title, url: `${site(ctx)}/browse/${key}`, sources: ['REST'] };
+    const out: OwnedObject = { ...base };
+    if (add.projectKey && !out.projectKey) out.projectKey = add.projectKey;
+    if (add.statusCategory && !out.statusCategory) out.statusCategory = add.statusCategory;
+    if (add.userFields) out.userFields = { ...(base.userFields ?? {}), ...add.userFields };
+    if (add.approvers) out.approvers = [...new Set([...(base.approvers ?? []), ...add.approvers])];
+    return out;
+  });
+}
+
+const catOf = (k?: string) => (k === 'new' || k === 'indeterminate' || k === 'done' ? k : undefined);
+
+interface FieldDef { id: string; name: string; schema?: { custom?: string } }
+
+/** J10: open work items whose user-picker fields name the leaver (one JQL per field). */
+export const collectUserFields: Collector = async (ctx, cursor) => {
+  const c = (cursor as { i: number } | undefined) ?? { i: 0 };
+  let fields = await ctx.repo.getMeta<Array<{ id: string; name: string }>>(ctx.caseId, 'j10:fields');
+  if (!fields) {
+    const all = await ctx.http.json<FieldDef[]>('jira', 'GET', '/rest/api/3/field');
+    fields = all.filter((f) => /:(multi)?userpicker$|:people$/.test(f.schema?.custom ?? '') && /^customfield_\d+$/.test(f.id)).slice(0, CAPS.userFields).map((f) => ({ id: f.id, name: f.name }));
+    await ctx.repo.putMeta(ctx.caseId, 'j10:fields', fields);
+  }
+  const batch = fields.slice(c.i, c.i + 3);
+  const found = new Map<string, Partial<OwnedObject> & { title: string }>();
+  const coverage: CoverageDelta[] = [];
+  let scanned = 0;
+  for (const f of batch) {
+    const num = f.id.replace('customfield_', '');
+    let page: { issues?: Array<{ key: string; fields: Record<string, unknown> & { summary?: string; project?: { key?: string }; status?: { statusCategory?: { key?: string } } } }>; nextPageToken?: string };
+    try {
+      page = await ctx.http.json('jira', 'POST', '/rest/api/3/search/jql', {
+        jql: `cf[${num}] = ${quoted(ctx.leaverId)} AND statusCategory != Done`, fields: ['summary', 'project', 'status', f.id], maxResults: CAPS.fieldIssues,
+      });
+    } catch (e) {
+      if (e instanceof HttpError && e.status === 400) { coverage.push({ surface: 'J10', found: 0, scanned: 0, status: 'partial', reason: `field "${f.name}" could not be searched` }); continue; }
+      throw e;
+    }
+    if (page.nextPageToken) coverage.push({ surface: 'J10', found: 0, scanned: 0, status: 'partial', reason: `first ${CAPS.fieldIssues} items for "${f.name}" only` });
+    for (const i of page.issues ?? []) {
+      scanned++;
+      const v = i.fields[f.id];
+      const ids = (Array.isArray(v) ? v : v ? [v] : []).map((u) => (u as { accountId?: string }).accountId).filter((x): x is string => !!x);
+      const prev = found.get(i.key);
+      const entry = prev ?? { title: `${i.key} ${i.fields.summary ?? ''}`.trim(), userFields: {} as Record<string, string[]> };
+      entry.userFields = { ...(entry.userFields ?? {}), [f.id]: ids };
+      if (i.fields.project?.key) (entry as { projectKey?: string }).projectKey = i.fields.project.key;
+      const cat = catOf(i.fields.status?.statusCategory?.key);
+      if (cat) entry.statusCategory = cat;
+      found.set(i.key, entry);
+    }
+  }
+  const objects = await mergeIssues(ctx, found);
+  coverage.unshift({ surface: 'J10', found: objects.length, scanned });
+  const nextI = c.i + batch.length;
+  return { objects, coverage, ...(nextI < fields.length ? { next: { i: nextI } } : {}) };
+};
+
+/** J14: JSM approvals waiting for the leaver. Sites without JSM answer 400: skipped, with Jira's reason. */
+export const collectApprovals: Collector = async (ctx) => {
+  let page: { issues?: Array<{ key: string; fields: { summary?: string; project?: { key?: string }; status?: { statusCategory?: { key?: string } } } }>; nextPageToken?: string };
+  try {
+    page = await ctx.http.json('jira', 'POST', '/rest/api/3/search/jql', {
+      jql: `approver = ${quoted(ctx.leaverId)} AND approval = pending()`, fields: ['summary', 'project', 'status'], maxResults: 100,
+    });
+  } catch (e) {
+    if (e instanceof HttpError && e.status === 400) return { coverage: [{ surface: 'J14', found: 0, scanned: 0, status: 'skipped', reason: `approvals can't be searched here (${e.excerpt || 'no Jira Service Management'})`, notApplicable: true }] };
+    throw e;
+  }
+  const found = new Map<string, Partial<OwnedObject> & { title: string }>();
+  for (const i of page.issues ?? []) {
+    const entry: Partial<OwnedObject> & { title: string } = { title: `${i.key} ${i.fields.summary ?? ''}`.trim(), approvers: [ctx.leaverId] };
+    if (i.fields.project?.key) entry.projectKey = i.fields.project.key;
+    const cat = catOf(i.fields.status?.statusCategory?.key);
+    if (cat) entry.statusCategory = cat;
+    found.set(i.key, entry);
+  }
+  const objects = await mergeIssues(ctx, found);
+  const coverage: CoverageDelta[] = [{ surface: 'J14', found: objects.length, scanned: objects.length }];
+  if (page.nextPageToken) coverage.push({ surface: 'J14', found: 0, scanned: 0, status: 'partial', reason: 'first 100 pending approvals only' });
+  return { objects, coverage };
+};
+
+/** J13: other people's filters whose JQL names the leaver (they silently return nothing once the account goes). */
+export const collectJqlRefs: Collector = async (ctx, cursor) => {
+  const c = (cursor as { startAt: number } | undefined) ?? { startAt: 0 };
+  const page = await ctx.http.json<Paged<{ id: string; name: string; owner?: { accountId?: string }; jql?: string; viewUrl?: string }>>(
+    'jira', 'GET', p`/rest/api/3/filter/search?overrideSharePermissions=true&expand=owner,jql&maxResults=100&startAt=${c.startAt}`);
+  const values = page.values ?? [];
+  const objects: OwnedObject[] = values.filter((f) => f.owner?.accountId && f.owner.accountId !== ctx.leaverId && (f.jql ?? '').includes(ctx.leaverId)).map((f) => ({
+    ref: { surface: 'J1', product: 'jira', id: String(f.id) },
+    title: f.name,
+    url: f.viewUrl ?? `${site(ctx)}/issues/?filter=${f.id}`,
+    ownerId: f.owner!.accountId!,
+    jql: f.jql!,
+    sources: ['REST'],
+  }));
+  const coverage: CoverageDelta[] = [{ surface: 'J13', found: objects.length, scanned: values.length }];
+  let n = next(page, c.startAt);
+  if (n && n.startAt >= CAPS.allFilters) {
+    coverage.push({ surface: 'J13', found: 0, scanned: 0, status: 'partial', reason: `checked the first ${CAPS.allFilters} filters` });
+    n = undefined;
+  }
+  return { objects, coverage, next: n };
+};
+
+interface PermissionScheme { id: number | string; name: string; permissions?: Array<{ permission: string; holder?: { type?: string; parameter?: string; value?: string } }> }
+
+/** J12: permission grants made to the leaver as a person (no group or role behind them). */
+export const collectPermissionGrants: Collector = async (ctx) => {
+  const res = await ctx.http.json<{ permissionSchemes?: PermissionScheme[] }>('jira', 'GET', '/rest/api/3/permissionscheme?expand=permissions');
+  const objects: OwnedObject[] = [];
+  let scanned = 0;
+  for (const scheme of res.permissionSchemes ?? []) {
+    const byPerm = new Map<string, Principal[]>();
+    for (const g of scheme.permissions ?? []) {
+      scanned++;
+      const t = g.holder?.type ?? '';
+      const v = g.holder?.value ?? g.holder?.parameter ?? '';
+      const pr: Principal = t === 'user' ? { kind: 'user', id: v } : t === 'group' ? { kind: 'group', id: v || 'group' } : { kind: 'role', id: `${t}:${v}` };
+      byPerm.set(g.permission, [...(byPerm.get(g.permission) ?? []), pr]);
+    }
+    for (const [perm, holders] of byPerm) {
+      if (!holders.some((h) => h.kind === 'user' && h.id === ctx.leaverId)) continue;
+      objects.push({
+        ref: { surface: 'J12', product: 'jira', id: `${scheme.id}:${perm}` },
+        title: `${perm.replace(/_/g, ' ').toLowerCase()} in "${scheme.name}"`,
+        url: `${site(ctx)}/secure/admin/EditPermissions!default.jspa?schemeId=${scheme.id}`,
+        admins: holders,
+        sources: ['REST'],
+      });
+    }
+  }
+  return { objects, coverage: [{ surface: 'J12', found: objects.length, scanned }] };
 };
