@@ -44,6 +44,8 @@ export interface GateOverride { by: string; at: string; reason: string }
 export interface VerdictProperty { verdict: string; caseId: string; at: string; name: string; open: number; unchecked: number; checklist?: number; override?: GateOverride }
 
 const MAX_AUTOMATION_RULES = 2000;
+/** Not an Atlassian account: the demo-only pretend successor (never written anywhere). */
+export const SIMULATED_SUCCESSOR = 'looseends-simulated-successor';
 
 const LOCK_TTL_MS = 30_000;
 const WRITE_STATES = new Set(['APPROVED']);
@@ -155,7 +157,7 @@ export function caseService(deps: ServiceDeps) {
    * the spaces involved, so the engine plans a grant (or a manual step) instead of failing at execute time (§9.6.4).
    */
   async function ensureAccess(caseId: string) {
-    const chosen = [...new Set(Object.values(await decisions(caseId)).map((d) => ('to' in d ? d.to : undefined)).filter((x): x is string => !!x))].slice(0, 10);
+    const chosen = [...new Set(Object.values(await decisions(caseId)).map((d) => ('to' in d ? d.to : undefined)).filter((x): x is string => !!x && x !== SIMULATED_SUCCESSOR))].slice(0, 10);
     const objects = await repo.listObjects(caseId);
     const keys = [...new Set(objects.filter((o) => ['J7', 'J8', 'J9'].includes(o.ref.surface)).map((o) => o.projectKey).filter((k): k is string => !!k))].slice(0, 10);
     const spaceKeys = [...new Set(objects.filter((o) => o.ref.surface === 'C1' && !o.personalSpaceOf).map((o) => o.spaceKey).filter((k): k is string => !!k))].slice(0, 10);
@@ -231,11 +233,40 @@ export function caseService(deps: ServiceDeps) {
       return c;
     },
 
+    /**
+     * Delete = purge (plan §14.3): snapshot, plan, decisions and per-case state go; the audit entries stay
+     * with their payload replaced by {purged: true}, so the hash chain still verifies.
+     */
     async deleteCase(caseId: string) {
       await mustCase(caseId);
-      await repo.updateCase(caseId, { deletedAt: iso() });
+      for (const i of await repo.listPlan(caseId)) await repo.clearExecutions(i.id);
+      await repo.replacePlan(caseId, []);
       await repo.clearSnapshot(caseId);
-      await audit('case.delete', caseId, {});
+      await repo.replaceJobs(caseId, []);
+      for (const k of ['decisions', 'checklist', 'attest', 'flow', 'dryrun', 'planBlocked', 'runbook', 'automation', 'automation:cmp', 'override']) await repo.deleteKv(`${k}:${caseId}`);
+      await repo.purgeAudit(caseId);
+      await repo.updateCase(caseId, { deletedAt: iso(), leaverName: 'Deleted case', leaverId: 'deleted', managerId: undefined, ticketKey: undefined });
+      await audit('case.delete', caseId, { purged: true });
+    },
+
+    /**
+     * Demo sites have one real person, so nobody can take things over. This plans everything for a clearly
+     * labelled pretend successor: plan and dry run work; Execute skips those items and never writes (§18.1).
+     */
+    async simulateSuccessor(caseId: string) {
+      const c = await mustCase(caseId);
+      if (!c.isDemo) throw new UserError('A simulated successor is only for the demo case.');
+      const people = (await repo.getMeta<Record<string, Person>>(caseId, 'people')) ?? {};
+      people[SIMULATED_SUCCESSOR] = { accountId: SIMULATED_SUCCESSOR, displayName: 'Demo successor (simulated)', active: true, accountType: 'atlassian' };
+      await repo.putMeta(caseId, 'people', people);
+      const a = await analysed(c);
+      if (!a) throw new UserError('Run the scan first.');
+      const all = await decisions(caseId);
+      const rows = a.analysis.rows.filter((r) => !all[r.key] && r.actions.some((x) => x.action !== 'MANUAL'));
+      for (const r of rows) all[r.key] = { kind: 'TRANSFER', to: SIMULATED_SUCCESSOR, by: actor };
+      await repo.setKv(`decisions:${caseId}`, all);
+      await audit('decision.simulate', caseId, { rows: rows.length });
+      return rows.length;
     },
 
     async startScan(caseId: string) {
@@ -419,6 +450,12 @@ export function caseService(deps: ServiceDeps) {
         }
         const all = await repo.listPlan(caseId);
         const adapters = await adaptersFor(c);
+        // The demo's simulated successor is plan and dry run only: never written to the site.
+        for (const i of all.filter((x) => x.to === SIMULATED_SUCCESSOR && x.state === 'APPROVED')) {
+          const skipped: PlanItem = { ...i, state: 'SKIPPED', error: 'Simulated successor: dry run only. Invite a colleague to move things for real.' };
+          await repo.updatePlanItem(caseId, skipped);
+          Object.assign(i, skipped);
+        }
         const runnable = all.filter((i) => adapters[i.action] || i.action === 'KEEP' || i.action === 'NOT_NEEDED' || i.action === 'MANUAL');
         const before = new Map(runnable.map((i) => [i.id, i]));
         const res = await executeStep(runnable, adapters, execStore(), { now, ...(deps.budgetMs !== undefined ? { budgetMs: deps.budgetMs } : {}) });

@@ -65,6 +65,7 @@ export function memoryRepo(): Repo & { dump(): Record<string, unknown> } {
       audit.push(clone(e));
     },
     async listAudit(caseId) { return clone(audit.filter((a) => !caseId || a.caseId === caseId)); },
+    async purgeAudit(caseId) { for (const a of audit) if (a.caseId === caseId) a.payload = { purged: true }; },
     async getKv<T>(k: string) { return clone(kv.get(k)) as T | undefined; },
     async setKv(k, v) { kv.set(k, clone(v)); },
     async deleteKv(k) { kv.delete(k); },

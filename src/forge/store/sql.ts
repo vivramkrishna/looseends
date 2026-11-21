@@ -180,6 +180,10 @@ export function sqlRepo(db: Db): Repo {
       return rows.map(auditFrom);
     },
 
+    async purgeAudit(caseId) {
+      await db.exec('UPDATE audit_log SET payload = ? WHERE case_id = ?', [JSON.stringify({ purged: true }), caseId]);
+    },
+
     async getKv<T>(k: string) {
       const rows = await db.query<{ v: string }>('SELECT v FROM kv WHERE k = ?', [k]);
       return rows[0] ? parse<T>(rows[0].v) : undefined;

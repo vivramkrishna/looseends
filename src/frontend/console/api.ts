@@ -55,6 +55,7 @@ export const api = {
   scanStep: (caseId: string) => call<StepResult | Busy>('scan.step', { caseId }),
   setDecision: (caseId: string, rowKey: string, decision: RowDecision | null) => call<{ decisions: Record<string, RowDecision> }>('decision.set', { caseId, rowKey, decision }),
   setDecisions: (caseId: string, rowKeys: string[], decision: RowDecision | null) => call<{ decisions: Record<string, RowDecision> }>('decision.bulk', { caseId, rowKeys, decision }),
+  simulate: (caseId: string) => call<{ rows: number }>('decision.simulate', { caseId }),
   buildPlan: (caseId: string) => call<{ items: PlanItem[]; blocked: Array<{ rowKey: string; reason: string }> }>('plan.build', { caseId }),
   approve: (caseId: string) => call<{ items: PlanItem[] }>('plan.approve', { caseId }),
   dryRun: (caseId: string) => call<DryRun | Busy>('plan.dryRun', { caseId }),

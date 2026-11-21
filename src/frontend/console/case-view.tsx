@@ -307,6 +307,12 @@ function SuccessorsStep(props: StepProps) {
     <Stack space="space.200">
       <Text>Pick who takes over each item. Suggestions come only from facts we read; every reason is listed with its points.</Text>
       {noEvidence && <SectionMessage appearance="information"><Text>Nobody else appears in this person's work (comments, shared filters, project roles, co-authors, teams), so there is no evidence to suggest anyone. Pick a successor below.</Text></SectionMessage>}
+      {v.case.isDemo && (
+        <SectionMessage appearance="discovery" title="Demo on a one-person site?">
+          <Text>Give every row to a simulated successor to see the plan and the dry run. Execute will skip those rows and change nothing; invite a colleague (any email you control) to move things for real.</Text>
+          <Button isDisabled={!!busy} onClick={() => act('Simulating a successor', () => api.simulate(v.case.id))}>Use a simulated successor</Button>
+        </SectionMessage>
+      )}
       <BulkBar {...props} rows={rows} />
       <DynamicTable
         head={{ cells: [{ key: 't', content: 'Object' }, { key: 'sc', content: 'In' }, { key: 'a', content: 'Change' }, { key: 's', content: 'Suggested' }, { key: 'w', content: 'Why' }, { key: 'd', content: 'Decision' }] }}

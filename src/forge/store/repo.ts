@@ -82,6 +82,8 @@ export interface Repo {
   /** Throws SeqConflict when the seq is already taken (another writer won the race). */
   insertAudit(entry: AuditEntry): Promise<void>;
   listAudit(caseId?: string): Promise<AuditEntry[]>;
+  /** Replace a case's audit payloads with {purged: true}; hashes stay, so the chain still verifies. */
+  purgeAudit(caseId: string): Promise<void>;
 
   getKv<T>(k: string): Promise<T | undefined>;
   setKv(k: string, value: unknown): Promise<void>;
