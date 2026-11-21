@@ -4,39 +4,45 @@
 
 > Deactivating someone removes their access. Nothing moves what they were holding.
 
-Loose Ends is an Atlassian Forge app for IT and People-Ops admins. Before a person's account is deactivated, it shows everything that will **break, lock or go dark** across Jira, Confluence and JSM: filters, dashboards, boards, project and component leads, pages only they can edit or see, spaces only they administer, automation rules that run as them, and user fields that still name them. It suggests a successor for each item from real collaboration (Teamwork Graph, with a labelled REST fallback). It moves ownership in one approved, dry-run, read-back-verified batch, publishes a handover runbook, and gives a deterministic **READY / NOT READY / CANNOT DETERMINE** verdict.
+Loose Ends is an Atlassian Forge app for IT and People-Ops admins. Before a person's account is deactivated, it shows everything that will **break, lock or go dark** across Jira and Confluence: filters and the boards built on them, dashboards, project and component leads, open work, user fields and approvals that name them, pages only they can edit or see, spaces only they administer, and automation rules that run as them. It suggests a successor for each item from real collaboration (Teamwork Graph, with a labelled REST fallback), moves ownership in one approved, dry-run, read-back-verified batch, publishes a handover runbook, and gives a deterministic **READY / NOT READY / CANNOT DETERMINE** verdict that can gate the offboarding ticket.
 
-Built for Atlassian Codegeist 2026 (Apps for Business Teams).
+Built for Atlassian Codegeist 2026 (Apps for Business Teams). Try it: [docs/JUDGES.md](docs/JUDGES.md).
 
-## Status
+## What it does
 
-| Part | State |
+| Step | What happens |
 |---|---|
-| Pure engine (findings, severity, successors, plan, verdict, explanations) | ✅ built and tested |
-| Automation export analyser, runbook and CSV builders, hash-chained audit | ✅ built and tested |
-| Executor orchestration and admin guard (adapters injected) | ✅ built and tested |
-| Benchmark (synthetic orgs, frozen holdout, baselines, release gate) | ✅ passing |
-| Forge layer: collectors, Teamwork Graph client, Forge SQL stores, UI Kit screens, seed data, validator, sweep, Rovo actions | ⏳ next: needs a Forge login, the dev site and the Phase 0 spikes ([HUMAN-TODO](docs/HUMAN-TODO.md), [VERIFY-LOG](docs/VERIFY-LOG.md)) |
+| **Scan** | 20+ surfaces read as the admin, one page per call (no time-outs on big sites), with a coverage row per surface: complete, partial, denied, skipped or not on this site. Never "nothing found" when something couldn't be read. |
+| **Impact** | One finding per object and break mode, a 0–100 severity where every point is a reason, and a headline: "If Maya were deactivated today, 27 things would break, lock or go dark". |
+| **Successors** | Ranked from evidence only (co-authored, commented, shares, owns the board on the filter, same team, role member, recent work), with eligibility checks (can they be assigned, can they see the space) and load spreading. Bulk decisions by project or space. |
+| **Approve → dry run → execute** | Prechecks only, then precheck again, write and read back per item. Drifted items are skipped, never overwritten. Undo while the person is still active. |
+| **Handover** | Confluence runbook (what moved, kept, who to ask, what only they knew, what couldn't be checked), CSV of the plan and the audit, walkthrough tasks for knowledge only they hold. |
+| **Automation** | The admin's automation export is read in the browser; rules that run as, assign to, notify or name the person get exact fix steps. A re-export verifies the fixes. |
+| **Gate** | A workflow validator refuses "Deactivate"/"Done" on the offboarding ticket until the case is READY (or an admin overrides with a reason). |
+| **Orphan sweep** | Weekly: what deactivated accounts still own, site-wide, with a one-click rescue case. |
+| **Rovo** | A read-only agent: "What breaks if Maya leaves on Friday?", "Is HR-12 ready?". |
 
 ## Results (holdout, synthetic orgs)
 
-15 frozen orgs, 30 leavers, 2,143 planted items. Full tables, intervals and limits: [docs/BENCHMARK.md](docs/BENCHMARK.md).
+15 frozen orgs, 30 leavers, 2,143 planted objects (2,448 object + break-mode items). Full tables, intervals and limits: [docs/BENCHMARK.md](docs/BENCHMARK.md).
 
-| Strategy | Blocking objects found | Successor in top 3 |
-|---|---|---|
-| "assignee = leaver" (what most handovers do) | 0 / 544 | n/a |
-| Jira-only offboarding tool (filters, dashboards, leads, issues; manager takes everything) | 116 / 544 | 209 / 836 |
-| Native admin screens (shared filters and dashboards) | 57 / 544 | n/a |
-| **Loose Ends, REST only** | **544 / 544** | **1,356 / 1,481** |
-| **Loose Ends, REST + Teamwork Graph** | **544 / 544** | **1,454 / 1,481** |
+| Strategy | Blocking objects found | All objects found | Successor in top 3 |
+|---|---|---|---|
+| "assignee = leaver" (what most handovers do) | 0 / 544 | 401 / 2,143 | n/a |
+| Jira-only offboarding tool (filters, dashboards, leads, issues; manager takes everything) | 116 / 544 | 883 / 2,143 | 209 / 836 |
+| Native admin screens (shared filters and dashboards) | 57 / 544 | 369 / 2,143 | n/a |
+| **Loose Ends, REST only** | **544 / 544** | **2,101 / 2,143** | **1,356 / 1,481** |
+| **Loose Ends, REST + Teamwork Graph** | **544 / 544** | **2,143 / 2,143** | **1,454 / 1,481** |
 
 Decoys flagged as blocking: 0 / 1,275. Verdict safety (READY never returned while something blocking is unresolved or unchecked): 600 / 600 scenarios, 273 of them READY.
 
 These orgs are generated by us, so detection recall mostly shows the engine implements its rules. The baseline gap, decoy handling, successor ranking under noise and verdict safety are the informative numbers.
 
+**Live, on our dev site** (demo data plus the admin's own content): live check 30 / 30 expected demo rows found; 28 writes moved and read back (filters, dashboard, project and component leads, work items, page owners, page restrictions, a space admin); undo restored every one it was asked to. Timings: see [docs/BENCHMARK.md](docs/BENCHMARK.md#live-timings).
+
 ## How it works
 
-**Break modes** (one per finding): `BREAKS` stops working · `LOCKS` nobody else can edit · `DARK` nobody else can see · `MISROUTES` new work keeps going to them · `ORPHANS` keeps working with no owner · `KNOWLEDGE` only they know it · `STALE` still names them. Full catalogue: [docs/SURFACES.md](docs/SURFACES.md).
+**Break modes** (one per finding): `BREAKS` stops working · `LOCKS` nobody else can edit · `DARK` nobody else can see · `MISROUTES` new work keeps going to them · `ORPHANS` keeps working with no owner · `KNOWLEDGE` only they know it · `STALE` still names them. Catalogue and status: [docs/SURFACES.md](docs/SURFACES.md). Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 **Severity** (0–100, every term is a reason): base by surface + reach (shares, boards and dashboards using it, new items in 90 days) + criticality (runbook, priority, due before the last day, in progress) + exclusivity (sole editor/admin with no group +15, co-authored −20). Tiers: ≥70 critical, 45–69 high, 25–44 medium.
 
@@ -58,21 +64,31 @@ Confidence: high ≥ 8, medium ≥ 4, low < 4. Low → "needs walkthrough": a 15
 
 **Verdict** (first match wins): CANNOT DETERMINE if a core surface couldn't be fully scanned (and nobody attested it) or automation wasn't checked; NOT READY if anything that breaks, locks, goes dark or misroutes (medium or above) isn't moved and verified, kept with a reason, or marked not needed; NOT READY if the manual checklist (board admins, tokens and integrations, on-call) isn't ticked; otherwise READY.
 
-**Safety:** every write goes plan → approve → dry run → execute → read-back verify; idempotent (sha256 per item), drift-safe (never overwrites a newer human change), never removes access, page body hash checked on owner change, undo while the leaver is still active. Zero egress, no LLM.
+## Teamwork Graph
 
-## Development
+The graph supplies people context: who co-authored the leaver's pages and who shares a team with them. Three persisted Cypher queries, registered once per app id:
 
+```cypher
+-- owned-pages (param userId: ARI)
+MATCH (u:AtlassianUser {ari: $userId})-[:atlassian_user_owns_confluence_page]->(p:ConfluencePage) RETURN p
+
+-- owned-pages-coauthors (param userId: ARI)
+MATCH (u:AtlassianUser {ari: $userId})-[:atlassian_user_owns_confluence_page]->(p:ConfluencePage)
+      <-[:atlassian_user_contributed_to_confluence_page]-(c:AtlassianUser) RETURN p, c
+
+-- teammates (param userId: ARI)
+MATCH (u:AtlassianUser {ari: $userId})-[:atlassian_user_is_in_atlassian_team]->(t:AtlassianTeam)
+      <-[:atlassian_user_is_in_atlassian_team]-(m:AtlassianUser) RETURN t, m
 ```
-npm ci
-npm test               # unit, property and invariant tests (I-1 … I-18)
-npm run typecheck
-npm run lint
-npm run bench          # dev split
-npm run bench:holdout  # frozen holdout + release gate
-npm run bench:report   # rewrite docs/BENCHMARK.md
-```
 
-Logs: [DECISIONS](docs/DECISIONS.md) · [FAILURES](docs/FAILURES.md) · [VERIFY-LOG](docs/VERIFY-LOG.md) · [ARCHITECTURE](docs/ARCHITECTURE.md) · [PRIVACY](docs/PRIVACY.md).
+Graph rows are candidates and evidence; ownership is always confirmed with REST (the graph lagged an owner change by 30+ minutes on our site). Facts from the graph carry a "graph" chip. Without the graph (scopes not approved), every screen says so and suggestions use Jira and Confluence history only.
+
+## Trust and safety
+
+- Every screen and action requires the global *Administer Jira* permission; reads and writes run as that admin, so Atlassian's own permissions apply.
+- Every write goes plan → approve → dry run → execute → read-back; idempotent (sha256 per item), drift-safe, page body unchanged on owner change (hash checked), widening access is always labelled.
+- Hash-chained audit log of every scan, decision, approval, write, undo, attestation, upload and setting; **Verify chain** in the Audit tab.
+- Zero egress, no LLM. Privacy details: [docs/PRIVACY.md](docs/PRIVACY.md).
 
 ## Out of scope
 
@@ -80,7 +96,28 @@ Deactivating or deleting accounts (that's Atlassian Admin or your IdP) · leave 
 
 ## Known limits
 
-Automation is read only from an export you upload. Board administrators, workflow rules, tokens, webhooks, Bitbucket and on-call schedules are checklist items. Pages restricted from the person running the scan can't be checked (the coverage panel says so). Teamwork Graph needs an org admin to approve scopes and can lag for new content. After deactivation Jira won't let a deactivated account own things, so Undo stops working. Successor suggestions are evidence, not judgement: a human approves every one.
+- Automation is read only from an export you upload.
+- Board administrators, tokens, webhooks, Bitbucket and on-call schedules are checklist items (no API).
+- Pages only the leaver can view are invisible to anyone else; the coverage panel says so.
+- The Teamwork Graph needs an org admin to approve scopes and can lag.
+- Space admins are added by hand from a link (Confluence's API refused it); the app verifies.
+- Gadget filters (J4), filter subscriptions (J2) and goals (X2) are not collected yet.
+- Once an account is deactivated, Jira won't let it own things, so Undo stops working.
+- Successor suggestions are evidence, not judgement: a human approves every one.
+
+## Development
+
+```
+npm ci
+npm test               # unit, property, invariant and fake-site tests
+npm run typecheck
+npm run lint
+npm run bench          # dev split
+npm run bench:holdout  # frozen holdout + release gate
+npm run bench:report   # rewrite docs/BENCHMARK.md and bench/results/latest.json
+```
+
+Logs: [DECISIONS](docs/DECISIONS.md) · [FAILURES](docs/FAILURES.md) · [VERIFY-LOG](docs/VERIFY-LOG.md) · [MANUAL-TESTS](docs/MANUAL-TESTS.md).
 
 ## License
 

@@ -5,45 +5,64 @@ flowchart LR
   subgraph Jira
     AP[jira:adminPage<br/>Console]
     IP[jira:issuePanel<br/>Offboarding ticket]
-    GP[jira:globalPage<br/>Incoming handovers]
     WV[jira:workflowValidator<br/>Deactivation gate]
   end
-  AP & IP & GP --> R[UI resolvers<br/>client-driven steps]
-  R --> COL[Collectors<br/>Jira REST / Confluence REST / TWG]
-  COL --> SNAP[(OrgSnapshot<br/>per case, Forge SQL)]
-  SNAP --> ENG[Engine - pure TS<br/>findings, severity, successors,<br/>plan, verdict, explain]
-  AUTO[Automation export JSON<br/>uploaded by admin] --> PARSE[Export parser - pure TS] --> ENG
-  ENG --> DB[(Forge SQL: cases, findings,<br/>plan_items, executions, audit)]
-  R --> EXE[Executor<br/>drift check, write, read-back]
-  EXE --> JR[Jira / Confluence REST writes]
-  EXE --> DB
-  WV -->|reads case verdict| DB
-  S[scheduledTrigger weekly<br/>orphan sweep asApp] --> COL
-  ENG --> RB[Runbook template] --> CP[Confluence page]
+  RV[rovo:agent + 3 read-only actions]
+  AP & IP --> R[UI resolvers<br/>client-driven steps, 12 s each]
+  R --> COL[Collectors<br/>Jira REST · Confluence REST · Teamwork Graph]
+  COL --> SNAP[(OrgSnapshot per case<br/>Forge SQL)]
+  SNAP --> ENG[Engine, pure TS<br/>findings · severity · successors<br/>plan · verdict · explain]
+  AUTO[Automation export<br/>parsed in the browser] --> ENG
+  ENG --> DB[(Forge SQL<br/>cases · plan · executions · audit chain)]
+  R --> EXE[Executor<br/>precheck · write · read-back · undo]
+  EXE --> W[Jira / Confluence writes]
+  ENG -->|verdict| PROP[Issue property<br/>looseends.verdict]
+  PROP --> WV
+  S[Weekly orphan sweep<br/>scheduledTrigger, asApp] --> DB
+  RV -->|quick scan in memory| ENG
+  ENG --> RB[Runbook] --> CP[Confluence page]
 ```
 
-## Pieces and status
+## Modules (`manifest.yml`)
 
-| Path | What | Status |
+| Module | Function | What |
 |---|---|---|
-| `src/shared/` | Types, brand constants, sha256, canonical JSON, hash-chained audit | done |
-| `src/engine/` | Pure engine: `analyse(snapshot, settings, caseState, decisions)` → findings, rows, successors, checklist, verdict, headline. `buildPlan` → ordered, idempotent plan items. No I/O, no Forge imports (lint rule + test) | done |
-| `src/engine/automation/` | Automation export parser, re-upload diff, manual steps | done (real export keys ⚠ S12) |
-| `src/engine/runbook/` | Confluence storage-format runbook, plan and audit CSV | done |
-| `src/forge/executor/runner.ts` | Approval, idempotency, drift, read-back verify, undo; adapters injected | done (adapters Phase 2) |
-| `src/forge/guard.ts` | Admin-only resolver wrapper with 5-minute cache | done |
-| `src/forge/collectors`, `twg`, `store`, `resolvers`, `seed`, `validator`, `sweep`, `actions` | Forge layer | Phase 2+ (needs the dev site and the Phase 0 spikes) |
-| `src/frontend/` | UI Kit screens | Phase 2+ |
-| `bench/` | Seeded org generator, frozen holdout, baselines, runner, report | done |
+| `jira:adminPage` looseends-console | `ui-resolver` | Console: Cases, Orphan sweep, Settings, Audit, Benchmark, About |
+| `jira:issuePanel` looseends-panel | `ui-resolver` | Offboarding ticket: verdict for everyone; counts, start case, comment for admins |
+| `jira:workflowValidator` looseends-ready-gate | `ready-gate` | Blocks a transition unless the ticket's verdict property is READY (or overridden with a reason) |
+| `scheduledTrigger` orphan-sweep-weekly | `orphan-sweep` | Weekly sweep of objects owned by deactivated accounts (900 s, asApp) |
+| `rovo:agent` + 3 `action`s | `action-*` | Departure impact, case status, successor for one object. Read-only, admin-only |
+| `sql` main | | Forge SQL (MySQL dialect), 10 versioned migrations |
 
-## Engine pipeline (plan §9.2)
+## Code
 
-1. **Normalize:** dedupe by object, merge REST and GRAPH facts (REST wins on conflicts), index which boards/dashboards/subscriptions use each filter.
-2. **Findings:** one rule per surface (`src/engine/findings/rules.ts`), one finding per (object, break mode).
-3. **Severity:** base + reach + criticality + exclusivity, each term a reason with points (`severity.ts`).
-4. **Rows:** findings grouped by the object their fix acts on.
-5. **Successors:** candidate pool, points table, eligibility, greedy load spreading (`successors.ts`).
-6. **Verdict:** ordered rules (`verdict.ts`).
-7. **Explain:** templated sentences only (`explain.ts`).
+| Path | What |
+|---|---|
+| `src/shared/` | Types, brand, sha256, canonical JSON, hash-chained audit |
+| `src/engine/` | Pure engine: `analyse(snapshot, settings, caseState, decisions)` and `buildPlan`. No I/O, no Forge imports (lint rule + test) |
+| `src/engine/automation/` | Automation export parser, re-upload comparison, manual steps |
+| `src/engine/runbook/` | Confluence storage-format runbook, plan and audit CSV |
+| `src/forge/http.ts` | HTTP wrapper: injected transport, 429/503 backoff, error mapping, encoding path tag |
+| `src/forge/collectors/` | One job per surface group; a page of results per call; coverage per surface |
+| `src/forge/steps.ts` | Step runner: job list, 12 s budget, resume, stale-job recovery; snapshot assembly |
+| `src/forge/twg/` | Teamwork Graph client (persisted Cypher via `customQuery`) and query keys |
+| `src/forge/executor/` | Runner (approval, idempotency, drift, read-back, undo) and adapters for Jira, Confluence and walkthrough tasks |
+| `src/forge/service.ts` | `caseService`: the one service behind the console, the panel, the gate property and Rovo |
+| `src/forge/store/` | Repository interface, Forge SQL implementation and migrations, in-memory implementation |
+| `src/forge/seed/` | Demo data: create, remove, expected findings for the live check |
+| `src/forge/sweep.ts`, `triggers.ts` | Orphan sweep and the weekly trigger |
+| `src/forge/rovo-core.ts`, `rovo.ts` | Rovo actions |
+| `src/forge/validator.ts` | Deactivation gate |
+| `src/forge/platform.ts` | The only file that imports `@forge/api` and `@forge/sql` |
+| `src/frontend/` | UI Kit screens (console, panel) |
+| `bench/` | Seeded org generator, frozen holdout, baselines, runner, report |
 
-Same input → byte-identical output (I-5).
+## A case, end to end
+
+1. **Scan** (`scan.start`, then `scan.step` until done): the leaver, then graph context, J1 filters, J3 dashboards, J7 projects, J8 components, J9 open work, J5 boards, J11 roles, J10 user fields, J14 approvals, J13 others' JQL, J12 permission grants, Confluence candidates (CQL + graph), page facts, spaces, tasks, people, activity. Each job reads one page per call and records coverage.
+2. **Analyse** (pure engine): normalize (REST wins on conflicts), one finding per object and break mode, severity with reasons, rows per object a fix acts on, successors from evidence with load spreading, checklist, verdict, headline.
+3. **Decide and plan:** a decision per row (give to, walkthrough, keep, not needed); the plan orders writes (grants first) with a sha256 id per item.
+4. **Approve → dry run → execute:** prechecks only, then precheck again + write + read-back per item, ≤ 12 s per call; drifted items are skipped, never overwritten.
+5. **Verify scan, runbook, verdict:** the verdict is mirrored to the ticket's issue property for the gate.
+
+Same input → byte-identical engine output (I-5). Every write and every decision is in the audit chain.

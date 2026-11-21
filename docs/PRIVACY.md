@@ -1,11 +1,13 @@
 # Privacy
 
-**Stored** (in this installation's Forge storage only): account ids and display names of the leaver and the people involved; object ids, titles and URLs; restriction principals; counts; decisions; the audit log.
+**Stored** (in this installation's Forge SQL storage only): account ids and display names of the person leaving and of the people involved (owners, commenters, co-authors, role members, chosen successors); object ids, titles and URLs; page restriction principals; counts; decisions, checklist ticks and attestations with who and when; the hash-chained audit log.
 
-**Not stored:** email addresses, page bodies, issue descriptions, comment text, automation rule bodies (only rule ids, names and the JSON paths where the account id appears). The automation export is read in the browser and never stored.
+**Not stored:** email addresses, page bodies, issue descriptions, comment text, automation rule bodies. The automation export is read in your browser; only rule ids, names, scope, state and the JSON paths where the account id appears are sent to the app. A page owner change reads the page body only to send it back unchanged and to compare a hash; the body is not kept.
 
 **Zero egress:** the app declares no external hosts and uses no LLM. Nothing leaves Atlassian.
 
-**Retention:** cases and snapshots are kept 365 days by default (configurable), then snapshots are purged; the case summary and audit stay. **Purge case** deletes everything for a case except audit entries, whose payload is replaced by `{purged: true}` (the hash chain still verifies). Uninstalling deletes all data.
+**Who can see what:** the console, every resolver and every Rovo action require the global *Administer Jira* permission. The ticket panel shows non-admins only the verdict. Reads and writes run as the admin using the app (their own permissions apply); the weekly orphan sweep reads as the app.
 
-**Confidential mode** (on by default): no comments, notifications, tasks or acceptance requests until the admin presses **Announce**.
+**Deleting a case** removes its snapshot, plan, decisions, checklist, attestations and per-case state, clears the person's id from the case record, and replaces the payload of each of its audit entries with `{"purged": true}`. The audit entries' hashes stay, so **Verify chain** still passes. Uninstalling the app deletes all of its data (Forge).
+
+**Not built yet** (stated so nobody relies on it): automatic expiry of old cases, and a confidential mode (no comments, tasks or notifications before an Announce step). Today the app writes to Jira and Confluence only when an admin approves a plan and presses Execute, posts a ticket comment, publishes a runbook, or loads the demo data.

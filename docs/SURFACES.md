@@ -1,37 +1,37 @@
 # Ownership surfaces
 
-Status per surface. "Engine" = finding rule, severity and fix in the pure engine (tested, benchmarked). "Collector" and "Executor" = Forge code that reads and writes the live site (Phase 2+, after the spikes).
+Final status per surface. **Engine** = finding rule, severity and fix (pure, tested, benchmarked). **Collector** = reads the live site. **Executor** = changes it after approval and checks by reading back. "Live" = run on the dev site (docs/VERIFY-LOG.md).
 
 | ID | Surface | Break mode | Fix | Engine | Collector | Executor |
 |---|---|---|---|---|---|---|
-| J1 | Filters owned | ORPHANS / DARK | AUTO filter owner | ✅ | — | — |
-| J2 | Filter subscriptions | BREAKS | REPORT | ✅ | — | — |
-| J3 | Dashboards owned | ORPHANS | AUTO dashboard owner | ✅ | — | — |
-| J4 | Others' dashboards reading the leaver's private filters | BREAKS | AUTO via J1 | ✅ | — | — |
-| J5 | Boards on the leaver's filters | ORPHANS | AUTO via J1 | ✅ | — | — |
-| J6 | Board administrators | LOCKS | MANUAL checklist | ✅ (checklist) | n/a (no API) | n/a |
-| J7 | Project lead | MISROUTES / ORPHANS | AUTO | ✅ | — | — |
-| J8 | Component lead | MISROUTES / ORPHANS | AUTO | ✅ | — | — |
-| J9 | Open work items | KNOWLEDGE / ORPHANS | AUTO assignee | ✅ | — | — |
-| J10 | User-picker fields | STALE | AUTO field | ✅ | — | — |
-| J11 | Sole project role member | LOCKS | AUTO add role actor | ✅ | — | — |
-| J12 | Sole permission grant | LOCKS | ASSIST (manual step) | ✅ | — | — |
-| J13 | Others' filters whose JQL names the leaver | STALE | REPORT | ✅ | — | — |
-| J14 | Pending approvals | BREAKS | AUTO via approver field, else MANUAL | ✅ | — | — |
-| J15 | Automation rules (from the admin's export) | BREAKS / ORPHANS / MISROUTES / STALE | MANUAL with exact steps | ✅ parser + rules | upload UI — | n/a (apps can't edit rules) |
-| J16 | Security / notification schemes | — | — | P2 | — | — |
-| J17 | Workflow rules naming the user | — | — | out of scope (no read path) | — | — |
-| C1 | Pages owned | ORPHANS | AUTO page owner | ✅ | — | — |
-| C2 | Edit-locked to the leaver | LOCKS | AUTO add to restriction | ✅ | — | — |
-| C3 | View-locked to the leaver | DARK | AUTO add to restriction | ✅ | — | — |
-| C4 | Sole space admin | LOCKS | ASSIST → AUTO if S6 | ✅ | — | — |
-| C5 | Personal-space runbooks | DARK | MANUAL (move page) | ✅ | — | — |
-| C6 | Sole-author pages | KNOWLEDGE | walkthrough task | ✅ | — | — |
-| C7 | Confluence tasks | STALE | REPORT | ✅ | — | — |
-| C8 | Pages mentioning the leaver | STALE | REPORT | ✅ | — | — |
-| C9 | Whiteboards / databases | ORPHANS | REPORT | P2 | — | — |
-| X1 | Sole-member teams (graph) | ORPHANS | REPORT | ✅ | — | — |
-| X2 | Goals and projects (graph) | ORPHANS | REPORT | ✅ | — | — |
-| X3 | Assets objects | ORPHANS / STALE | REPORT | P2 | — | — |
-| X4 | On-call schedules | BREAKS | MANUAL checklist | ✅ (checklist) | n/a | n/a |
-| M1 | Tokens, webhooks, integrations | BREAKS | MANUAL checklist | ✅ (checklist) | n/a | n/a |
+| J1 | Filters owned | ORPHANS / DARK | filter owner | ✅ | ✅ live | ✅ live |
+| J2 | Filter subscriptions | BREAKS | report | ✅ | — (no reliable API field) | n/a |
+| J3 | Dashboards owned | ORPHANS | dashboard owner | ✅ | ✅ live (dashboards shared with nobody are invisible to admins; they affect only the person) | ✅ live |
+| J4 | Others' dashboards reading the leaver's private filters | BREAKS | via J1 | ✅ | — (gadget filter id not found reliably) | via J1 |
+| J5 | Boards on the leaver's filters | ORPHANS | via J1 | ✅ | ✅ live | via J1 |
+| J6 | Board administrators | LOCKS | checklist (no API) | ✅ | n/a | n/a |
+| J7 | Project lead | MISROUTES / ORPHANS | project lead | ✅ | ✅ live | ✅ live |
+| J8 | Component lead | MISROUTES / ORPHANS | component lead | ✅ | ✅ live | ✅ live |
+| J9 | Open work items | KNOWLEDGE / ORPHANS | assignee, walkthrough task | ✅ | ✅ live | ✅ live |
+| J10 | User-picker fields on open work | STALE | replace in field (no emails) | ✅ | ✅ live | ✅ (tests) |
+| J11 | Sole project role member | LOCKS | add role actor | ✅ | ✅ live | ✅ (tests) |
+| J12 | Permission granted to the person alone | LOCKS | assist (manual step) | ✅ | ✅ live | n/a |
+| J13 | Others' filters whose JQL names the person | STALE | report | ✅ | ✅ live | n/a |
+| J14 | Pending approvals | BREAKS | via approver field, else manual | ✅ | ✅ live | via J10 |
+| J15 | Automation rules (from the admin's export) | BREAKS / ORPHANS / MISROUTES / STALE | manual, exact steps; verified by re-export | ✅ | ✅ upload, live with the sample | n/a (apps can't edit rules) |
+| J16 | Security / notification schemes | — | — | — | — | — |
+| C1 | Pages owned | ORPHANS | page owner (body unchanged) | ✅ | ✅ live (graph + CQL, REST confirms) | ✅ live |
+| C2 | Edit-locked to the person | LOCKS | add to restriction (the admin stays in) | ✅ | ✅ live | ✅ live |
+| C3 | View-locked to the person | DARK | add to restriction | ✅ | ✅ live (pages only the person can view are invisible to anyone else; the coverage says so) | ✅ live |
+| C4 | Sole space admin (app accounts ignored) | LOCKS | assist: add by hand, verified | ✅ | ✅ live | ✅ live (verify only) |
+| C5 | Personal-space runbooks | DARK | manual (move page) | ✅ | ✅ (flag on pages) | n/a |
+| C6 | Sole-author pages (runbook-like or with children) | KNOWLEDGE | walkthrough task | ✅ | ✅ live | ✅ live |
+| C7 | Confluence tasks | STALE | report | ✅ | ✅ (tasks assigned in the editor; API-made tasks have no assignee) | n/a |
+| C8 | Pages others own that mention the person | STALE | report | ✅ | ✅ live | n/a |
+| C9 | Whiteboards / databases | — | — | — | — | — |
+| X1 | Teams (graph) | ORPHANS | report; teammates are successor evidence | ✅ | ✅ live (graph) | n/a |
+| X2 | Goals and projects (graph) | ORPHANS | report | ✅ | — (not collected yet) | n/a |
+| X3 | Assets objects | — | — | — | — | — |
+| X4 | On-call schedules | BREAKS | checklist | ✅ | n/a | n/a |
+| M1 | Tokens, webhooks, integrations | BREAKS | checklist | ✅ | n/a | n/a |
+| — | Orphan sweep (deactivated owners site-wide: J1, J3, J7, J8) | — | rescue case | — | ✅ | via the case |
