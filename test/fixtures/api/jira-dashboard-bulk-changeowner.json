@@ -1,0 +1,5 @@
+{
+ "_spike": "S4", "_recorded": "2026-11-21",
+ "withoutExtendAdminPermissions": { "_status": 200, "body": { "action": "changeOwner", "entityErrors": { "10001": { "errorMessages": ["The dashboard you requested either does not exist or you don't have access to it."], "errors": {} } } } },
+ "withExtendAdminPermissions": { "_status": 200, "body": { "action": "changeOwner", "entityErrors": {} } }
+}

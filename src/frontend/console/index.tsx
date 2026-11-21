@@ -12,7 +12,7 @@ type Principal = 'user' | 'app';
 interface ProbeInfo { id: string; spike: string; title: string; product: string; principals: Principal[]; params: string[] }
 interface Result { probe: string; spike: string; principal: Principal; status: number; ms: number; body: string; note?: string }
 
-const PARAMS = ['who', 'to', 'filterId', 'dashboardId', 'itemId', 'boardId', 'projectKey', 'componentId', 'roleId', 'issueKey', 'verdict', 'pageId', 'pageAri', 'spaceId', 'spaceKey', 'queryKey'];
+const PARAMS = ['who', 'to', 'to2', 'op', 'filterId', 'dashboardId', 'itemId', 'boardId', 'projectKey', 'componentId', 'roleId', 'issueKey', 'verdict', 'pageId', 'pageAri', 'spaceId', 'spaceKey', 'queryKey'];
 
 const tone = (s: number) => (s >= 200 && s < 300 ? 'success' : s === 0 ? 'default' : s >= 400 || s < 0 ? 'removed' : 'moved');
 

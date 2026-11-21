@@ -1,0 +1,7 @@
+{
+ "_spike": "S5", "_probe": "w-restrict-update", "_principal": "user", "_status": 400, "_recorded": "2026-11-21",
+ "body": {
+  "statusCode": 400,
+  "data": { "authorized": true, "valid": false, "errors": [ { "message": { "translation": "Provided ContentRestrictions evicts current user (you) from: [update]. Must include yourself in \"user\" sections for READ and/or UPDATE when restricting those operations. Must not provide restrictions which when applied result in current situation.", "args": [] } } ], "successful": false }
+ }
+}

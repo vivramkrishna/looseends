@@ -4,11 +4,11 @@ Every `⚠ VERIFY` item from the build plan. None can be answered offline: each 
 
 | Item | Spike | Question | Status | Answer / fixture |
 |---|---|---|---|---|
-| V3 | S4 | `PUT /rest/api/3/dashboard/bulk/edit` needs `extendAdminPermissions: true`? | open | |
-| V4 | S5 | Page owner change: dedicated endpoint, or `PUT /wiki/api/v2/pages/{id}` with body? Does it create a version? | open | |
+| V3 | S4 | `PUT /rest/api/3/dashboard/bulk/edit` needs `extendAdminPermissions: true`? | answered (21 Nov) | **Yes.** Without `extendAdminPermissions: true` the call returns 200 with `entityErrors["<id>"]: "does not exist or you don't have access"` (both principals) unless the caller owns it; with the flag it works asUser and asApp. Errors come back in `entityErrors` with HTTP 200: check it. |
+| V4 | S5 | Page owner change: dedicated endpoint, or `PUT /wiki/api/v2/pages/{id}` with body? Does it create a version? | answered (21 Nov) | `PUT /wiki/api/v2/pages/{id}` with `id, status, title, ownerId, body (storage, current value), version.number+1` changes the owner asUser **and** asApp, also for a page owned by someone else. **It creates a new version** (message shown in history) and sets `lastOwnerId` to the previous owner. No dedicated owner endpoint tried. |
 | J3 | S4 | `GET /rest/api/3/dashboard/search` accepts `accountId`? | partly (21 Nov) | `accountId` (and `expand`) are dropped from the echoed `self` URL, so the owner filter is likely ignored. Plan for the fallback (page all dashboards with `expand=owner`, filter locally). Confirm once a non-admin owns a dashboard. |
 | J4 | S4 | Where a gadget's filter id lives (item properties) | open | |
-| J7 | S9 | Project default assignee field (`assigneeType: PROJECT_LEAD`) | open | |
+| J7 | S9 | Project default assignee field (`assigneeType: PROJECT_LEAD`) | answered (21 Nov) | `GET /rest/api/3/project/{key}` returns `assigneeType: "PROJECT_LEAD"`; `PUT /rest/api/3/project/{key} {leadAccountId}` works asUser and asApp. |
 | J8 | S9 | `GET /rest/api/3/component?projectIdsOrKeys=` exists and pages | open | |
 | J10 | — | User-picker schema ids (`userpicker`, `multiuserpicker`, team-managed "people") | open | |
 | J10 | — | Multi-user field update syntax (`update` remove/add) | open | |
@@ -16,8 +16,8 @@ Every `⚠ VERIFY` item from the build plan. None can be answered offline: each 
 | J14 | S10 | JSM JQL `approver = X AND approval = pending()` | answered (21 Nov) | `approver = "<id>" AND approval = pending()` is accepted by `POST /search/jql` (200, empty on this site). |
 | J16 | — | Issue security scheme level members endpoint | open | |
 | C1 | S5 | v2 page `ownerId` field name | answered (21 Nov) | v2 page has `ownerId`, `authorId` and `lastOwnerId`; same for asUser and asApp. Fixture `confluence-page-v2.json`. |
-| C2/C3 | S5 | `PUT/DELETE /wiki/rest/api/content/{id}/restriction/byOperation/{op}/user?accountId=`; read inheritance from ancestors | partly (21 Nov) | Read `byOperation` works asUser and asApp (fixture). **v1 `GET /wiki/rest/api/content/{id}?expand=ancestors` returns 410 Gone** ("deprecated endpoint has been removed"): use v2 `GET /wiki/api/v2/pages/{id}/ancestors`. Add/remove still needs a second user (S5 write). |
-| C4 | S6 | `POST /wiki/rest/api/space/{key}/permission` body; delete by permission id | open | |
+| C2/C3 | S5 | `PUT/DELETE /wiki/rest/api/content/{id}/restriction/byOperation/{op}/user?accountId=`; read inheritance from ancestors | answered (21 Nov) | Read `byOperation` works for both principals. v1 `content/{id}?expand=ancestors` is **410 Gone**: use v2 `/pages/{id}/ancestors`. **Writes: Confluence refuses any restriction change that leaves the caller out** ("Provided ContentRestrictions evicts current user (you)…"): adding one user via `byOperation/{op}/user` fails when the caller isn't already in the set (asUser and asApp), and a caller can't remove itself. `PUT /wiki/rest/api/content/{id}/restriction` with the full user list **including the caller** works (asUser 200). See D-023. |
+| C4 | S6 | `POST /wiki/rest/api/space/{key}/permission` body; delete by permission id | answered (21 Nov) | `POST /wiki/rest/api/space/{key}/permission` fails asApp with 401 "scope does not match" and asUser with NEEDS_AUTHENTICATION even after adding `write:space.permission:confluence`. Plan fallback applies: C4 is ASSIST (deep link to space permissions). |
 | C5 | — | Personal space key format (`~accountId`?) | answered (21 Nov) | Personal space key = `~` + accountId with `:` and `-` removed (`712020:6da3…` → `~7120206da3…`). Easier: `GET /wiki/api/v2/spaces?type=personal` and match `spaceOwnerId`. Spaces v2 also return `spaceOwnerId`. |
 | C7 | — | `GET /wiki/api/v2/tasks?assigned-to=&status=incomplete` parameter names | partly (21 Nov) | `assigned-to` + `status=incomplete` accepted (200, no tasks on site). Confirm the filter applies once a task exists. |
 | C9 | — | Whiteboard `ownerId` | open | |
@@ -33,7 +33,7 @@ Every `⚠ VERIFY` item from the build plan. None can be answered offline: each 
 | §16 | S14 | UI Kit: UserPicker, DynamicTable, charts, file input | answered (21 Nov) | UserPicker, DynamicTable, BarChart, Tabs, CodeBlock render. `FilePicker` gives the frontend `{name,size,type,data: base64}`; a 4.3 MB JSON arrived (5.8 M base64 chars). Sending that to a resolver is untested: parse in the frontend (engine is pure) or chunk. **Controlled `Textfield` (`value` prop) drops keystrokes when typing fast**: use uncontrolled fields + functional state updates. |
 | §16.2 | — | JSM internal comment property (`public: false`) | open | |
 | §17 | — | `POST /rest/api/3/issue/{key}/notify` | open | |
-| §18 | S13 | Demo site users; can an invited (pending) user own a filter / lead a component; `POST /rest/api/3/project` template keys; authenticated share allowed; `DELETE /rest/api/3/project` goes to trash | open | |
+| §18 | S13 | Demo site users; can an invited (pending) user own a filter / lead a component; `POST /rest/api/3/project` template keys; authenticated share allowed; `DELETE /rest/api/3/project` goes to trash | partly (21 Nov) | **Invited (pending) users are `active: true` in Jira** and can own a private filter, a dashboard and a page, and be project lead, component lead and role actor (asUser and asApp). `POST /rest/api/3/project` with `projectTypeKey: software`, `projectTemplateKey: com.pyxis.greenhopper.jira:gh-simplified-kanban-classic`, `assigneeType: PROJECT_LEAD` → 201. Demo-site users, share rules and project delete still open. |
 | V12 | S2 | Persisted Cypher relationship names (`atlassian_user_owns_confluence_page`, …) before registering | open | |
 
 ## Phase 0 run 1 (21 Nov 2026, dev site, app 2.x development)
@@ -47,3 +47,23 @@ Other answers from the spike console (`src/forge/spikes/`), fixtures in `test/fi
 - **S10**: JSM service desk list and Assets workspace id (`GET /rest/servicedeskapi/assets/workspace`) work asUser and asApp once the scopes above are added.
 - **S6 read**: v2 space permissions list principals of type `user` and **`access-class` (`ALL_PRODUCT_ADMINS`)** (no groups on this site yet): product admins always hold space permissions, so C4 "only administrator" must ignore access classes when counting, and the LOCKS wording should say "only *named* administrator".
 - **Site state**: 1 human user, 0 Jira projects/filters/dashboards/boards, 1 global space + 1 personal space with 6 pages. Owner-change spikes (S3, S4, S5, S6, S9 writes) need test accounts and test objects.
+
+## Phase 0 run 2: kill tests (21 Nov 2026)
+
+Test accounts: two invited users (Gmail `+maya` / `+priya` aliases of the admin's address), Jira + Confluence access. Test objects (created by the admin): filter 10000 (private), dashboard 10001, project LESP + component 10000, page 1114114 in space MFS.
+
+| Write | asUser (admin) | asApp |
+|---|---|---|
+| Filter owner, someone else's **private** filter (`PUT /filter/{id}/owner`) | 204 ✅ | 204 ✅ |
+| Dashboard owner, someone else's, with `extendAdminPermissions` | 200, no entityErrors ✅ | ✅ |
+| Dashboard owner, without the flag | entityErrors "does not exist or no access" ❌ | ❌ |
+| Page owner, someone else's page (v2 PUT) | 200 ✅ (new version) | 200 ✅ |
+| Project lead / component lead | 200 ✅ | 200 ✅ |
+| Project role actor add / remove | 200 / 204 ✅ | 200 / 204 ✅ |
+| Add one user to a page restriction the caller isn't in | 400 "evicts current user" ❌ | 400 ❌ |
+| Add one user to a page restriction the caller is in | — | 200 ✅ |
+| Replace the page restriction with a list that includes the caller | 200 ✅ | (not run) |
+| Caller removes itself from a restriction | — | 400 ❌ |
+| Add space admin (v1) | NEEDS_AUTHENTICATION ❌ | 401 scope ❌ |
+
+**Kill test (§25): passes.** Part 1 (filters) works for both principals. Part 2 (pages) works for owner change; restriction add works only by also adding the caller (D-023).

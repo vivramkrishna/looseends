@@ -62,6 +62,7 @@ permissions:
     - read:confluence-space.summary
     - write:confluence-content
     - write:confluence-space
+    - write:space.permission:confluence   # v1 space permission add (spike S6)
     - search:confluence
     - read:task:confluence
     - read:graph:user:atlassian
