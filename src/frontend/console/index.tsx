@@ -33,7 +33,7 @@ function NewCase({ onCreated }: { onCreated: (c: CaseRow) => void }) {
       <Heading size="small">New case</Heading>
       <UserPicker label="Who is leaving?" name="leaver" isRequired onChange={pick(setLeaver)} />
       <Label labelFor="lastDay">Last day (optional)</Label>
-      <DatePicker id="lastDay" onChange={(d: string) => setLastDay(d || undefined)} />
+      <DatePicker id="lastDay" placeholder="Pick a date" onChange={(d: string) => setLastDay(d || undefined)} />
       <UserPicker label="Manager (optional, a fallback successor)" name="manager" onChange={pick(setManager)} />
       <Label labelFor="ticket">Offboarding ticket key (optional, e.g. HR-12)</Label>
       <Textfield id="ticket" placeholder="HR-12" onChange={(e) => { const t = e.target.value; setTicket(t.trim().toUpperCase()); }} />

@@ -43,6 +43,29 @@ const ISSUES: Array<{ summary: string; priority?: string; dueInDays?: number; co
   { summary: 'Hand over the vendor escalation contacts', comment: 'Only I know the escalation path.' },
 ];
 
+const pause = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+/**
+ * Create a demo work item. On a brand-new site a new project's permissions settle for a few seconds, and
+ * Jira answers 400/403 meanwhile ("not on the appropriate screen", "no permission"): retry twice, then create
+ * without the optional fields and assign in a second call (F-010).
+ */
+async function createIssue(http: Http, fields: Record<string, unknown>, extras: Record<string, unknown>, log: string[], label: string): Promise<{ key: string }> {
+  let last: unknown;
+  for (const wait of [0, 3000, 6000]) {
+    if (wait) await pause(wait);
+    try { return await http.json('jira', 'POST', '/rest/api/3/issue', { fields: { ...fields, ...extras } }); } catch (e) {
+      if (!(e instanceof HttpError && (e.status === 400 || e.status === 403))) throw e;
+      last = e;
+    }
+  }
+  const { assignee, ...bare } = fields;
+  const issue = await http.json<{ key: string }>('jira', 'POST', '/rest/api/3/issue', { fields: bare });
+  if (assignee) await http.json('jira', 'PUT', `${p`/rest/api/3/issue/${issue.key}`}?notifyUsers=false`, { fields: { assignee } });
+  log.push(`Note: ${label} created without priority/due date (${last instanceof HttpError ? last.excerpt : 'refused'})`);
+  return issue;
+}
+
 const adf = (text: string) => ({ type: 'doc', version: 1, content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] });
 const plusDays = (now: number, d: number) => new Date(now + d * 86_400_000).toISOString().slice(0, 10);
 
@@ -75,6 +98,11 @@ export async function seedStep(http: Http, repo: Repo, me: string, now: () => nu
           throw e;
         }
         made({ kind: 'project', id: DEMO_PROJECT_KEY, title: PROJECT_NAME }, { surface: 'J7', id: DEMO_PROJECT_KEY, mode: 'MISROUTES' });
+        // On a fresh site the new project's Administrators role can be empty, and after a few seconds the
+        // creator loses Browse and Create (found on looseends-clean, F-010). Put the creator in the role.
+        const roles = await http.json<Record<string, string>>('jira', 'GET', p`/rest/api/3/project/${DEMO_PROJECT_KEY}/role`);
+        const adminRole = Object.entries(roles).find(([name]) => name === 'Administrators')?.[1].split('/').pop();
+        if (adminRole) await http.json('jira', 'POST', p`/rest/api/3/project/${DEMO_PROJECT_KEY}/role/${adminRole}`, { user: [me] });
         st.step++;
         break;
       }
@@ -108,17 +136,11 @@ export async function seedStep(http: Http, repo: Repo, me: string, now: () => nu
           const extras: Record<string, unknown> = {};
           if (spec.priority) extras.priority = { name: spec.priority };
           if (spec.dueInDays !== undefined) extras.duedate = plusDays(now(), spec.dueInDays);
-          let issue: { key: string };
-          try {
-            issue = await http.json('jira', 'POST', '/rest/api/3/issue', { fields: { ...fields, ...extras } });
-          } catch (e) {
-            if (!(e instanceof HttpError && e.status === 400) || Object.keys(extras).length === 0) throw e;
-            issue = await http.json('jira', 'POST', '/rest/api/3/issue', { fields }); // priority/due date not on the screen
-            st.log.push(`Note: ${spec.summary} created without priority/due date (${e.excerpt})`);
-          }
+          const issue = await createIssue(http, fields, extras, st.log, spec.summary);
           if (spec.comment) await http.json('jira', 'POST', p`/rest/api/3/issue/${issue.key}/comment`, { body: adf(spec.comment) });
           made({ kind: 'issue', id: issue.key, title: `${issue.key} ${spec.summary}` }, { surface: 'J9', id: issue.key });
           st.issuesMade++;
+          await save(); // a failure on the next item must not re-create this one (F-010)
         }
         if (st.issuesMade >= ISSUES.length) st.step++;
         break;

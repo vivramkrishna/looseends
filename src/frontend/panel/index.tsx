@@ -56,7 +56,7 @@ function Panel() {
         <Text>No offboarding case for this ticket yet.</Text>
         <UserPicker label="Who is leaving?" name="leaver" onChange={(u: { id?: string; accountId?: string } | undefined) => setLeaver(u?.id ?? u?.accountId)} />
         <Label labelFor="lastDay">Last day (optional)</Label>
-        <DatePicker id="lastDay" onChange={(d: string) => setLastDay(d || undefined)} />
+        <DatePicker id="lastDay" placeholder="Pick a date" onChange={(d: string) => setLastDay(d || undefined)} />
         <ButtonGroup>
           <Button appearance="primary" isDisabled={busy || !leaverId} onClick={() => act(() => call('panel.start', { leaverId, ...(lastDay ? { lastDay } : {}) }))}>Start case</Button>
           {v.consolePath && <Button onClick={open}>Open {PRODUCT_NAME}</Button>}

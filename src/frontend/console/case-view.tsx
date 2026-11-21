@@ -494,6 +494,7 @@ function HandoverStep({ v, act, busy, setStep }: StepProps) {
   const [space, setSpace] = useState<string>();
   const [csv, setCsv] = useState<{ caseCsv: string; auditCsv: string }>();
   const key = space ?? v.runbook?.spaceKey ?? '';
+  const noConfluence = !!v.snapshot?.coverage.find((c) => c.surface === 'C1')?.notApplicable;
   return (
     <Stack space="space.200">
       <Text>Publish a handover page in Confluence: what moved, what was kept, who to ask now, what only the person knew, and what could not be checked. Publishing again updates the same page.</Text>
@@ -502,8 +503,9 @@ function HandoverStep({ v, act, busy, setStep }: StepProps) {
         <Box xcss={{ width: '220px' }}>
           <Textfield placeholder={v.runbook?.spaceKey ?? 'Space key, e.g. OPS'} onChange={(e) => { const t = e.target.value; setSpace(t.trim().toUpperCase()); }} />
         </Box>
-        <Button appearance="primary" isDisabled={!!busy || !key} onClick={() => act('Publishing the runbook', () => api.publishRunbook(v.case.id, key))}>{v.runbook ? 'Update runbook' : 'Publish runbook'}</Button>
+        <Button appearance="primary" isDisabled={!!busy || !key || noConfluence} onClick={() => act('Publishing the runbook', () => api.publishRunbook(v.case.id, key))}>{v.runbook ? 'Update runbook' : 'Publish runbook'}</Button>
       </Inline>
+      {noConfluence && <SectionMessage appearance="information"><Text>Confluence isn't on this site, so there is nowhere to publish the runbook. The CSV export below has the same plan.</Text></SectionMessage>}
       {v.runbook?.url && <Inline space="space.050"><Text>Runbook:</Text><Link href={v.runbook.url} openNewTab>{`open the page in ${v.runbook.spaceKey}`}</Link></Inline>}
       <Heading size="small">CSV export</Heading>
       <Button isDisabled={!!busy} onClick={() => act('Building CSV', async () => setCsv(await api.csv(v.case.id)))}>Show case.csv and audit.csv</Button>
