@@ -87,6 +87,7 @@ Graph rows are candidates and evidence; ownership is always confirmed with REST 
 
 - Every screen and action requires the global *Administer Jira* permission; reads and writes run as that admin, so Atlassian's own permissions apply.
 - Every write goes plan → approve → dry run → execute → read-back; idempotent (sha256 per item), drift-safe, page body unchanged on owner change (hash checked), widening access is always labelled.
+- Confidential by default: no runbook, ticket comment or walkthrough task until an admin presses Announce; reassignments send no email.
 - Hash-chained audit log of every scan, decision, approval, write, undo, attestation, upload and setting; **Verify chain** in the Audit tab.
 - Zero egress, no LLM. Privacy details: [docs/PRIVACY.md](docs/PRIVACY.md).
 

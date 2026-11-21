@@ -54,3 +54,15 @@ Append-only. Wrong behaviour → root cause → fix → measured effect.
 - **Root cause:** a mention inside a task created through the API does not set the assignee (the editor sets it).
 - **Fix:** none in code; the demo no longer expects C7 (D-039). C7 stays for tasks assigned in the editor.
 - **Effect:** live check expects 30 rows and finds them all.
+
+### F-010 (2026-11-21) Demo seed fails on a brand-new site: the admin loses access to the new project
+- **Behaviour:** on looseends-clean, "Load demo data" created LEOPS and 5 work items, then every create answered 403 "You do not have permission to create issues in this project" (later 400 "Field 'assignee' cannot be set"). The admin's own browser session hit the same.
+- **Root cause:** on a fresh site the new project's Administrators role was empty; a few seconds after creation the default permission scheme applied and the creator lost Browse projects. temp-now had a group in that role, which hid the problem.
+- **Fix:** the seeder adds the admin to the Administrators role right after creating the project, and retries refused creates (D-054). Adding the admin by hand restored Browse at once.
+- **Effect:** seeding finished; live check 18 of 18 on the Jira-only clean site.
+
+### F-011 (2026-11-21) Retrying the demo seed duplicated work items
+- **Behaviour:** after F-010's failure, "Continue loading demo data" created LEOPS-7/8/9 as copies of items already made.
+- **Root cause:** seed state was saved after a whole pass of three items, so items created before a failure in the same pass were not recorded.
+- **Fix:** save after every created object (D-054).
+- **Effect:** no duplicates on the next run; removal tracks every object.

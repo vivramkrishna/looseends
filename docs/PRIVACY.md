@@ -10,4 +10,6 @@
 
 **Deleting a case** removes its snapshot, plan, decisions, checklist, attestations and per-case state, clears the person's id from the case record, and replaces the payload of each of its audit entries with `{"purged": true}`. The audit entries' hashes stay, so **Verify chain** still passes. Uninstalling the app deletes all of its data (Forge).
 
-**Not built yet** (stated so nobody relies on it): automatic expiry of old cases, and a confidential mode (no comments, tasks or notifications before an Announce step). Today the app writes to Jira and Confluence only when an admin approves a plan and presses Execute, posts a ticket comment, publishes a runbook, or loads the demo data.
+**Confidential by default:** a new case publishes nothing others can see (no runbook page, ticket comment or walkthrough task) until an admin presses **Announce** (audited). Work items are reassigned with `notifyUsers=false`, so reassignment sends no email. Demo cases start announced.
+
+**Not built yet** (stated so nobody relies on it): automatic expiry of old cases. Otherwise the app writes to Jira and Confluence only when an admin approves a plan and presses Execute, posts a ticket comment, publishes a runbook, or loads the demo data.

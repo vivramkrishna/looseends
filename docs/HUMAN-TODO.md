@@ -23,6 +23,9 @@ Things only a person can do. The builder can't log in, create accounts, publish 
 | Phase 5 | Turn on Rovo for the temp-now org (admin.atlassian.com → Rovo, if the plan allows), then ask the *Loose Ends* agent "What breaks if I leave on Friday?" and "Is the offboarding for LEOPS-9 ready?". | open |
 | Phase 5 | "Done when" check: someone who has never seen the app follows docs/JUDGES.md on a clean site with Confluence and reaches the headline + the locked page unlocked in under 3 minutes. (looseends-clean has no Confluence.) | open |
 | Before the video | Reset the demo on temp-now: **Remove demo data** (pages and the LEOPS project go to the trash, the LEDEMO space is deleted), then **Load demo data**, so everything starts owned by you again. Re-add the validator to the new LEOPS workflow. | open |
-| Phase 6 | Two install swaps; re-scan rivals. | open |
+| Phase 6 | `forge deploy -e production`, then install the production app on **two fresh demo sites with Confluence** (e.g. `forge site provision` or new free sites) and follow docs/JUDGES.md exactly; tell the builder every snag. (The builder ran it on looseends-clean, Jira only, development install: passes after fixes.) | open |
+| Phase 6 | Two install swaps on the Codegeist developer forum thread. | open |
+| Phase 6 | Clean up the load-check data on temp-now when no longer needed: project LELOAD (200 items), filters "Load check filter 1–70", dashboards "Load check dashboard 1–30" (all owned by Maya). | open |
+| Phase 6 | Re-scan rivals. | done 21 Nov (builder): no rival covers Confluence, automation, successor suggestions or a gate; note in the planning folder |
 | **Very last** | Marketplace listing (listed app id; register the persisted graph queries for it too). **Only after the video is recorded and you have verified everything.** | on hold by decision |
 | Phase 7 | Record and upload the video; submit on Devpost by 19 Dec 2026. | open |

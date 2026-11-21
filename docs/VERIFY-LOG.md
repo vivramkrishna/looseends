@@ -124,3 +124,9 @@ Site `looseends-clean.atlassian.net` (cloudId 6e49417b-8330-4596-9ac7-0f26831cb5
 - **Benchmark tab** renders the bundled holdout results; **live check** reads "Found 2 of 30 expected demo objects; 28 more were already moved by this case (verified)" after D-052.
 - **Audit chain**: intact, 112 entries. Timings in docs/BENCHMARK.md (Live timings).
 - **Rovo**: the agent and actions deploy (lint clean), but Rovo is not enabled on temp-now (no Rovo or chat entry in Jira or Confluence), so the agent was not tried in chat. Enabling Rovo is an org admin setting.
+
+## Phase 6 run (21 Nov 2026)
+
+- **Fresh-site run of docs/JUDGES.md** on looseends-clean (Jira only, development install upgraded): console loads; Load demo data hit F-010/F-011 (fixed); scan 24 items, Confluence surfaces "not on this site", J11 LOCKS on the demo Administrators role; simulated successor → plan 22, dry run 22 ready, Execute 22 SKIPPED "dry run only", nothing written; sample automation export → 4 rules; live check **18 of 18**; Remove demo data removed every recorded object and the project (trash). Snags fixed: date placeholder ("2/18/1993" looked pre-filled), runbook step on a site without Confluence, Audit tab refresh.
+- **Load check** on temp-now: a leaver (Maya) with a led project, 200 open work items, 70 filters (half shared), 30 shared dashboards plus the earlier demo objects: **331 objects, 329 findings, scan 30 s** (08:19:58 → 08:20:28), every surface complete. Load data: project LELOAD (Maya lead, 200 items labelled `looseends-load`), filters "Load check filter 1–70", dashboards "Load check dashboard 1–30", all owned by Maya.
+- **Production install on two fresh demo sites**: not done (production deploys and new sites are the human's; see HUMAN-TODO).
