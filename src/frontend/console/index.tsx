@@ -303,10 +303,12 @@ function AuditTab() {
   const [entries, setEntries] = useState<AuditEntry[]>();
   const [chain, setChain] = useState<ChainCheck>();
   const [error, setError] = useState<string>();
-  useEffect(() => { api.audit().then((r) => setEntries(r.entries)).catch((e) => setError(errText(e))); }, []);
+  const load = useCallback(() => { setEntries(undefined); api.audit().then((r) => setEntries(r.entries)).catch((e) => setError(errText(e))); }, []);
+  useEffect(() => { load(); }, [load]);
   return (
     <Stack space="space.200">
       <ButtonGroup>
+        <Button onClick={load}>Refresh</Button>
         <Button onClick={async () => { try { setChain(await api.verifyAudit()); } catch (e) { setError(errText(e)); } }}>Verify chain</Button>
       </ButtonGroup>
       {chain && (chain.ok
