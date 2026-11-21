@@ -154,3 +154,9 @@ Site `looseends-clean.atlassian.net` (cloudId 6e49417b-8330-4596-9ac7-0f26831cb5
 - **Continuity** tab on LEOPS2: first run listed 12 "people", 11 of them apps from the add-ons access role (fixed: bulk user check, skip that role); second run: 1 person, 4 break/lock/dark items, 24 flagged, **partial** (the admin's full scan takes ~50 s, the per-person budget is 18 s).
 - **Role change**: unit-tested only; not created through the UI live.
 - **Benchmark** after D-064: holdout verdict safety 600/600 (259 READY), successor top-3 1,452/1,481 (was 1,454: J12 rows now need a successor and are scored).
+
+## Production 4.0.0 (21 Nov 2026)
+
+- Deployed by the human with `--approve MAJOR_VERSION_RULE`; `forge install --upgrade` (Jira) by the human on looseends-clean and looseends-judge1 (new scopes: cmdb object/schema/attribute, whiteboard, database). On looseends-clean the CLI also suggested a Confluence install; that site has no Confluence, so it does not apply.
+- **looseends-judge1** (Jira + Confluence): console loads with the Continuity tab and the getting-started card; "Continue loading demo data" upgraded the seed to v3 (gadget added on the demo dashboard). Re-scan: headline 28; **J4 1 / 2 dashboards**, "My triage (private)" DARK; J2 0 / 4, J16 0 / 1, C9 0 / 0, X3 0 / 0 ("no Assets attribute holds a person"), all complete. **Live check 30 of 30.**
+- looseends-clean was not re-checked in the browser after the upgrade.
