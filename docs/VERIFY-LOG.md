@@ -106,3 +106,13 @@ Site `looseends-clean.atlassian.net` (cloudId 6e49417b-8330-4596-9ac7-0f26831cb5
 - **Runbook**: "Handover: abcd z (2026-11-21)" published in LEDEMO with label `looseends-handover`; the "What moved" table lists the verified changes.
 - **Undo** (Confluence): restriction add and page owner on "On-call rota" both UNDONE after a fresh read (the admin stays in the restriction).
 - **Headline**: the demo case showed 34 objects on temp-now (27 demo objects incl. the space home page, plus the admin's own sample pages, personal space and Phase 0 LESP objects).
+
+## Phase 4 run: automation, gate, collectors on temp-now (21 Nov 2026)
+
+- **Validator on the demo workflow**: added "Loose Ends - offboarding is ready" to LEOPS's global "Any → Done" transition (id 41) in the new workflow editor (Validate details → Marketplace rules → Loose Ends → Add → Update workflow).
+- **Gate blocks**: `POST /rest/api/3/issue/LEOPS-9/transitions {id: 41}` → **400** `errorMessages: ["Loose Ends: not ready to deactivate abcd z: 1 item(s) still break, lock, go dark or misroute, 1 check(s) not done. Open the Loose Ends panel on this ticket."]`; status stays Backlog.
+- **Sample automation export**: "Use the sample export" → 5 rules read, **4 findings** (2 × BREAKS actor, MISROUTES assigns, STALE notifies) with per-rule steps and the Transfer User hint. "Sample re-export after fixing" → "4 reference(s) fixed (verified by re-export)".
+- **READY**: redo of the two undone "On-call rota" items + a walkthrough task (VERIFIED), automation re-export, checklist requirement switched off for the test → "Ready: 29 moved and checked, 9 kept as is".
+- **Gate lets it through**: property `{verdict: READY, open: 0, unchecked: 0}` → transition **204**, LEOPS-9 Done. Then: LEOPS-9 back to Backlog, checklist requirement back on, property re-published as NOT_READY.
+- **New collectors**: J12 177 grants scanned, J13 6 filters, J14 0 (JSM present, accepted), J10 partial only because of JSM's "Approvers" field (D-046, fixed after the run).
+- **Not checked live**: the issue panel's rendering. Jira redirects every work item page to a "What kind of work do you do?" onboarding survey for this account, which only the human should answer.

@@ -41,7 +41,7 @@ export class UserError extends Error {}
 
 export interface GateOverride { by: string; at: string; reason: string }
 /** Issue property `looseends.verdict` on the offboarding ticket; the validator reads it. */
-export interface VerdictProperty { verdict: string; caseId: string; at: string; name: string; open: number; unchecked: number; override?: GateOverride }
+export interface VerdictProperty { verdict: string; caseId: string; at: string; name: string; open: number; unchecked: number; checklist?: number; override?: GateOverride }
 
 const MAX_AUTOMATION_RULES = 2000;
 
@@ -128,8 +128,9 @@ export function caseService(deps: ServiceDeps) {
     const s = await settings();
     const open = new Set(a.findings.filter((f) => isBlocking(f, s) && !isResolved(f, items)).map((f) => `${f.ref.surface}:${f.ref.id}`)).size;
     const unchecked = a.verdict.reasons.filter((r) => r.code === 'V_COVERAGE' || r.code === 'V_AUTOMATION').length;
+    const checklist = a.verdict.reasons.filter((r) => r.code === 'V_CHECKLIST_ITEM').length;
     const override = await repo.getKv<GateOverride>(`override:${c.id}`);
-    const property: VerdictProperty = { verdict: value, caseId: c.id, at: iso(), name: c.leaverName, open, unchecked, ...(override ? { override } : {}) };
+    const property: VerdictProperty = { verdict: value, caseId: c.id, at: iso(), name: c.leaverName, open, unchecked, checklist, ...(override ? { override } : {}) };
     try {
       // Failure here must not hide the verdict in the console.
       await http.json('jira', 'PUT', p`/rest/api/3/issue/${c.ticketKey}/properties/${VERDICT_PROPERTY_KEY}`, property);

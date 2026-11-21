@@ -356,7 +356,9 @@ export const collectUserFields: Collector = async (ctx, cursor) => {
   let fields = await ctx.repo.getMeta<Array<{ id: string; name: string }>>(ctx.caseId, 'j10:fields');
   if (!fields) {
     const all = await ctx.http.json<FieldDef[]>('jira', 'GET', '/rest/api/3/field');
-    fields = all.filter((f) => /:(multi)?userpicker$|:people$/.test(f.schema?.custom ?? '') && /^customfield_\d+$/.test(f.id)).slice(0, CAPS.userFields).map((f) => ({ id: f.id, name: f.name }));
+    // JSM's "Approvers" field can't be searched with cf[]; pending approvals are J14's job.
+    fields = all.filter((f) => /:(multi)?userpicker$|:people$/.test(f.schema?.custom ?? '') && /^customfield_\d+$/.test(f.id) && f.name !== 'Approvers')
+      .slice(0, CAPS.userFields).map((f) => ({ id: f.id, name: f.name }));
     await ctx.repo.putMeta(ctx.caseId, 'j10:fields', fields);
   }
   const batch = fields.slice(c.i, c.i + 3);

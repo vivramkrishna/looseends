@@ -17,7 +17,8 @@ Things only a person can do. The builder can't log in, create accounts, publish 
 | Phase 0 | Current vote counts for AX-1166, ACCESS-720, JRACLOUD-84848, JRACLOUD-47656 for the README and video. | open |
 | Phase 0 | Ask 2–3 Jira admins: "Would this have saved you time last time someone left? What did you miss?" | open |
 | Phase 2 | Run `forge deploy -e production` once, then `forge install --site looseends-clean.atlassian.net --product jira -e production` (early install-path check; the builder's sandbox refused the production deploy). | done 21 Nov (deploy by the human, install by the builder) |
-| Phase 4 | Add the validator to the demo offboarding workflow on the dev site (for the video). | done for LESP 21 Nov; redo on the demo project |
+| Phase 4 | Add the validator to the demo offboarding workflow on the dev site (for the video). | done 21 Nov for LESP and LEOPS (builder) |
+| Phase 4 | Answer Jira's "What kind of work do you do?" survey once on temp-now (it blocks every work item page), then open LEOPS-9 and check the Loose Ends panel renders (status, counts, buttons). | open |
 | Phase 5 | Stopwatch the manual baseline once (plan §19.3). | open |
 | Phase 6 | Two install swaps; Marketplace listing (listed app id; register persisted queries for it too); re-scan rivals. | open |
 | Phase 7 | Record and upload the video; submit on Devpost by 19 Dec 2026. | open |

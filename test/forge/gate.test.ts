@@ -15,6 +15,12 @@ describe('deactivation gate (§16.4)', () => {
     });
   });
 
+  it('names open checklist items when they are all that is left', () => {
+    expect(gateDecision({ verdict: 'NOT_READY', name: 'Maya', open: 0, unchecked: 0, checklist: 3 })).toMatchObject({
+      result: false, errorMessage: expect.stringContaining('3 checklist item(s) not ticked'),
+    });
+  });
+
   it('lets READY through, and an override with a reason', () => {
     expect(gateDecision({ verdict: 'READY' })).toEqual({ result: true });
     expect(gateDecision({ verdict: 'CANNOT_DETERMINE', override: { by: 'a', at: 't', reason: 'legal hold' } })).toEqual({ result: true });

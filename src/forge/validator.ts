@@ -17,6 +17,7 @@ export function gateDecision(prop: Partial<VerdictProperty> | undefined): GateRe
   const parts: string[] = [];
   if (prop.open) parts.push(`${prop.open} item(s) still break, lock, go dark or misroute`);
   if (prop.unchecked) parts.push(`${prop.unchecked} check(s) not done`);
+  if (prop.checklist) parts.push(`${prop.checklist} checklist item(s) not ticked`);
   if (parts.length === 0) parts.push(`verdict is ${prop.verdict.replace('_', ' ').toLowerCase()}`);
   return { result: false, errorMessage: `${PRODUCT_NAME}: not ready to deactivate${who}: ${parts.join(', ')}. Open the ${PRODUCT_NAME} panel on this ticket.` };
 }
