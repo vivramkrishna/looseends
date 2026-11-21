@@ -252,7 +252,7 @@ function genOrg(seed: number, split: 'dev' | 'holdout'): BenchOrg {
     // J12 permission grants
     for (let i = r.int(0, 2); i > 0; i--) {
       const g = o('J12', `scheme${ci}/${id('perm')}`, { admins: [{ kind: 'user', id: L }] });
-      expect(g, 'J12', 'LOCKS', true, [{ refKey: key(g), action: 'MANUAL', detail: 'permission-grant' }]);
+      expect(g, 'J12', 'LOCKS', true, [{ refKey: key(g), action: 'PERMISSION_GRANT_ADD' }]);
     }
     truth.decoys.push(key(o('J12', `scheme${ci}/${id('perm')}`, { admins: [{ kind: 'user', id: L }, { kind: 'group', id: 'jira-admins' }] })));
     // J13 JQL references, J2 subscriptions

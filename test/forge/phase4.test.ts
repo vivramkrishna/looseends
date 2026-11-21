@@ -168,3 +168,25 @@ describe('automation upload, gate property and ticket panel', () => {
     expect(clean.rules[0]!.hits).toEqual([{ path: 'actor.value', kind: 'actor' }]);
   });
 });
+
+describe('permission grant (J12, P2 AUTO)', () => {
+  it('grants the successor the same scheme permission, reads it back, and undo removes only that grant', async () => {
+    const { s, svc } = setup();
+    const c = await svc.createCase({ leaverId: L });
+    await scan(svc, c.id);
+    const row = 'J12:1:ADMINISTER_PROJECTS';
+    await svc.setDecision(c.id, row, { kind: 'TRANSFER', to: 'acc-maya', by: 'x' });
+    const plan = await svc.buildPlan(c.id);
+    const item = plan.items.find((i) => i.action === 'PERMISSION_GRANT_ADD')!;
+    expect(item.warnings).toContain('widens access');
+    await svc.approve(c.id);
+    await svc.dryRunStep(c.id);
+    await execute(svc, c.id);
+    const done = (await svc.view(c.id)).plan.find((i) => i.id === item.id)!;
+    expect(done.state).toBe('VERIFIED');
+    const grants = () => s.schemes![0]!.grants.filter((g) => g.permission === 'ADMINISTER_PROJECTS').map((g) => g.value).sort();
+    expect(grants()).toEqual(['acc-leaver', 'acc-maya']);
+    await svc.undo(c.id, item.id);
+    expect(grants()).toEqual(['acc-leaver']);
+  });
+});

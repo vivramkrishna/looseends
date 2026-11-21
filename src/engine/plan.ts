@@ -8,7 +8,7 @@ import { bestEligible, eligibility, type SuccessorCtx, type Target } from './suc
 import { cmpStr, isHumanActive, refKey, TIER_RANK } from './util';
 
 export const ACTION_RANK: Record<ActionType, number> = {
-  ROLE_ACTOR_ADD: 1, SPACE_ADMIN_ADD: 1,
+  ROLE_ACTOR_ADD: 1, SPACE_ADMIN_ADD: 1, PERMISSION_GRANT_ADD: 1,
   PAGE_RESTRICTION_ADD: 2,
   FILTER_OWNER: 3,
   DASHBOARD_OWNER: 4,
@@ -21,9 +21,9 @@ export const ACTION_RANK: Record<ActionType, number> = {
 
 export const WRITE_ACTIONS: readonly ActionType[] = [
   'FILTER_OWNER', 'DASHBOARD_OWNER', 'PROJECT_LEAD', 'COMPONENT_LEAD', 'ISSUE_ASSIGNEE', 'USER_FIELD',
-  'ROLE_ACTOR_ADD', 'PAGE_OWNER', 'PAGE_RESTRICTION_ADD', 'SPACE_ADMIN_ADD',
+  'ROLE_ACTOR_ADD', 'PERMISSION_GRANT_ADD', 'PAGE_OWNER', 'PAGE_RESTRICTION_ADD', 'SPACE_ADMIN_ADD',
 ];
-const WIDENS_ACCESS: readonly ActionType[] = ['ROLE_ACTOR_ADD', 'PAGE_RESTRICTION_ADD', 'SPACE_ADMIN_ADD'];
+const WIDENS_ACCESS: readonly ActionType[] = ['ROLE_ACTOR_ADD', 'PERMISSION_GRANT_ADD', 'PAGE_RESTRICTION_ADD', 'SPACE_ADMIN_ADD'];
 const PAGE_ACTIONS: readonly ActionType[] = ['PAGE_OWNER', 'PAGE_RESTRICTION_ADD'];
 
 export function planItemId(caseId: string, ref: ObjectRef, action: ActionType, detail: string | undefined, to: string | undefined): string {

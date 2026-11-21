@@ -168,7 +168,7 @@ function grantRules(obj: OwnedObject, ctx: RuleCtx): RawFinding[] {
   if (!holders.some((p) => p.kind === 'user' && p.id === L)) return [];
   if (holders.some((p) => p.kind !== 'user')) return [];
   const key = refKey(obj.ref);
-  return [finding(obj, 'J12', 'LOCKS', 30, { code: 'R_SOLE_GRANT', text: 'permission granted to the leaver alone, no group or role', factRef: `obj:${key}.admins` }, 'ASSIST', [self(obj, 'MANUAL', 'permission-grant')])];
+  return [finding(obj, 'J12', 'LOCKS', 30, { code: 'R_SOLE_GRANT', text: 'permission granted to the leaver alone, no group or role', factRef: `obj:${key}.admins` }, 'AUTO', [self(obj, 'PERMISSION_GRANT_ADD')])];
 }
 
 function pageRules(obj: OwnedObject, ctx: RuleCtx): RawFinding[] {

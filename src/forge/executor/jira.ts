@@ -38,6 +38,15 @@ export async function roleTarget(http: Http, item: PlanItem): Promise<{ key: str
   return { key, roleId };
 }
 
+interface SchemeGrant { id: number; permission: string; holder?: { type?: string; parameter?: string; value?: string } }
+
+/** J12 refs are `schemeId:PERMISSION_KEY`. */
+function grantTarget(item: PlanItem): { scheme: string; permission: string } {
+  const i = item.ref.id.indexOf(':');
+  if (i < 1) throw new Error('no permission scheme on this item');
+  return { scheme: item.ref.id.slice(0, i), permission: item.ref.id.slice(i + 1) };
+}
+
 export function jiraAdapters(http: Http): Partial<Record<ActionType, Adapter>> {
   const owner = (path: (id: string) => string) => async (item: PlanItem) =>
     (await http.json<{ owner?: { accountId?: string } }>('jira', 'GET', path(item.ref.id))).owner?.accountId;
@@ -69,6 +78,34 @@ export function jiraAdapters(http: Http): Partial<Record<ActionType, Adapter>> {
     async undo(item) {
       const { key, roleId } = await roleTarget(http, item);
       await http.json('jira', 'DELETE', p`/rest/api/3/project/${key}/role/${roleId}?user=${item.to!}`);
+    },
+  };
+
+  // PERMISSION_GRANT_ADD (J12): the successor gets the same scheme permission as a person. A user holder
+  // takes `parameter` (account id); `value` alone is refused (VERIFY-LOG J12). The leaver's grant stays.
+  const grantOf = async (item: PlanItem) => {
+    const { scheme, permission } = grantTarget(item);
+    const r = await http.json<{ permissions?: SchemeGrant[] }>('jira', 'GET', p`/rest/api/3/permissionscheme/${scheme}/permission`);
+    return (r.permissions ?? []).find((g) => g.permission === permission && g.holder?.type === 'user' && (g.holder.parameter ?? g.holder.value) === item.to);
+  };
+  const grant: Adapter = {
+    async precheck(item) {
+      try {
+        return (await grantOf(item)) ? { status: 'already-done' } : { status: 'ok', before: { granted: false } };
+      } catch (e) {
+        if (e instanceof HttpError && e.missing) return { status: 'error', message: 'the permission scheme no longer exists' };
+        throw e;
+      }
+    },
+    async apply(item) {
+      const { scheme, permission } = grantTarget(item);
+      const r = await http.json<{ id?: number }>('jira', 'POST', p`/rest/api/3/permissionscheme/${scheme}/permission`, { holder: { type: 'user', parameter: item.to }, permission });
+      return { permissionId: r.id };
+    },
+    verify: async (item) => !!(await grantOf(item)),
+    async undo(item) {
+      const g = await grantOf(item);
+      if (g) await http.json('jira', 'DELETE', p`/rest/api/3/permissionscheme/${grantTarget(item).scheme}/permission/${g.id}`);
     },
   };
 
@@ -123,5 +160,6 @@ export function jiraAdapters(http: Http): Partial<Record<ActionType, Adapter>> {
       async (item, to) => { await http.json('jira', 'PUT', `${p`/rest/api/3/issue/${item.ref.id}`}?notifyUsers=false`, { fields: { assignee: { accountId: to } } }); },
     ),
     ROLE_ACTOR_ADD: role,
+    PERMISSION_GRANT_ADD: grant,
   };
 }

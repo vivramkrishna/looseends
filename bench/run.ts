@@ -51,9 +51,16 @@ function rng(seed: number) {
   return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 
+/**
+ * Truth written before a fix became automatic still names the manual step; the automatic action does the
+ * same job on the same object (D-064). The frozen holdout files are not edited.
+ */
+const SAME_FIX: Record<string, string> = { 'MANUAL|permission-grant': 'PERMISSION_GRANT_ADD|' };
+
 function truthResolved(t: TruthItem, items: PlanItem[]): boolean {
   const k = (p: PlanItem) => `${p.ref.surface}:${p.ref.id}`;
-  if (t.fix.length > 0 && t.fix.every((f) => items.some((p) => k(p) === f.refKey && p.action === f.action && (p.detail ?? '') === (f.detail ?? '') && p.state === 'VERIFIED'))) return true;
+  const fixes = (f: { action: string; detail?: string }) => { const a = `${f.action}|${f.detail ?? ''}`; return [a, ...(SAME_FIX[a] ? [SAME_FIX[a]] : [])]; };
+  if (t.fix.length > 0 && t.fix.every((f) => items.some((p) => k(p) === f.refKey && fixes(f).includes(`${p.action}|${p.detail ?? ''}`) && p.state === 'VERIFIED'))) return true;
   const cover = new Set([t.refKey, ...t.fix.map((f) => f.refKey)]);
   return items.some((p) => (p.action === 'KEEP' || p.action === 'NOT_NEEDED') && !!p.reason && cover.has(k(p)));
 }

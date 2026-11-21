@@ -26,7 +26,7 @@ const VERDICT_TEXT: Record<Verdict, string> = { READY: 'READY', NOT_READY: 'NOT 
 const ACTION_TEXT: Record<string, string> = {
   FILTER_OWNER: 'filter owner', DASHBOARD_OWNER: 'dashboard owner', PROJECT_LEAD: 'project lead',
   COMPONENT_LEAD: 'component lead', ISSUE_ASSIGNEE: 'assignee', USER_FIELD: 'user field',
-  ROLE_ACTOR_ADD: 'added to role', PAGE_OWNER: 'page owner', PAGE_RESTRICTION_ADD: 'added to page restriction',
+  ROLE_ACTOR_ADD: 'added to role', PERMISSION_GRANT_ADD: 'granted the same permission', PAGE_OWNER: 'page owner', PAGE_RESTRICTION_ADD: 'added to page restriction',
   SPACE_ADMIN_ADD: 'added as space admin', KNOWLEDGE_TASK: 'walkthrough task', MANUAL: 'manual step',
 };
 

@@ -128,7 +128,7 @@ export function caseService(deps: ServiceDeps) {
       if (!i.to || i.to === SIMULATED_SUCCESSOR) continue;
       const a = answer(i);
       if (a?.state === 'declined') out.set(i.id, `Declined by the successor${a.reason ? `: ${a.reason}` : ''}. Pick someone else and re-plan.`);
-      else if (s.requireAcceptance && (i.action === 'ROLE_ACTOR_ADD' ? !acceptedBy.has(i.to) : a?.state !== 'accepted')) out.set(i.id, 'Waiting for the successor to accept on the Incoming handovers page.');
+      else if (s.requireAcceptance && (i.action === 'ROLE_ACTOR_ADD' || i.action === 'PERMISSION_GRANT_ADD' ? !acceptedBy.has(i.to) : a?.state !== 'accepted')) out.set(i.id, 'Waiting for the successor to accept on the Incoming handovers page.');
     }
     return out;
   }

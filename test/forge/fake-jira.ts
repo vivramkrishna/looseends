@@ -13,7 +13,7 @@ export interface FakeIssue {
   userFields?: Record<string, string[]>; approvers?: string[]; labels?: string[]; duedate?: string; description?: unknown; issueType?: string;
 }
 export interface FakeField { id: string; name: string; custom: string; multi: boolean }
-export interface FakeScheme { id: number; name: string; grants: Array<{ permission: string; type: string; value: string }> }
+export interface FakeScheme { id: number; name: string; grants: Array<{ id?: number; permission: string; type: string; value: string }> }
 export interface FakeBoard { id: number; name: string; filterId: string; projectKey: string }
 export interface FakePage {
   id: string; title: string; spaceId: string; ownerId: string; authorId: string; body: string; version: number;
@@ -212,6 +212,21 @@ export function fakeTransport(s: FakeSite): Transport {
       });
     }
     if (p === 'field') return res(200, (s.fields ?? []).map((f) => ({ id: f.id, name: f.name, schema: { custom: f.custom } })));
+    let ps = /^permissionscheme\/(\d+)\/permission(?:\/(\d+))?$/.exec(p);
+    if (ps) {
+      const sc = (s.schemes ?? []).find((x) => x.id === Number(ps![1]));
+      if (!sc) return res(404);
+      if (method === 'POST') {
+        const h = b!.holder as { type: string; parameter?: string };
+        if (h.type === 'user' && !h.parameter) return res(400, { errorMessages: ['null is not a valid account ID'] });
+        const id = 50000 + sc.grants.length;
+        sc.grants.push({ id, permission: b!.permission as string, type: h.type, value: h.parameter ?? '' });
+        return res(201, { id });
+      }
+      if (method === 'DELETE') { sc.grants = sc.grants.filter((g) => g.id !== Number(ps![2])); return res(204); }
+      return res(200, { permissions: sc.grants.map((g, i) => ({ id: g.id ?? 40000 + i, permission: g.permission, holder: { type: g.type, parameter: g.value, value: g.value } })) });
+    }
+
     if (p === 'permissionscheme') {
       return res(200, { permissionSchemes: (s.schemes ?? []).map((sc) => ({ id: sc.id, name: sc.name, permissions: sc.grants.map((g) => ({ permission: g.permission, holder: { type: g.type, parameter: g.value, value: g.value } })) })) });
     }

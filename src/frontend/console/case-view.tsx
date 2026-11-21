@@ -30,7 +30,7 @@ const VERDICT_LOZENGE: Record<string, Appearance> = { READY: 'success', NOT_READ
 const ACTION_TEXT: Record<ActionType, string> = {
   FILTER_OWNER: 'Move filter owner', DASHBOARD_OWNER: 'Move dashboard owner', PROJECT_LEAD: 'Change project lead',
   COMPONENT_LEAD: 'Change component lead', ISSUE_ASSIGNEE: 'Reassign work item', USER_FIELD: 'Replace in user field',
-  ROLE_ACTOR_ADD: 'Add to project role', PAGE_OWNER: 'Move page owner', PAGE_RESTRICTION_ADD: 'Add to page restriction',
+  ROLE_ACTOR_ADD: 'Add to project role', PERMISSION_GRANT_ADD: 'Grant the same permission', PAGE_OWNER: 'Move page owner', PAGE_RESTRICTION_ADD: 'Add to page restriction',
   SPACE_ADMIN_ADD: 'Add space admin', KNOWLEDGE_TASK: 'Walkthrough task', MANUAL: 'Do by hand', KEEP: 'Keep as is', NOT_NEEDED: 'Not needed',
 };
 
