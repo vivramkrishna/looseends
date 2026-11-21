@@ -34,7 +34,7 @@ modules:
     - key: ui-resolver
       handler: forge/resolvers/index.handler
     - key: ready-gate
-      handler: forge/spikes/validator.handler
+      handler: forge/validator.handler
 
 resources:
   - key: console-ui
