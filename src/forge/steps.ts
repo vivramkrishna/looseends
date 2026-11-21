@@ -5,6 +5,7 @@ import {
   collectApprovals, collectBoards, collectComponents, collectDashboards, collectFilters, collectGadgets, collectIssues, collectJqlRefs,
   collectPermissionGrants, collectProjects, collectRoles, collectUserFields,
 } from './collectors/jira';
+import { collectAssets } from './collectors/assets';
 import { collectGraph, collectPageCandidates, collectPages, collectSpaces, collectTasks } from './collectors/confluence';
 import { collectActivity, collectLeaver, collectPeople } from './collectors/people';
 import { type Collector, type CollectCtx, mergeCoverage } from './collectors/types';
@@ -34,6 +35,7 @@ export const SCAN_JOBS: ReadonlyArray<readonly [string, Collector, string]> = [
   ['C1', collectPages, 'pages: owners, restrictions, authors'],
   ['C4', collectSpaces, 'space administrators'],
   ['C7', collectTasks, 'Confluence tasks'],
+  ['X3', collectAssets, 'Assets objects'],
   ['people', collectPeople, 'people'],
   ['activity', collectActivity, 'recent activity'],
 ];
@@ -60,7 +62,7 @@ async function applyOutput(repo: Repo, caseId: string, out: Awaited<ReturnType<C
 
 function failureCoverage(kind: string, e: unknown): Coverage | undefined {
   const surface = (kind === 'C1cand' ? 'C1' : kind) as Coverage['surface'];
-  if (!/^[JC]\d+$/.test(surface)) return undefined;
+  if (!/^([JC]\d+|X3)$/.test(surface)) return undefined;
   if (e instanceof HttpError && e.denied) return { surface, status: 'denied', found: 0, scanned: 0, source: 'REST', reason: `you don't have permission to read this (${e.status})` };
   return { surface, status: 'failed', found: 0, scanned: 0, source: 'REST', reason: e instanceof HttpError ? `Jira answered ${e.status}` : 'unexpected error' };
 }

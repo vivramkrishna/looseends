@@ -218,6 +218,8 @@ function simpleRules(obj: OwnedObject, ctx: RuleCtx): RawFinding[] {
       const m = obj.members ?? [];
       return m.length > 0 && m.every((x) => x === L) ? [finding(obj, 'X1', 'ORPHANS', 10, { code: 'R_SOLE_TEAM_MEMBER', text: 'the leaver is the only team member', factRef: `obj:${key}.members` }, 'REPORT', [])] : [];
     }
+    case 'X3':
+      return obj.ownerId === L ? [finding(obj, 'X3', 'STALE', 10, { code: 'R_ASSET_NAMES', text: 'Assets object still names the leaver as its person', factRef: `obj:${key}.ownerId` }, 'REPORT', [])] : [];
     case 'X2':
       return obj.ownerId === L ? [finding(obj, 'X2', 'ORPHANS', 15, { code: 'R_GOAL_OWNER', text: 'goal or project owned by the leaver', factRef: `obj:${key}.ownerId` }, 'REPORT', [])] : [];
     default:

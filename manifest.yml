@@ -192,7 +192,10 @@ permissions:
     - read:board-scope.admin:jira-software # J5 board configuration
     - write:board-scope:jira-software      # demo seed: create the LEOPS board
     - read:project:jira                    # agile API also needs this granular scope
-    - read:servicedesk-request             # S10 JSM
+    - read:servicedesk-request             # S10 JSM (also lists the Assets workspace)
+    - read:cmdb-object:jira                # X3 Assets (P2)
+    - read:cmdb-schema:jira
+    - read:cmdb-attribute:jira
     - read:servicemanagement-insight-objects # S10 Assets (P2)
     - read:page:confluence
     - write:page:confluence

@@ -35,6 +35,8 @@ export interface FakeSite {
   fields?: FakeField[];
   schemes?: FakeScheme[];
   comments?: Array<{ key: string; body: unknown }>;
+  /** JSM Assets: User-type attribute names and the objects whose attribute holds a person. */
+  assets?: { attrs: string[]; objects: Array<{ id: string; label: string; type: string; attr: string; user: string }> };
   /** No Jira Service Management: approvals JQL is a 400, like Jira answers. */
   noJsm?: boolean;
   confluence: boolean;
@@ -80,6 +82,19 @@ export function fakeTransport(s: FakeSite): Transport {
       if (!s.confluence) return res(404);
       if (!s.wiki) return res(200, { results: [] });
       return confluenceRoute(s.wiki, method, url, q, b ?? body);
+    }
+    if (url.pathname === '/rest/servicedeskapi/assets/workspace') return s.assets ? res(200, { values: [{ workspaceId: 'ws-1' }] }) : res(404);
+    if (seg[0] === 'jsm' && s.assets) {
+      const rest = seg.slice(5).join('/'); // after jsm/assets/workspace/{id}/v1
+      if (rest === 'objectschema/list') return res(200, { values: [{ id: '1' }] });
+      if (rest === 'objectschema/1/attributes') return res(200, [{ name: 'Name', type: 0 }, ...s.assets.attrs.map((name) => ({ name, type: 2 }))]);
+      if (rest === 'object/aql' && method === 'POST') {
+        const m = /^"(.*)" = "(.*)"$/.exec(String(b?.qlQuery ?? ''));
+        const hits = s.assets.objects.filter((o) => m && o.attr === m[1] && o.user === m[2]);
+        const pg = page(hits.map((o) => ({ id: o.id, objectKey: `LEA-${o.id}`, label: o.label, objectType: { id: '9', name: o.type, objectSchemaId: '1' }, attributes: [{ objectAttributeValues: [{ displayValue: 'Name (x@example.com)' }] }] })), num('startAt', 0), num('maxResults', 50));
+        return res(200, { values: pg.values, isLast: pg.isLast, total: hits.length });
+      }
+      return res(404);
     }
     const p = seg.slice(3).join('/'); // after rest/api/3 (or rest/agile/1.0)
 
