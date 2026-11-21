@@ -8,6 +8,7 @@ import { adminOnly, cachedChecker, type ResolverRequest } from '../guard';
 import { graph, http, repo } from '../platform';
 import { removeStep, SEED_KEY, SEED_VERSION, type SeedState, seedStep } from '../seed';
 import { caseService, UserError } from '../service';
+import { startSweep, SWEEP_LAST, SWEEP_STATE, type SweepState, sweepStep } from '../sweep';
 
 const isAdmin = cachedChecker(async () => {
   const res = await api.asUser().requestJira(route`/rest/api/3/mypermissions?permissions=ADMINISTER`);
@@ -68,7 +69,21 @@ def('app.init', async (_p, svc, ctx) => {
 });
 
 def('cases.list', async (_p, svc) => ({ cases: await svc.listCases() }));
-def<{ leaverId: string; lastDay?: string; managerId?: string; ticketKey?: string }>('case.create', async (p, svc) => ({ case: await svc.createCase(p) }));
+def<{ leaverId: string; lastDay?: string; managerId?: string; ticketKey?: string; mode?: 'offboard' | 'rescue' }>('case.create', async (p, svc) => ({ case: await svc.createCase(p) }));
+
+/** Orphan sweep from the console: runs as the admin in steps (the weekly run is asApp). */
+def('sweep.view', async () => ({ last: await repo.getKv<SweepState>(SWEEP_LAST), running: await repo.getKv<SweepState>(SWEEP_STATE) }));
+def('sweep.start', async (_p, svc, ctx) => {
+  const st = await startSweep(repo, ctx.accountId ?? 'unknown', new Date().toISOString());
+  await svc.audit('sweep.start', undefined, {});
+  return { running: st };
+});
+def('sweep.step', async (_p, svc, ctx) => {
+  const info = await http.json<{ baseUrl?: string }>('jira', 'GET', '/rest/api/3/serverInfo');
+  const st = await sweepStep(http, repo, info.baseUrl ?? ctx.siteUrl ?? '', 'user');
+  if (st?.phase === 'done' && st.by === ctx.accountId) await svc.audit('sweep.finish', undefined, { owners: Object.keys(st.owners).length, scanned: st.scanned });
+  return { running: st, done: !st || st.phase === 'done' };
+});
 def<{ caseId: string }>('case.delete', async (p, svc) => { await svc.deleteCase(p.caseId); return { ok: true }; });
 def<{ caseId: string }>('case.view', async (p, svc) => svc.view(p.caseId));
 
@@ -125,6 +140,7 @@ def<Partial<Settings>>('settings.save', async (p, svc) => {
   if (typeof p.requireChecklist === 'boolean') allowed.requireChecklist = p.requireChecklist;
   if (typeof p.blockOnCriticalKnowledge === 'boolean') allowed.blockOnCriticalKnowledge = p.blockOnCriticalKnowledge;
   if (typeof p.defaultSuccessor === 'string') allowed.defaultSuccessor = p.defaultSuccessor;
+  if (typeof p.sweepEnabled === 'boolean') allowed.sweepEnabled = p.sweepEnabled;
   if (typeof p.taskProject === 'string') allowed.taskProject = p.taskProject.trim().toUpperCase().slice(0, 20);
   if (Array.isArray(p.offboardingProjects)) allowed.offboardingProjects = p.offboardingProjects.map((k) => String(k).trim().toUpperCase()).filter(Boolean).slice(0, 20);
   return { settings: await svc.saveSettings(allowed) };

@@ -35,6 +35,11 @@ modules:
       description: Blocks the transition until the linked Loose Ends case says READY.
       function: ready-gate
 
+  scheduledTrigger:
+    - key: orphan-sweep-weekly
+      function: orphan-sweep
+      interval: week
+
   sql:
     - key: main
       engine: mysql
@@ -44,6 +49,9 @@ modules:
       handler: forge/resolvers/index.handler
     - key: ready-gate
       handler: forge/validator.handler
+    - key: orphan-sweep
+      handler: forge/triggers.orphanSweep
+      timeoutSeconds: 900
 
 resources:
   - key: console-ui

@@ -31,4 +31,5 @@ export const MIGRATIONS: ReadonlyArray<readonly [string, string]> = [
     k VARCHAR(191) PRIMARY KEY, v MEDIUMTEXT NOT NULL, updated_at VARCHAR(32) NOT NULL)`],
   ['v009_locks', `CREATE TABLE IF NOT EXISTS locks (
     k VARCHAR(191) PRIMARY KEY, owner VARCHAR(128) NOT NULL, expires_at BIGINT NOT NULL)`],
+  ['v010_cases_mode', "ALTER TABLE cases ADD COLUMN mode VARCHAR(16) NOT NULL DEFAULT 'offboard'"],
 ];

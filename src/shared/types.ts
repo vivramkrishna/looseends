@@ -262,6 +262,8 @@ export interface Settings {
   taskProject?: string;
   /** Projects whose tickets show the offboarding panel; empty = every project. */
   offboardingProjects?: string[];
+  /** Weekly orphan sweep on (default) or off. */
+  sweepEnabled?: boolean;
 }
 
 export interface Row {

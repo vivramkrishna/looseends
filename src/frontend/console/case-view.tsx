@@ -83,6 +83,7 @@ export function CaseViewPage({ caseId, onBack }: { caseId: string; onBack: () =>
         {c.lastDay && <Text>Last day {c.lastDay}</Text>}
         {c.ticketKey && <Text>Ticket {c.ticketKey}</Text>}
         {c.isDemo && <Lozenge appearance="new">demo</Lozenge>}
+        {c.mode === 'rescue' && <Lozenge appearance="moved">rescue: already left</Lozenge>}
         <Lozenge appearance={VERDICT_LOZENGE[c.verdict ?? ''] ?? 'default'} isBold>{c.verdict ? c.verdict.replace('_', ' ') : 'not scanned'}</Lozenge>
       </Inline>
       {/* Display only: clickable stages froze the Jira page on the dev site (FAILURES F-006); buttons navigate. */}

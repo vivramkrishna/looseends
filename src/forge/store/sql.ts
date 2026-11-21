@@ -20,12 +20,12 @@ const opt = <T>(v: T | null | undefined): T | undefined => (v == null ? undefine
 interface CaseDb {
   id: string; leaver_id: string; leaver_name: string; manager_id: string | null; created_by: string; created_at: string;
   last_day: string | null; ticket_key: string | null; step: string; verdict: string | null; verdict_at: string | null;
-  is_demo: number; deleted_at: string | null;
+  is_demo: number; deleted_at: string | null; mode?: string | null;
 }
 
 const CASE_COLS: Record<keyof Omit<CaseRow, 'id'>, string> = {
   leaverId: 'leaver_id', leaverName: 'leaver_name', managerId: 'manager_id', createdBy: 'created_by', createdAt: 'created_at',
-  lastDay: 'last_day', ticketKey: 'ticket_key', step: 'step', verdict: 'verdict', verdictAt: 'verdict_at', isDemo: 'is_demo', deletedAt: 'deleted_at',
+  lastDay: 'last_day', ticketKey: 'ticket_key', step: 'step', verdict: 'verdict', verdictAt: 'verdict_at', isDemo: 'is_demo', deletedAt: 'deleted_at', mode: 'mode',
 };
 
 function caseFrom(r: CaseDb): CaseRow {
@@ -36,6 +36,7 @@ function caseFrom(r: CaseDb): CaseRow {
   const set = <K extends keyof CaseRow>(k: K, v: CaseRow[K] | null) => { if (v != null) c[k] = v; };
   set('managerId', r.manager_id); set('lastDay', r.last_day); set('ticketKey', r.ticket_key);
   set('verdict', r.verdict); set('verdictAt', r.verdict_at); set('deletedAt', r.deleted_at);
+  if (r.mode === 'rescue') c.mode = 'rescue';
   return c;
 }
 
@@ -47,8 +48,8 @@ export function sqlRepo(db: Db): Repo {
 
     async insertCase(c) {
       await db.exec(
-        'INSERT INTO cases (id, leaver_id, leaver_name, manager_id, created_by, created_at, last_day, ticket_key, step, verdict, verdict_at, is_demo, deleted_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)',
-        [c.id, c.leaverId, c.leaverName, c.managerId ?? null, c.createdBy, c.createdAt, c.lastDay ?? null, c.ticketKey ?? null, c.step, c.verdict ?? null, c.verdictAt ?? null, c.isDemo ? 1 : 0, c.deletedAt ?? null],
+        'INSERT INTO cases (id, leaver_id, leaver_name, manager_id, created_by, created_at, last_day, ticket_key, step, verdict, verdict_at, is_demo, deleted_at, mode) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+        [c.id, c.leaverId, c.leaverName, c.managerId ?? null, c.createdBy, c.createdAt, c.lastDay ?? null, c.ticketKey ?? null, c.step, c.verdict ?? null, c.verdictAt ?? null, c.isDemo ? 1 : 0, c.deletedAt ?? null, c.mode ?? 'offboard'],
       );
     },
     async getCase(id) {

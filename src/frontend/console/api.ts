@@ -8,6 +8,7 @@ import type { CaseRow } from '../../forge/store/repo';
 import type { CaseFlow, DryRun, GateOverride } from '../../forge/service';
 import type { JobProgress, StepResult } from '../../forge/steps';
 import type { Expected, SeedState } from '../../forge/seed';
+import type { SweepState } from '../../forge/sweep';
 
 export async function call<T>(key: string, payload?: Record<string, unknown>): Promise<T> {
   const r = (await invoke(key, payload)) as T & { error?: string };
@@ -44,7 +45,10 @@ export interface LiveCheck { rows: Array<Expected & { found: boolean }>; extra: 
 export const api = {
   init: () => call<InitData>('app.init'),
   listCases: () => call<{ cases: CaseRow[] }>('cases.list'),
-  createCase: (p: { leaverId: string; lastDay?: string; managerId?: string; ticketKey?: string }) => call<{ case: CaseRow }>('case.create', p),
+  createCase: (p: { leaverId: string; lastDay?: string; managerId?: string; ticketKey?: string; mode?: 'offboard' | 'rescue' }) => call<{ case: CaseRow }>('case.create', p),
+  sweepView: () => call<{ last?: SweepState; running?: SweepState }>('sweep.view'),
+  sweepStart: () => call<{ running: SweepState }>('sweep.start'),
+  sweepStep: () => call<{ running?: SweepState; done: boolean }>('sweep.step'),
   deleteCase: (caseId: string) => call<{ ok: true }>('case.delete', { caseId }),
   view: (caseId: string) => call<CaseView>('case.view', { caseId }),
   scanStart: (caseId: string) => call<{ started: true } | Busy>('scan.start', { caseId }),

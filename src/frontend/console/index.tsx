@@ -7,6 +7,7 @@ import ForgeReconciler, {
 import { PRODUCT_NAME } from '../../shared/brand';
 import type { CaseRow } from '../../forge/store/repo';
 import type { AuditEntry, ChainCheck } from '../../shared/audit';
+import type { SweepState } from '../../forge/sweep';
 import { api, type InitData, type LiveCheck } from './api';
 import { CaseViewPage } from './case-view';
 
@@ -117,7 +118,7 @@ function Cases({ init, reloadInit }: { init: InitData; reloadInit: () => Promise
           rows={cases.map((c) => ({
             key: c.id,
             cells: [
-              { key: 'p', content: <Inline space="space.050" alignBlock="center"><User accountId={c.leaverId} />{c.isDemo && <Lozenge appearance="new">demo</Lozenge>}</Inline> },
+              { key: 'p', content: <Inline space="space.050" alignBlock="center"><User accountId={c.leaverId} />{c.isDemo && <Lozenge appearance="new">demo</Lozenge>}{c.mode === 'rescue' && <Lozenge appearance="moved">rescue</Lozenge>}</Inline> },
               { key: 's', content: c.step },
               { key: 'v', content: <Lozenge appearance={VERDICT[c.verdict ?? ''] ?? 'default'}>{c.verdict ? c.verdict.replace('_', ' ') : 'not scanned'}</Lozenge> },
               { key: 'd', content: c.lastDay ?? '' },
@@ -136,6 +137,74 @@ function Cases({ init, reloadInit }: { init: InitData; reloadInit: () => Promise
   );
 }
 
+const SURFACE_LABEL: Record<string, string> = { J1: 'filters', J3: 'dashboards', J7: 'project leads', J8: 'component leads' };
+
+/** Orphan sweep (plan §16.1): what deactivated accounts still own or lead, and a rescue case per person. */
+function SweepTab() {
+  const [view, setView] = useState<{ last?: SweepState; running?: SweepState }>();
+  const [busy, setBusy] = useState<string>();
+  const [error, setError] = useState<string>();
+  const [note, setNote] = useState<string>();
+  const load = useCallback(async () => { try { setView(await api.sweepView()); } catch (e) { setError(errText(e)); } }, []);
+  useEffect(() => { void load(); }, [load]);
+  const run = async () => {
+    setBusy('Sweeping'); setError(undefined); setNote(undefined);
+    try {
+      await api.sweepStart();
+      for (let i = 0; i < 200; i++) {
+        const r = await api.sweepStep();
+        setView((v) => ({ ...v, ...(r.running ? { running: r.running } : {}) }));
+        if (r.done) break;
+      }
+    } catch (e) { setError(errText(e)); }
+    await load();
+    setBusy(undefined);
+  };
+  const rescue = async (accountId: string, name: string) => {
+    setBusy(`Creating a rescue case for ${name}`); setError(undefined);
+    try { await api.createCase({ leaverId: accountId, mode: 'rescue' }); setNote(`Rescue case for ${name} created: open it in the Cases tab and scan.`); } catch (e) { setError(errText(e)); }
+    setBusy(undefined);
+  };
+  const last = view?.last;
+  const owners = Object.values(last?.owners ?? {}).sort((a, b) => b.objects.length - a.objects.length);
+  const total = owners.reduce((n, o) => n + o.objects.length, 0);
+  const running = view?.running && view.running.phase !== 'done' ? view.running : undefined;
+  return (
+    <Stack space="space.200">
+      <Text>The sweep finds filters, dashboards, project leads and component leads that still belong to deactivated accounts. It runs every week on its own; you can run it now. Pages are checked per person in a rescue case.</Text>
+      <ButtonGroup>
+        <Button appearance="primary" isDisabled={!!busy} onClick={run}>Run sweep now</Button>
+      </ButtonGroup>
+      {busy && <Inline space="space.100"><Spinner size="small" label={busy} /><Text>{`${busy}…${running ? ` (now: ${SURFACE_LABEL[running.phase] ?? running.phase})` : ''}`}</Text></Inline>}
+      {error && <SectionMessage appearance="error"><Text>{error}</Text></SectionMessage>}
+      {note && <SectionMessage appearance="success"><Text>{note}</Text></SectionMessage>}
+      {!last ? <EmptyState header="No sweep yet" description="Run the sweep to see what former colleagues still own." /> : (
+        <Stack space="space.100">
+          <Heading size="small">{`${total} object(s) owned by ${owners.length} deactivated account(s)`}</Heading>
+          <Text>{`Last run ${last.finishedAt?.replace('T', ' ').slice(0, 16) ?? '?'} (${last.by === 'schedule' ? 'weekly' : 'by an admin'}). Checked: ${Object.entries(last.scanned).map(([k, n]) => `${n} ${SURFACE_LABEL[k] ?? k}`).join(', ')}.${last.notes.includes('capped') ? ' Stopped listing at 2,000 objects.' : ''}`}</Text>
+          <DynamicTable
+            head={{ cells: [{ key: 'p', content: 'Former owner' }, { key: 'c', content: 'Still owns' }, { key: 'o', content: 'Examples' }, { key: 'a', content: '' }] }}
+            emptyView={<Text>Nothing is owned by a deactivated account.</Text>}
+            rows={owners.map((o) => {
+              const counts = new Map<string, number>();
+              for (const x of o.objects) counts.set(x.surface, (counts.get(x.surface) ?? 0) + 1);
+              return {
+                key: o.accountId,
+                cells: [
+                  { key: 'p', content: <Inline space="space.050" alignBlock="center"><Text>{o.name}</Text><Lozenge appearance="removed">deactivated</Lozenge></Inline> },
+                  { key: 'c', content: [...counts.entries()].map(([k, n]) => `${n} ${SURFACE_LABEL[k] ?? k}`).join(', ') },
+                  { key: 'o', content: <Text>{o.objects.slice(0, 3).map((x) => x.title).join(' · ')}</Text> },
+                  { key: 'a', content: <Button isDisabled={!!busy} onClick={() => rescue(o.accountId, o.name)}>Start rescue case</Button> },
+                ],
+              };
+            })}
+          />
+        </Stack>
+      )}
+    </Stack>
+  );
+}
+
 function SettingsTab({ init, reloadInit }: { init: InitData; reloadInit: () => Promise<void> }) {
   const [error, setError] = useState<string>();
   const [draft, setDraft] = useState<{ taskProject?: string; offboardingProjects?: string }>({});
@@ -150,6 +219,10 @@ function SettingsTab({ init, reloadInit }: { init: InitData; reloadInit: () => P
       <Inline space="space.100" alignBlock="center">
         <Toggle id="checklist" isChecked={s.requireChecklist} onChange={() => save({ requireChecklist: !s.requireChecklist })} />
         <Label labelFor="checklist">The checklist must be ticked before a case can be READY</Label>
+      </Inline>
+      <Inline space="space.100" alignBlock="center">
+        <Toggle id="sweep" isChecked={s.sweepEnabled !== false} onChange={() => save({ sweepEnabled: s.sweepEnabled === false })} />
+        <Label labelFor="sweep">Run the orphan sweep every week</Label>
       </Inline>
       <Inline space="space.100" alignBlock="center">
         <Toggle id="knowledge" isChecked={s.blockOnCriticalKnowledge} onChange={() => save({ blockOnCriticalKnowledge: !s.blockOnCriticalKnowledge })} />
@@ -231,11 +304,13 @@ function App() {
       <Tabs id="console">
         <TabList>
           <Tab>Cases</Tab>
+          <Tab>Orphan sweep</Tab>
           <Tab>Settings</Tab>
           <Tab>Audit</Tab>
           <Tab>About</Tab>
         </TabList>
         <TabPanel><Box padding="space.200"><Cases init={init} reloadInit={reloadInit} /></Box></TabPanel>
+        <TabPanel><Box padding="space.200"><SweepTab /></Box></TabPanel>
         <TabPanel><Box padding="space.200"><SettingsTab init={init} reloadInit={reloadInit} /></Box></TabPanel>
         <TabPanel><Box padding="space.200"><AuditTab /></Box></TabPanel>
         <TabPanel><Box padding="space.200"><About /></Box></TabPanel>

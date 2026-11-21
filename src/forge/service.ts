@@ -211,7 +211,7 @@ export function caseService(deps: ServiceDeps) {
       return repo.listCases();
     },
 
-    async createCase(input: { leaverId: string; lastDay?: string; managerId?: string; ticketKey?: string; isDemo?: boolean }) {
+    async createCase(input: { leaverId: string; lastDay?: string; managerId?: string; ticketKey?: string; isDemo?: boolean; mode?: 'offboard' | 'rescue' }) {
       if (!input.leaverId) throw new UserError('Pick the person who is leaving.');
       if (input.lastDay && !/^\d{4}-\d{2}-\d{2}$/.test(input.lastDay)) throw new UserError('Last day must be a date (YYYY-MM-DD).');
       let leaverName: string;
@@ -225,8 +225,9 @@ export function caseService(deps: ServiceDeps) {
       if (input.lastDay) c.lastDay = input.lastDay;
       if (input.managerId) c.managerId = input.managerId;
       if (input.ticketKey) c.ticketKey = input.ticketKey;
+      if (input.mode === 'rescue') c.mode = 'rescue';
       await repo.insertCase(c);
-      await audit('case.create', c.id, { leaverId: c.leaverId, lastDay: c.lastDay ?? null, ticketKey: c.ticketKey ?? null, isDemo: c.isDemo });
+      await audit('case.create', c.id, { leaverId: c.leaverId, lastDay: c.lastDay ?? null, ticketKey: c.ticketKey ?? null, isDemo: c.isDemo, mode: c.mode ?? 'offboard' });
       return c;
     },
 
