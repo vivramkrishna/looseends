@@ -7,6 +7,8 @@ import type { Adapter } from './runner';
 
 export interface TaskOptions {
   projectKey?: string;
+  /** Confidential case: no tasks until Announce (a task tells the person and others). */
+  confidential?: boolean;
   dueDate?: string; // ISO date
   nameOf: (accountId?: string) => string;
 }
@@ -32,6 +34,7 @@ export function knowledgeTaskAdapter(http: Http, opts: TaskOptions): Adapter {
   };
   return {
     async precheck(item) {
+      if (opts.confidential) return { status: 'error', message: 'Confidential case: walkthrough tasks are created after you press Announce (then Retry failed).' };
       if (!opts.projectKey) return { status: 'error', message: 'No project for walkthrough tasks: link the case to a ticket or set a task project in Settings.' };
       return (await findExisting(item)) ? { status: 'already-done' } : { status: 'ok' };
     },

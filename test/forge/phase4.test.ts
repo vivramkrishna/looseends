@@ -105,7 +105,14 @@ describe('user field and walkthrough task writes', () => {
     await svc.approve(c.id);
     await svc.dryRunStep(c.id);
     await execute(svc, c.id);
-    const item = (await svc.view(c.id)).plan.find((i) => i.action === 'KNOWLEDGE_TASK' && i.ref.id === 'LEOPS-2')!;
+    // Confidential until Announce: the task waits, nothing is created.
+    let item = (await svc.view(c.id)).plan.find((i) => i.action === 'KNOWLEDGE_TASK' && i.ref.id === 'LEOPS-2')!;
+    expect(item).toMatchObject({ state: 'FAILED', error: expect.stringMatching(/Announce/) });
+    expect(s.issues.some((i) => (i.labels ?? []).includes('looseends-walkthrough'))).toBe(false);
+    await svc.announce(c.id);
+    await svc.retryFailed(c.id);
+    await execute(svc, c.id);
+    item = (await svc.view(c.id)).plan.find((i) => i.action === 'KNOWLEDGE_TASK' && i.ref.id === 'LEOPS-2')!;
     expect(item.state).toBe('VERIFIED');
     const task = s.issues.find((i) => i.key === (item.after as { key: string }).key)!;
     expect(task).toMatchObject({ project: 'LEOPS', assignee: L, labels: ['looseends-walkthrough'], duedate: '2026-12-04' });
@@ -140,6 +147,9 @@ describe('automation upload, gate property and ticket panel', () => {
     expect(prop.override).toMatchObject({ by: 'acc-admin', reason: 'legal hold: account must stay' });
     await expect(svc.overrideGate(c.id, '  ')).rejects.toThrow(/why/);
 
+    await expect(svc.postSummary(c.id)).rejects.toThrow(/confidential/);
+    await svc.announce(c.id);
+    expect((await svc.view(c.id)).announced).toBe(true);
     const panel = await svc.caseForTicket('LEOPS-5');
     expect(panel!.case.id).toBe(c.id);
     expect(await svc.caseForTicket('LEOPS-1')).toBeUndefined();

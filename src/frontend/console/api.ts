@@ -36,6 +36,7 @@ export interface CaseView {
   automation?: AutomationScan;
   automationCompare?: { resolved: Array<{ ruleId: string; kind: string }>; remaining: Array<{ ruleId: string; kind: string }>; at: string };
   override?: GateOverride;
+  announced: boolean;
   graph?: { ok: boolean; reason?: string };
 }
 
@@ -50,6 +51,7 @@ export const api = {
   sweepStart: () => call<{ running: SweepState }>('sweep.start'),
   sweepStep: () => call<{ running?: SweepState; done: boolean }>('sweep.step'),
   deleteCase: (caseId: string) => call<{ ok: true }>('case.delete', { caseId }),
+  announce: (caseId: string) => call<{ announced: { by: string; at: string } }>('case.announce', { caseId }),
   view: (caseId: string) => call<CaseView>('case.view', { caseId }),
   scanStart: (caseId: string) => call<{ started: true } | Busy>('scan.start', { caseId }),
   scanStep: (caseId: string) => call<StepResult | Busy>('scan.step', { caseId }),

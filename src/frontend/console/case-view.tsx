@@ -84,6 +84,8 @@ export function CaseViewPage({ caseId, onBack }: { caseId: string; onBack: () =>
         {c.ticketKey && <Text>Ticket {c.ticketKey}</Text>}
         {c.isDemo && <Lozenge appearance="new">demo</Lozenge>}
         {c.mode === 'rescue' && <Lozenge appearance="moved">rescue: already left</Lozenge>}
+        {!v.announced && <Lozenge appearance="removed">confidential</Lozenge>}
+        {!v.announced && <Button appearance="subtle" isDisabled={!!busy} onClick={() => act('Announcing', () => api.announce(c.id))}>Announce</Button>}
         <Lozenge appearance={VERDICT_LOZENGE[c.verdict ?? ''] ?? 'default'} isBold>{c.verdict ? c.verdict.replace('_', ' ') : 'not scanned'}</Lozenge>
       </Inline>
       {/* Display only: clickable stages froze the Jira page on the dev site (FAILURES F-006); buttons navigate. */}
@@ -495,6 +497,7 @@ function HandoverStep({ v, act, busy, setStep }: StepProps) {
   return (
     <Stack space="space.200">
       <Text>Publish a handover page in Confluence: what moved, what was kept, who to ask now, what only the person knew, and what could not be checked. Publishing again updates the same page.</Text>
+      {!v.announced && <SectionMessage appearance="warning"><Text>This case is confidential: the runbook, ticket comments and walkthrough tasks wait until you press Announce (top of the case). Ownership moves are made quietly: no notification emails for reassigned work items.</Text></SectionMessage>}
       <Inline space="space.100" alignBlock="end">
         <Box xcss={{ width: '220px' }}>
           <Textfield placeholder={v.runbook?.spaceKey ?? 'Space key, e.g. OPS'} onChange={(e) => { const t = e.target.value; setSpace(t.trim().toUpperCase()); }} />

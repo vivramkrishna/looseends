@@ -143,6 +143,10 @@ describe('plan, dry run, execute, undo', () => {
     expect(site.projects[0]!.lead).toBe('acc-maya');
     expect(site.components.filter((x) => x.lead === L)).toEqual([]);
     expect(site.issues.filter((i) => i.assignee === L && i.status !== 'done')).toEqual([]);
+    // Reassignments are quiet: an issue edit with notifyUsers=false, never the /assignee endpoint (which emails).
+    const reassign = site.calls.filter((x) => / PUT \/rest\/api\/3\/issue\/LEOPS-\d+(\?|\/assignee)/.test(x));
+    expect(reassign.length).toBeGreaterThan(0);
+    expect(reassign.every((x) => x.includes('notifyUsers=false') && !x.includes('/assignee'))).toBe(true);
     expect(site.projects[0]!.roles['10002']!.users).toContain('acc-maya');
     expect(site.properties['LEOPS-5/looseends.verdict']).toBeDefined();
 

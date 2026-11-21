@@ -85,6 +85,7 @@ def('sweep.step', async (_p, svc, ctx) => {
   return { running: st, done: !st || st.phase === 'done' };
 });
 def<{ caseId: string }>('case.delete', async (p, svc) => { await svc.deleteCase(p.caseId); return { ok: true }; });
+def<{ caseId: string }>('case.announce', async (p, svc) => ({ announced: await svc.announce(p.caseId) }));
 def<{ caseId: string }>('case.view', async (p, svc) => svc.view(p.caseId));
 
 def<{ caseId: string }>('scan.start', async (p, svc) => svc.startScan(p.caseId));

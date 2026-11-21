@@ -215,7 +215,9 @@ export function fakeTransport(s: FakeSite): Transport {
       if (!m[2] && method === 'PUT') {
         const body = b as { fields?: Record<string, { accountId: string }>; update?: Record<string, Array<{ remove?: { accountId: string }; add?: { accountId: string } }>> };
         i.userFields ??= {};
-        for (const [fid, v] of Object.entries(body.fields ?? {})) i.userFields[fid] = [v.accountId];
+        for (const [fid, v] of Object.entries(body.fields ?? {})) {
+          if (fid === 'assignee') { if (!user(s, v.accountId)?.active) return res(400, { errors: { assignee: 'inactive' } }); i.assignee = v.accountId; } else i.userFields[fid] = [v.accountId];
+        }
         for (const [fid, ops] of Object.entries(body.update ?? {})) {
           let ids = i.userFields[fid] ?? [];
           for (const op of ops) { if (op.remove) ids = ids.filter((x) => x !== op.remove!.accountId); if (op.add && !ids.includes(op.add.accountId)) ids = [...ids, op.add.accountId]; }

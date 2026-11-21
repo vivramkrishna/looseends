@@ -118,7 +118,9 @@ export function jiraAdapters(http: Http): Partial<Record<ActionType, Adapter>> {
     ),
     ISSUE_ASSIGNEE: slotAdapter(
       async (item) => (await http.json<{ fields?: { assignee?: { accountId?: string } | null } }>('jira', 'GET', p`/rest/api/3/issue/${item.ref.id}?fields=assignee`)).fields?.assignee?.accountId,
-      async (item, to) => { await http.json('jira', 'PUT', p`/rest/api/3/issue/${item.ref.id}/assignee`, { accountId: to }); },
+      // Edit with notifyUsers=false (admins may) instead of the /assignee endpoint, which always emails:
+      // a reassignment must not announce that someone is leaving (plan §21.2).
+      async (item, to) => { await http.json('jira', 'PUT', `${p`/rest/api/3/issue/${item.ref.id}`}?notifyUsers=false`, { fields: { assignee: { accountId: to } } }); },
     ),
     ROLE_ACTOR_ADD: role,
   };

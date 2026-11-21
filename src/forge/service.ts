@@ -195,9 +195,21 @@ export function caseService(deps: ServiceDeps) {
     const s = await settings();
     const projectKey = c.ticketKey?.split('-')[0] ?? s.taskProject;
     const opts: TaskOptions = { nameOf: (id) => (id && (people[id]?.displayName ?? (leaver?.accountId === id ? leaver.displayName : undefined))) || 'the successor' };
+    if (!(await announced(c))) opts.confidential = true;
     if (projectKey) opts.projectKey = projectKey;
     if (c.lastDay) opts.dueDate = dueBefore(c.lastDay);
     return { ...deps.adapters, KNOWLEDGE_TASK: knowledgeTaskAdapter(http, opts) };
+  }
+
+  /**
+   * Confidential mode (plan §21.2, default on): until an admin presses Announce, nothing visible to others is
+   * created (runbook page, ticket comment, walkthrough tasks). Demo cases start announced.
+   */
+  async function announced(c: CaseRow): Promise<boolean> {
+    return c.isDemo || !!(await repo.getKv<{ by: string; at: string }>(`announce:${c.id}`));
+  }
+  async function mustBeAnnounced(c: CaseRow, what: string) {
+    if (!(await announced(c))) throw new UserError(`This case is confidential: press Announce before ${what}.`);
   }
 
   const execStore = (): ExecStore => ({
@@ -243,7 +255,7 @@ export function caseService(deps: ServiceDeps) {
       await repo.replacePlan(caseId, []);
       await repo.clearSnapshot(caseId);
       await repo.replaceJobs(caseId, []);
-      for (const k of ['decisions', 'checklist', 'attest', 'flow', 'dryrun', 'planBlocked', 'runbook', 'automation', 'automation:cmp', 'override']) await repo.deleteKv(`${k}:${caseId}`);
+      for (const k of ['decisions', 'checklist', 'attest', 'flow', 'dryrun', 'planBlocked', 'runbook', 'automation', 'automation:cmp', 'override', 'announce']) await repo.deleteKv(`${k}:${caseId}`);
       await repo.purgeAudit(caseId);
       await repo.updateCase(caseId, { deletedAt: iso(), leaverName: 'Deleted case', leaverId: 'deleted', managerId: undefined, ticketKey: undefined });
       await audit('case.delete', caseId, { purged: true });
@@ -335,6 +347,7 @@ export function caseService(deps: ServiceDeps) {
         automation: await repo.getKv<AutomationScan>(`automation:${caseId}`),
         automationCompare: await repo.getKv<{ resolved: Array<{ ruleId: string; kind: string }>; remaining: Array<{ ruleId: string; kind: string }>; at: string }>(`automation:cmp:${caseId}`),
         override: await repo.getKv<GateOverride>(`override:${caseId}`),
+        announced: await announced(c),
         checklist: (await repo.getKv<Record<string, ChecklistTick>>(`checklist:${caseId}`)) ?? {},
         attestations: (await repo.getKv<Partial<Record<SurfaceId, Attestation>>>(`attest:${caseId}`)) ?? {},
         activityNote: a ? await repo.getMeta<string>(caseId, 'activity:note') : undefined,
@@ -545,6 +558,7 @@ export function caseService(deps: ServiceDeps) {
     /** Publish (or update) the handover runbook page as the admin (plan §12.6). */
     async publishRunbook(caseId: string, spaceKey: string) {
       const c = await mustCase(caseId);
+      await mustBeAnnounced(c, 'publishing the runbook (everyone who can see the space will see it)');
       const a = await analysed(c);
       if (!a) throw new UserError('Run the scan first.');
       if (!spaceKey.trim()) throw new UserError('Pick a space to publish in.');
@@ -637,6 +651,16 @@ export function caseService(deps: ServiceDeps) {
       return repo.getKv<GateOverride>(`override:${caseId}`);
     },
 
+    /** End confidential mode for a case: runbook, comments and walkthrough tasks become possible. Audited. */
+    async announce(caseId: string) {
+      const c = await mustCase(caseId);
+      if (await announced(c)) return { by: actor, at: iso() };
+      const a = { by: actor, at: iso() };
+      await repo.setKv(`announce:${caseId}`, a);
+      await audit('case.announce', caseId, {});
+      return a;
+    },
+
     /** The case linked to a ticket, for the issue panel. */
     async caseForTicket(ticketKey: string) {
       const c = (await repo.listCases()).find((x) => x.ticketKey === ticketKey);
@@ -659,6 +683,7 @@ export function caseService(deps: ServiceDeps) {
     /** Post a short status as a comment on the ticket (plan §16.2). */
     async postSummary(caseId: string) {
       const c = await mustCase(caseId);
+      await mustBeAnnounced(c, 'posting on the ticket');
       if (!c.ticketKey) throw new UserError('This case has no ticket.');
       const a = await analysed(c);
       if (!a) throw new UserError('Run the scan first.');
