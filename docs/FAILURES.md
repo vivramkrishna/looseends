@@ -66,3 +66,21 @@ Append-only. Wrong behaviour → root cause → fix → measured effect.
 - **Root cause:** seed state was saved after a whole pass of three items, so items created before a failure in the same pass were not recorded.
 - **Fix:** save after every created object (D-054).
 - **Effect:** no duplicates on the next run; removal tracks every object.
+
+### F-012 (2026-11-21) Remove, then Load demo data, failed for 60 days
+- **Behaviour:** after Remove demo data, Load demo data stopped: "A project with that name already exists. Project 'Loose Ends Demo Ops' uses this project key."
+- **Root cause:** a removed project sits in Jira's trash for 60 days and keeps its key and name.
+- **Fix:** the seeder tries LEOPS, LEOPS2, … (and the same for the space) and records the key it used (D-061).
+- **Effect:** reload on temp-now created LEOPS2; live check 30 of 30.
+
+### F-013 (2026-11-21) Remove demo data stopped at a 403 on a work item
+- **Behaviour:** "You do not have permission to delete issues in this project" on LEOPS-9, after a live test had moved the project lead to Maya.
+- **Root cause:** removal deleted objects one by one and treated any refusal as fatal, although deleting the project removes its work items anyway.
+- **Fix:** refusals on work items, components and boards are skipped when the project is still to be removed; other refused objects are listed for deletion by hand (D-061).
+- **Effect:** removal finished; the project went to the trash.
+
+### F-014 (2026-11-21) Confluence errors read "[object Object]"
+- **Behaviour:** undo of a page owner change said "404 on /wiki/api/v2/pages/1048578: [object Object]".
+- **Root cause:** Confluence v2 returns `errors` as a list of objects; the error text joined them as strings.
+- **Fix:** use each error's `detail`, `title`, `message` or `code`.
+- **Effect:** test `http error text`; message now "…: Page 1 was not found".

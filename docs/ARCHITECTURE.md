@@ -28,9 +28,13 @@ flowchart LR
 | Module | Function | What |
 |---|---|---|
 | `jira:adminPage` looseends-console | `ui-resolver` | Console: Cases, Orphan sweep, Settings, Audit, Benchmark, About |
-| `jira:issuePanel` looseends-panel | `ui-resolver` | Offboarding ticket: verdict for everyone; counts, start case, comment for admins |
+| `jira:issuePanel` looseends-panel | `ui-resolver` | Offboarding ticket: verdict for everyone; counts, start case (leaver pre-filled from the configured field), comment for admins |
+| `jira:globalPage` looseends-incoming | `ui-resolver` | Incoming handovers: a successor's own items in announced cases; Accept / Decline with a reason |
 | `jira:workflowValidator` looseends-ready-gate | `ready-gate` | Blocks a transition unless the ticket's verdict property is READY (or overridden with a reason) |
+| `jira:workflowCondition` looseends-ready-condition | (Jira expression) | Hides the transition on the same rule |
 | `scheduledTrigger` orphan-sweep-weekly | `orphan-sweep` | Weekly sweep of objects owned by deactivated accounts (900 s, asApp) |
+| `scheduledTrigger` maintenance-daily | `maintenance` | Purges cases older than the retention setting |
+| `trigger` offboarding-created (`avi:jira:created:issue`) | `on-issue-created` | Auto-start: opens a case for a configured offboarding ticket naming the person |
 | `rovo:agent` + 3 `action`s | `action-*` | Departure impact, case status, successor for one object. Read-only, admin-only |
 | `sql` main | | Forge SQL (MySQL dialect), 10 versioned migrations |
 
@@ -50,11 +54,12 @@ flowchart LR
 | `src/forge/service.ts` | `caseService`: the one service behind the console, the panel, the gate property and Rovo |
 | `src/forge/store/` | Repository interface, Forge SQL implementation and migrations, in-memory implementation |
 | `src/forge/seed/` | Demo data: create, remove, expected findings for the live check |
-| `src/forge/sweep.ts`, `triggers.ts` | Orphan sweep and the weekly trigger |
+| `src/forge/sweep.ts`, `triggers.ts` | Orphan sweep; the weekly, daily and issue-created triggers |
+| `src/forge/offboarding.ts` | Which tickets are offboarding tickets, the leaver field, auto-start, retention |
 | `src/forge/rovo-core.ts`, `rovo.ts` | Rovo actions |
 | `src/forge/validator.ts` | Deactivation gate |
 | `src/forge/platform.ts` | The only file that imports `@forge/api` and `@forge/sql` |
-| `src/frontend/` | UI Kit screens (console, panel) |
+| `src/frontend/` | UI Kit screens (console, panel, incoming handovers) |
 | `bench/` | Seeded org generator, frozen holdout, baselines, runner, report |
 
 ## A case, end to end

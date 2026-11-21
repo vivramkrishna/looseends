@@ -29,7 +29,9 @@ Admins work around it by hand: [update filter owners in bulk](https://support.at
 | **Approve → dry run → execute** | Prechecks only, then precheck again, write and read back per item. Drifted items are skipped, never overwritten. Undo while the person is still active. |
 | **Handover** | Confluence runbook (what moved, kept, who to ask, what only they knew, what couldn't be checked), CSV of the plan and the audit, walkthrough tasks for knowledge only they hold. |
 | **Automation** | The admin's automation export is read in the browser; rules that run as, assign to, notify or name the person get exact fix steps. A re-export verifies the fixes. |
-| **Gate** | A workflow validator refuses "Deactivate"/"Done" on the offboarding ticket until the case is READY (or an admin overrides with a reason). |
+| **Gate** | A workflow validator refuses "Deactivate"/"Done" on the offboarding ticket until the case is READY (or an admin overrides with a reason); a workflow condition can hide the transition instead. |
+| **Successors** | An *Incoming handovers* page shows each person what is planned for them; they accept, or decline with a reason that goes back to the admin. Optionally Execute waits for acceptance. |
+| **Tickets** | An offboarding ticket naming the person can open the case by itself (auto-start, off by default). Old cases are purged after the retention period. |
 | **Orphan sweep** | Weekly: what deactivated accounts still own, site-wide, with a one-click rescue case. |
 | **Rovo** | A read-only agent: "What breaks if Maya leaves on Friday?", "Is HR-12 ready?". |
 
@@ -113,7 +115,7 @@ Deactivating or deleting accounts (that's Atlassian Admin or your IdP) · leave 
 - Pages only the leaver can view are invisible to anyone else; the coverage panel says so.
 - The Teamwork Graph needs an org admin to approve scopes and can lag.
 - Space admins are added by hand from a link (Confluence's API refused it); the app verifies.
-- Gadget filters (J4), filter subscriptions (J2) and goals (X2) are not collected yet.
+- Goals and projects in Atlassian Home (X2) are not collected. Group email subscriptions (J2) are read from Jira's filter API but have not been seen on a live site.
 - Once an account is deactivated, Jira won't let it own things, so Undo stops working.
 - Successor suggestions are evidence, not judgement: a human approves every one.
 

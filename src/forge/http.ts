@@ -47,8 +47,11 @@ function parse(text: string): unknown {
 function excerptOf(body: unknown): string {
   if (body === undefined) return '';
   if (typeof body === 'string') return body.slice(0, 200);
-  const b = body as { errorMessages?: string[]; errors?: Record<string, string>; message?: string };
-  const msgs = [...(b.errorMessages ?? []), ...Object.values(b.errors ?? {}), ...(b.message ? [b.message] : [])];
+  const b = body as { errorMessages?: string[]; errors?: Record<string, unknown> | unknown[]; message?: string };
+  // Jira: errors is {field: text}; Confluence v2: errors is [{title, detail, code}].
+  const text = (v: unknown) => (typeof v === 'string' ? v : (v as { detail?: string; title?: string; message?: string; code?: string } | null)?.detail
+    ?? (v as { title?: string } | null)?.title ?? (v as { message?: string } | null)?.message ?? (v as { code?: string } | null)?.code ?? JSON.stringify(v));
+  const msgs = [...(b.errorMessages ?? []), ...Object.values(b.errors ?? {}).map(text), ...(b.message ? [b.message] : [])];
   return (msgs.length > 0 ? msgs.join('; ') : JSON.stringify(body)).slice(0, 200);
 }
 

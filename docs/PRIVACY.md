@@ -12,4 +12,10 @@
 
 **Confidential by default:** a new case publishes nothing others can see (no runbook page, ticket comment or walkthrough task) until an admin presses **Announce** (audited). Work items are reassigned with `notifyUsers=false`, so reassignment sends no email. Demo cases start announced.
 
-**Not built yet** (stated so nobody relies on it): automatic expiry of old cases. Otherwise the app writes to Jira and Confluence only when an admin approves a plan and presses Execute, posts a ticket comment, publishes a runbook, or loads the demo data.
+**Retention:** a daily job purges cases older than the retention setting (default 365 days; 0 keeps them), exactly like Delete.
+
+**Successors** see only the items planned for them, and only once the case is announced (Incoming handovers page). Their Accept or Decline (with the reason they type) is stored and audited.
+
+**Auto-start** (off by default) opens a case, as the app, when a ticket in a configured offboarding project names the person in the configured field. It reads that ticket's project, work type and that field only, and scans nothing.
+
+Otherwise the app writes to Jira and Confluence only when an admin approves a plan and presses Execute, posts a ticket comment, publishes a runbook, or loads the demo data.

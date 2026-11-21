@@ -5,9 +5,9 @@ Final status per surface. **Engine** = finding rule, severity and fix (pure, tes
 | ID | Surface | Break mode | Fix | Engine | Collector | Executor |
 |---|---|---|---|---|---|---|
 | J1 | Filters owned | ORPHANS / DARK | filter owner | ✅ | ✅ live | ✅ live |
-| J2 | Filter subscriptions | BREAKS | report | ✅ | — (no reliable API field) | n/a |
+| J2 | Group email subscriptions the leaver set up | BREAKS | report | ✅ | ✅ (no live sample: no API creates one) | n/a |
 | J3 | Dashboards owned | ORPHANS | dashboard owner | ✅ | ✅ live (dashboards shared with nobody are invisible to admins; they affect only the person) | ✅ live |
-| J4 | Others' dashboards reading the leaver's private filters | BREAKS | via J1 | ✅ | — (gadget filter id not found reliably) | via J1 |
+| J4 | Others' dashboards reading the leaver's private filters | BREAKS | via J1 | ✅ | ✅ live (gadget item property `config`) | via J1 |
 | J5 | Boards on the leaver's filters | ORPHANS | via J1 | ✅ | ✅ live | via J1 |
 | J6 | Board administrators | LOCKS | checklist (no API) | ✅ | n/a | n/a |
 | J7 | Project lead | MISROUTES / ORPHANS | project lead | ✅ | ✅ live | ✅ live |
@@ -30,7 +30,7 @@ Final status per surface. **Engine** = finding rule, severity and fix (pure, tes
 | C8 | Pages others own that mention the person | STALE | report | ✅ | ✅ live | n/a |
 | C9 | Whiteboards / databases | — | — | — | — | — |
 | X1 | Teams (graph) | ORPHANS | report; teammates are successor evidence | ✅ | ✅ live (graph) | n/a |
-| X2 | Goals and projects (graph) | ORPHANS | report | ✅ | — (not collected yet) | n/a |
+| X2 | Goals and projects (graph) | ORPHANS | report | ✅ | — (not collected: no verified graph shape, D-062) | n/a |
 | X3 | Assets objects | — | — | — | — | — |
 | X4 | On-call schedules | BREAKS | checklist | ✅ | n/a | n/a |
 | M1 | Tokens, webhooks, integrations | BREAKS | checklist | ✅ | n/a | n/a |

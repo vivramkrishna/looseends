@@ -24,6 +24,9 @@ export interface SeedState {
   version?: number;
   spaceId?: string;
   pages?: Record<string, string>;
+  /** Keys actually used: a removed demo stays in the trash for 60 days and keeps its key, so a reload takes the next one. */
+  projectKey?: string;
+  spaceKey?: string;
 }
 
 export const SEED_VERSION = 3;
@@ -69,6 +72,10 @@ async function createIssue(http: Http, fields: Record<string, unknown>, extras: 
 const adf = (text: string) => ({ type: 'doc', version: 1, content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] });
 const plusDays = (now: number, d: number) => new Date(now + d * 86_400_000).toISOString().slice(0, 10);
 
+const MAX_KEY_TRIES = 9;
+const nth = (base: string, n: number) => (n === 1 ? base : `${base}${n}`);
+const taken = (e: unknown) => e instanceof HttpError && e.status === 400 && /already exists|in use|uses this project key|already in use/i.test(e.excerpt);
+
 const FILTER_RESULTS_GADGET = 'rest/gadgets/1.0/g/com.atlassian.jira.gadgets:filter-results-gadget/gadgets/filter-results-gadget.xml';
 
 /** A "Filter results" gadget on the private filter; Jira keeps its filter in the item property `config` (VERIFY-LOG J4). */
@@ -92,7 +99,12 @@ export async function seedStep(http: Http, repo: Repo, me: string, now: () => nu
   if (st.done && (st.version ?? 1) >= SEED_VERSION) return st;
   if (st.me !== me) throw new Error('Demo data was loaded by another admin. Remove it first (as them), or ask them to.');
   if (st.done && st.version === 2) { // only the gadget is new
-    await addDemoGadget(http, st);
+    try {
+      await addDemoGadget(http, st);
+    } catch (e) {
+      if (!(e instanceof HttpError && (e.missing || e.denied))) throw e;
+      st.log.push('Could not add the gadget: the demo dashboard has moved to someone else. Remove and reload the demo data to get it.');
+    }
     st.version = SEED_VERSION;
     await repo.setKv(SEED_KEY, st);
     return st;
@@ -103,33 +115,39 @@ export async function seedStep(http: Http, repo: Repo, me: string, now: () => nu
     for (const e of exp) st.expected.push({ ...e, title: o.title });
     st.log.push(`Created ${o.kind} "${o.title}"`);
   };
+  const pk = () => st.projectKey ?? DEMO_PROJECT_KEY;
   const save = async () => { await repo.setKv(SEED_KEY, st); return st; };
   const start = now();
 
   while (!st.done && now() - start < 10_000) {
     switch (st.step) {
       case 0: { // 1. project, lead = me, default assignee = lead (J7 MISROUTES); creator lands in Administrators (J11)
-        try {
-          const pr = await http.json<{ id: number | string; key: string }>('jira', 'POST', '/rest/api/3/project', {
-            key: DEMO_PROJECT_KEY, name: PROJECT_NAME, projectTypeKey: 'software',
-            projectTemplateKey: 'com.pyxis.greenhopper.jira:gh-simplified-kanban-classic', leadAccountId: me, assigneeType: 'PROJECT_LEAD',
-          });
-          st.projectId = String(pr.id);
-        } catch (e) {
-          if (e instanceof HttpError && e.status === 400) throw new Error(`Could not create project ${DEMO_PROJECT_KEY}: ${e.excerpt}. If a project with that key exists, remove or rename it first.`);
-          throw e;
+        for (let n = 1; !st.projectId; n++) {
+          const key = nth(DEMO_PROJECT_KEY, n);
+          try {
+            const pr = await http.json<{ id: number | string; key: string }>('jira', 'POST', '/rest/api/3/project', {
+              key, name: nth(PROJECT_NAME, n), projectTypeKey: 'software',
+              projectTemplateKey: 'com.pyxis.greenhopper.jira:gh-simplified-kanban-classic', leadAccountId: me, assigneeType: 'PROJECT_LEAD',
+            });
+            st.projectId = String(pr.id);
+            st.projectKey = key;
+          } catch (e) {
+            if (taken(e) && n < MAX_KEY_TRIES) continue; // e.g. a removed demo still in the trash
+            if (e instanceof HttpError && e.status === 400) throw new Error(`Could not create project ${key}: ${e.excerpt}. If a project with that key exists, remove or rename it first.`);
+            throw e;
+          }
         }
-        made({ kind: 'project', id: DEMO_PROJECT_KEY, title: PROJECT_NAME }, { surface: 'J7', id: DEMO_PROJECT_KEY, mode: 'MISROUTES' });
+        made({ kind: 'project', id: pk(), title: `${PROJECT_NAME} (${pk()})` }, { surface: 'J7', id: pk(), mode: 'MISROUTES' });
         // On a fresh site the new project's Administrators role can be empty, and after a few seconds the
         // creator loses Browse and Create (found on looseends-clean, F-010). Put the creator in the role.
-        const roles = await http.json<Record<string, string>>('jira', 'GET', p`/rest/api/3/project/${DEMO_PROJECT_KEY}/role`);
+        const roles = await http.json<Record<string, string>>('jira', 'GET', p`/rest/api/3/project/${pk()}/role`);
         const adminRole = Object.entries(roles).find(([name]) => name === 'Administrators')?.[1].split('/').pop();
-        if (adminRole) await http.json('jira', 'POST', p`/rest/api/3/project/${DEMO_PROJECT_KEY}/role/${adminRole}`, { user: [me] });
+        if (adminRole) await http.json('jira', 'POST', p`/rest/api/3/project/${pk()}/role/${adminRole}`, { user: [me] });
         st.step++;
         break;
       }
       case 1: { // the kanban template makes a board on its own filter, both owned by me
-        const boards = await http.json<{ values?: Array<{ id: number; name: string }> }>('jira', 'GET', p`/rest/agile/1.0/board?projectKeyOrId=${DEMO_PROJECT_KEY}`);
+        const boards = await http.json<{ values?: Array<{ id: number; name: string }> }>('jira', 'GET', p`/rest/agile/1.0/board?projectKeyOrId=${pk()}`);
         for (const b of boards.values ?? []) {
           const cfg = await http.json<{ filter?: { id?: string | number; name?: string } }>('jira', 'GET', p`/rest/agile/1.0/board/${b.id}/configuration`);
           if (cfg.filter?.id !== undefined) made({ kind: 'filter', id: String(cfg.filter.id), title: cfg.filter.name ?? 'Board filter' }, { surface: 'J1', id: String(cfg.filter.id) });
@@ -141,9 +159,9 @@ export async function seedStep(http: Http, repo: Repo, me: string, now: () => nu
       }
       case 2: { // 2. components
         for (const [name, assigneeType, mode] of [['Payments', 'COMPONENT_LEAD', 'MISROUTES'], ['Onboarding', 'PROJECT_DEFAULT', 'ORPHANS']] as const) {
-          const c = await http.json<{ id: string }>('jira', 'POST', '/rest/api/3/component', { name, project: DEMO_PROJECT_KEY, leadAccountId: me, assigneeType, description: DEMO_LABEL });
+          const c = await http.json<{ id: string }>('jira', 'POST', '/rest/api/3/component', { name, project: pk(), leadAccountId: me, assigneeType, description: DEMO_LABEL });
           st.components[name] = String(c.id);
-          made({ kind: 'component', id: String(c.id), title: `${name} (${DEMO_PROJECT_KEY})` }, { surface: 'J8', id: String(c.id), mode });
+          made({ kind: 'component', id: String(c.id), title: `${name} (${pk()})` }, { surface: 'J8', id: String(c.id), mode });
         }
         st.step++;
         break;
@@ -151,7 +169,7 @@ export async function seedStep(http: Http, repo: Repo, me: string, now: () => nu
       case 3: { // 3. eight work items assigned to me, three per pass
         for (const spec of ISSUES.slice(st.issuesMade, st.issuesMade + 3)) {
           const fields: Record<string, unknown> = {
-            project: { key: DEMO_PROJECT_KEY }, issuetype: { name: 'Task' }, summary: spec.summary,
+            project: { key: pk() }, issuetype: { name: 'Task' }, summary: spec.summary,
             assignee: { accountId: me }, labels: [DEMO_LABEL],
           };
           if (spec.component) fields.components = [{ id: st.components[spec.component] }];
@@ -169,9 +187,9 @@ export async function seedStep(http: Http, repo: Repo, me: string, now: () => nu
       }
       case 4: { // 4–6. filters
         const specs = [
-          { name: 'LEOPS open payments', jql: `project = ${DEMO_PROJECT_KEY} AND component = Payments AND statusCategory != Done`, share: [{ type: 'project', project: { id: st.projectId } }] },
-          { name: 'My triage (private)', jql: `project = ${DEMO_PROJECT_KEY} AND assignee = currentUser() ORDER BY priority DESC`, share: [] },
-          { name: 'Exec weekly', jql: `project = ${DEMO_PROJECT_KEY} AND updated >= -7d`, share: [{ type: 'authenticated' }] },
+          { name: 'LEOPS open payments', jql: `project = ${pk()} AND component = Payments AND statusCategory != Done`, share: [{ type: 'project', project: { id: st.projectId } }] },
+          { name: 'My triage (private)', jql: `project = ${pk()} AND assignee = currentUser() ORDER BY priority DESC`, share: [] },
+          { name: 'Exec weekly', jql: `project = ${pk()} AND updated >= -7d`, share: [{ type: 'authenticated' }] },
         ];
         for (const f of specs) {
           const made1 = await http.json<{ id: string }>('jira', 'POST', '/rest/api/3/filter', { name: f.name, jql: f.jql, description: DEMO_LABEL, sharePermissions: f.share });
@@ -183,7 +201,7 @@ export async function seedStep(http: Http, repo: Repo, me: string, now: () => nu
       }
       case 5: { // 7. board on the shared filter
         const b = await http.json<{ id: number; name: string }>('jira', 'POST', '/rest/agile/1.0/board', {
-          name: 'LEOPS Kanban', type: 'kanban', filterId: Number(st.filters['LEOPS open payments']), location: { type: 'project', projectKeyOrId: DEMO_PROJECT_KEY },
+          name: 'LEOPS Kanban', type: 'kanban', filterId: Number(st.filters['LEOPS open payments']), location: { type: 'project', projectKeyOrId: pk() },
         });
         made({ kind: 'board', id: String(b.id), title: b.name }, { surface: 'J5', id: String(b.id), via: st.filters['LEOPS open payments']! });
         st.step++;
@@ -202,7 +220,7 @@ export async function seedStep(http: Http, repo: Repo, me: string, now: () => nu
       case 7: { // 18. offboarding ticket (not assigned to me, so it is not itself a finding)
         const me1 = await http.json<{ displayName?: string }>('jira', 'GET', p`/rest/api/3/user?accountId=${me}`);
         const t = await http.json<{ key: string }>('jira', 'POST', '/rest/api/3/issue', {
-          fields: { project: { key: DEMO_PROJECT_KEY }, issuetype: { name: 'Task' }, summary: `Offboard: ${me1.displayName ?? 'demo leaver'}`, labels: [DEMO_LABEL], assignee: null },
+          fields: { project: { key: pk() }, issuetype: { name: 'Task' }, summary: `Offboard: ${me1.displayName ?? 'demo leaver'}`, labels: [DEMO_LABEL], assignee: null },
         });
         st.ticketKey = t.key;
         made({ kind: 'issue', id: t.key, title: `${t.key} Offboard ticket` });
@@ -220,6 +238,8 @@ export async function seedStep(http: Http, repo: Repo, me: string, now: () => nu
 }
 
 /** Remove recorded demo objects in reverse order. Pages are not touched here (Confluence: later phase). */
+const GOES_WITH_PROJECT = new Set<SeedObject['kind']>(['issue', 'component', 'board']);
+
 export async function removeStep(http: Http, repo: Repo, now: () => number = Date.now): Promise<{ done: boolean; log: string[] }> {
   const st = await repo.getKv<SeedState>(SEED_KEY);
   if (!st) return { done: true, log: ['No demo data recorded.'] };
@@ -241,8 +261,10 @@ export async function removeStep(http: Http, repo: Repo, now: () => number = Dat
       await http.json(o.kind === 'page' || o.kind === 'space' ? 'confluence' : 'jira', 'DELETE', path);
       log.push(`Removed ${o.kind} "${o.title}"`);
     } catch (e) {
-      if (!(e instanceof HttpError && e.missing)) throw e;
-      log.push(`Already gone: ${o.kind} "${o.title}"`);
+      if (!(e instanceof HttpError && (e.missing || e.denied))) throw e;
+      if (e.missing) log.push(`Already gone: ${o.kind} "${o.title}"`);
+      else if (GOES_WITH_PROJECT.has(o.kind) && st.created.some((x) => x.kind === 'project')) log.push(`Skipped ${o.kind} "${o.title}": it goes with the demo project`);
+      else log.push(`Could not remove ${o.kind} "${o.title}" (it now belongs to someone else): delete it by hand`);
     }
     st.created.pop();
     await repo.setKv(SEED_KEY, st);
@@ -271,16 +293,21 @@ async function confluenceStep(http: Http, st: SeedState, me: string, made: (o: S
   if (i === 0) {
     const probe = await http.request('confluence', 'GET', '/wiki/api/v2/spaces?limit=1').catch(() => ({ status: 0 }));
     if (probe.status !== 200) { st.log.push('Confluence is not on this site: skipped the Confluence demo data.'); st.done = true; return; }
-    try {
-      const sp = await http.json<{ id: number | string; key: string }>('confluence', 'POST', '/wiki/rest/api/space', {
-        key: DEMO_SPACE_KEY, name: 'Loose Ends Demo', description: { plain: { value: DEMO_LABEL, representation: 'plain' } },
-      });
-      st.spaceId = String(sp.id);
-    } catch (e) {
-      if (e instanceof HttpError && e.status === 400) throw new Error(`Could not create space ${DEMO_SPACE_KEY}: ${e.excerpt}. If a space with that key exists, remove it first.`);
-      throw e;
+    for (let n = 1; !st.spaceId; n++) {
+      const key = nth(DEMO_SPACE_KEY, n);
+      try {
+        const sp = await http.json<{ id: number | string; key: string }>('confluence', 'POST', '/wiki/rest/api/space', {
+          key, name: nth('Loose Ends Demo', n), description: { plain: { value: DEMO_LABEL, representation: 'plain' } },
+        });
+        st.spaceId = String(sp.id);
+        st.spaceKey = key;
+      } catch (e) {
+        if (taken(e) && n < MAX_KEY_TRIES) continue;
+        if (e instanceof HttpError && e.status === 400) throw new Error(`Could not create space ${key}: ${e.excerpt}. If a space with that key exists, remove it first.`);
+        throw e;
+      }
     }
-    made({ kind: 'space', id: DEMO_SPACE_KEY, title: 'Loose Ends Demo' }, { surface: 'C4', id: DEMO_SPACE_KEY, mode: 'LOCKS' });
+    made({ kind: 'space', id: st.spaceKey!, title: 'Loose Ends Demo' }, { surface: 'C4', id: st.spaceKey!, mode: 'LOCKS' });
     st.step++;
     return;
   }

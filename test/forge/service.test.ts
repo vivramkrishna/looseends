@@ -229,3 +229,10 @@ describe('checklist and attestations', () => {
     expect(await svc.attest(c.id, 'C1', 'checked by Confluence admin')).toHaveProperty('C1');
   });
 });
+
+describe('http error text', () => {
+  it('reads Confluence v2 error objects instead of printing [object Object]', async () => {
+    const http = createHttp(async () => ({ status: 404, headers: { get: () => null }, text: async () => '{"errors":[{"status":404,"code":"NOT_FOUND","title":"Not Found","detail":"Page 1 was not found"}]}' }), { sleep: async () => {} });
+    await expect(http.json('confluence', 'GET', '/wiki/api/v2/pages/1')).rejects.toThrow('404 on /wiki/api/v2/pages/1: Page 1 was not found');
+  });
+});
