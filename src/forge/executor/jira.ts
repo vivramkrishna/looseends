@@ -74,7 +74,7 @@ export function jiraAdapters(http: Http): Partial<Record<ActionType, Adapter>> {
 
   return {
     FILTER_OWNER: slotAdapter(
-      owner((id) => p`/rest/api/3/filter/${id}?expand=owner`),
+      owner((id) => p`/rest/api/3/filter/${id}?expand=owner&overrideSharePermissions=true`), // private filters of others are 404 without it
       async (item, to) => { await http.json('jira', 'PUT', p`/rest/api/3/filter/${item.ref.id}/owner`, { accountId: to }); },
     ),
     DASHBOARD_OWNER: slotAdapter(owner((id) => p`/rest/api/3/dashboard/${id}`), dashboardWrite),

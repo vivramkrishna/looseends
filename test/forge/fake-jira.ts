@@ -85,6 +85,8 @@ export function fakeTransport(s: FakeSite): Transport {
     if (m) {
       const f = s.filters.find((x) => x.id === m![1]);
       if (!f) return res(404);
+      // Like Jira: someone else's private filter is invisible to an admin without overrideSharePermissions.
+      if (!m[2] && f.shares.length === 0 && f.owner !== 'acc-admin' && q.get('overrideSharePermissions') !== 'true') return res(404, { errorMessages: ['The selected filter is not available to you'] });
       if (m[2] && method === 'PUT') { if (!user(s, b?.accountId as string)?.active) return res(400, { errorMessages: ['inactive'] }); f.owner = b!.accountId as string; return res(204); }
       return res(200, { id: f.id, owner: userBody(user(s, f.owner)) });
     }

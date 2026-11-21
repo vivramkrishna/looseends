@@ -4,8 +4,9 @@ import { analyse, approvePlan, buildPlan, resolveSettings } from '../engine';
 import { appendAudit, type AuditEntry, verifyChain } from '../shared/audit';
 import { VERDICT_PROPERTY_KEY } from '../shared/brand';
 import type {
-  Analysis, Attestation, CaseState, ChecklistTick, OrgSnapshot, PlanItem, RowDecision, Settings, SurfaceId,
+  AccessFacts, Analysis, Attestation, CaseState, ChecklistTick, OrgSnapshot, Person, PlanItem, RowDecision, Settings, SurfaceId,
 } from '../shared/types';
+import { personOf } from './collectors/people';
 import { executeStep, undoItem, UNDO_NEEDS_ACTIVE_LEAVER, type Adapter, type ExecStore, type PrecheckResult } from './executor/runner';
 import { type Http, HttpError, p } from './http';
 import { type CaseRow, type Repo, SeqConflict } from './store/repo';
@@ -107,6 +108,45 @@ export function caseService(deps: ServiceDeps) {
     }
   }
 
+  /** A successor picked by hand may not be in the snapshot yet: read them (never their email). */
+  async function ensurePerson(caseId: string, accountId: string) {
+    const people = (await repo.getMeta<Record<string, Person>>(caseId, 'people')) ?? {};
+    if (people[accountId]) return;
+    try {
+      people[accountId] = personOf(await http.json('jira', 'GET', p`/rest/api/3/user?accountId=${accountId}`));
+    } catch (e) {
+      if (e instanceof HttpError && e.missing) throw new UserError('No such person on this site.');
+      throw e;
+    }
+    await repo.putMeta(caseId, 'people', people);
+  }
+
+  /**
+   * Before planning, check that each chosen successor can be assigned in the projects involved, so the
+   * engine can plan a role grant first instead of failing at execute time (§9.6.4).
+   */
+  async function ensureAccess(caseId: string) {
+    const chosen = [...new Set(Object.values(await decisions(caseId)).map((d) => ('to' in d ? d.to : undefined)).filter((x): x is string => !!x))].slice(0, 10);
+    const objects = await repo.listObjects(caseId);
+    const keys = [...new Set(objects.filter((o) => ['J7', 'J8', 'J9'].includes(o.ref.surface)).map((o) => o.projectKey).filter((k): k is string => !!k))].slice(0, 10);
+    let calls = 0;
+    for (const id of chosen) {
+      const access = (await repo.getMeta<AccessFacts>(caseId, `access:${id}`)) ?? {};
+      const assignable = { ...(access.assignable ?? {}) };
+      let changed = false;
+      for (const pk of keys) {
+        if (assignable[pk] !== undefined || calls >= 40) continue;
+        calls++;
+        try {
+          const users = await http.json<Array<{ accountId?: string }>>('jira', 'GET', p`/rest/api/3/user/assignable/search?project=${pk}&accountId=${id}`);
+          assignable[pk] = users.some((u) => u.accountId === id);
+          changed = true;
+        } catch (e) { deps.log?.(`assignable check ${pk} failed: ${String(e)}`); }
+      }
+      if (changed) await repo.putMeta(caseId, `access:${id}`, { ...access, assignable });
+    }
+  }
+
   const execStore = (): ExecStore => ({
     hasApplied: (id) => repo.hasApplied(id),
     record: (id, phase, ok, detail) => repo.recordExecution({ planItemId: id, phase, at: iso(), ok, ...(detail ? { detail } : {}) }),
@@ -149,7 +189,14 @@ export function caseService(deps: ServiceDeps) {
     async startScan(caseId: string) {
       const c = await mustCase(caseId);
       return withLock(caseId, async () => {
+        // People named in decisions or the plan stay known, so a re-scan still shows their names.
+        const people = (await repo.getMeta<Record<string, Person>>(caseId, 'people')) ?? {};
+        const named = new Set<string>();
+        for (const d of Object.values(await decisions(caseId))) if ('to' in d && d.to) named.add(d.to);
+        for (const i of await repo.listPlan(caseId)) { if (i.to) named.add(i.to); if (i.from) named.add(i.from); }
+        const keep = Object.fromEntries(Object.entries(people).filter(([id]) => named.has(id)));
         await repo.clearSnapshot(caseId);
+        if (Object.keys(keep).length > 0) await repo.putMeta(caseId, 'people', keep);
         await repo.putMeta(caseId, 'takenAt', iso());
         await repo.replaceJobs(caseId, scanJobs(caseId, iso()));
         await audit('scan.start', caseId, { leaverId: c.leaverId });
@@ -207,26 +254,42 @@ export function caseService(deps: ServiceDeps) {
     },
 
     async setDecision(caseId: string, rowKey: string, decision: RowDecision | null) {
+      return this.setDecisions(caseId, [{ rowKey, decision }]);
+    },
+
+    /** One or many row decisions (the bulk bar). People picked by hand are added to the snapshot. */
+    async setDecisions(caseId: string, entries: Array<{ rowKey: string; decision: RowDecision | null }>) {
       await mustCase(caseId);
       const all = await decisions(caseId);
-      if (decision === null) delete all[rowKey];
-      else {
+      for (const { rowKey, decision } of entries) {
+        if (decision === null) { delete all[rowKey]; continue; }
         if ((decision.kind === 'KEEP' || decision.kind === 'NOT_NEEDED') && !decision.reason.trim()) throw new UserError('Say why: a reason is required.');
+        if ('to' in decision && decision.to) await ensurePerson(caseId, decision.to);
         all[rowKey] = { ...decision, by: actor };
       }
       await repo.setKv(`decisions:${caseId}`, all);
-      await audit('decision.set', caseId, { rowKey, decision });
+      await audit(entries.length === 1 ? 'decision.set' : 'decision.bulk', caseId, entries.length === 1 ? entries[0] : { rows: entries.length, decision: entries[0]?.decision ?? null });
       return all;
     },
 
     async buildPlan(caseId: string) {
       const c = await mustCase(caseId);
+      await ensureAccess(caseId);
       const a = await analysed(c);
       if (!a) throw new UserError('Run the scan first.');
       const existing = await repo.listPlan(caseId);
       const input: Parameters<typeof buildPlan>[0] = { caseId, snapshot: a.snapshot, analysis: a.analysis, settings: a.settings, decisions: await decisions(caseId), existing };
       if (c.managerId) input.managerId = c.managerId;
-      const { items, blocked } = buildPlan(input);
+      const built = buildPlan(input);
+      const blocked = built.blocked;
+      const rowsByKey = new Map(a.analysis.rows.map((r) => [r.key, r]));
+      const objByKey = new Map(a.snapshot.objects.map((o) => [`${o.ref.surface}:${o.ref.id}`, o]));
+      const items = built.items.map((i) => {
+        const k = `${i.ref.surface}:${i.ref.id}`;
+        const title = rowsByKey.get(k)?.title ?? objByKey.get(k)?.title;
+        const url = rowsByKey.get(k)?.url ?? objByKey.get(k)?.url;
+        return { ...i, ...(title ? { title } : {}), ...(url ? { url } : {}) };
+      });
       // Keep the history of items already acted on, even if a re-scan no longer finds their object.
       const kept = existing.filter((e) => !items.some((i) => i.id === e.id) && e.state !== 'PLANNED' && e.state !== 'APPROVED');
       const all = [...items, ...kept.map((k, i) => ({ ...k, order: items.length + i + 1 }))];

@@ -34,14 +34,19 @@ export const UNDO_NEEDS_ACTIVE_LEAVER: readonly ActionType[] = ['FILTER_OWNER', 
 
 const realSleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
-async function verifyWithRetry(adapter: Adapter, item: PlanItem, opts: RunOptions): Promise<boolean> {
+/** A read-back that throws counts as "not verified" for this item only; it never aborts the batch. */
+async function verifyWithRetry(adapter: Adapter, item: PlanItem, opts: RunOptions): Promise<{ ok: boolean; error?: string }> {
   const tries = opts.verifyTries ?? 3;
   const sleep = opts.sleep ?? realSleep;
+  let error: string | undefined;
   for (let i = 0; i < tries; i++) {
-    if (await adapter.verify(item)) return true;
+    try {
+      if (await adapter.verify(item)) return { ok: true };
+      error = undefined;
+    } catch (e) { error = String((e as Error).message ?? e); }
     if (i < tries - 1) await sleep(1000);
   }
-  return false;
+  return error ? { ok: false, error } : { ok: false };
 }
 
 export async function executeItem(
@@ -54,9 +59,9 @@ export async function executeItem(
 
   if (await store.hasApplied(item.id)) {
     // Idempotency (I-6): never apply twice; finish the verify that may have been interrupted.
-    const ok = await verifyWithRetry(adapter, item, opts);
-    await store.record(item.id, 'verify', ok);
-    return ok ? { ...item, state: 'VERIFIED' } : { ...item, state: 'FAILED', error: 'Applied earlier but the change is not visible' };
+    const v = await verifyWithRetry(adapter, item, opts);
+    await store.record(item.id, 'verify', v.ok, v.error);
+    return v.ok ? { ...item, state: 'VERIFIED', error: undefined } : { ...item, state: 'FAILED', error: `Applied earlier but a fresh read does not show it${v.error ? ` (${v.error})` : ''}` };
   }
 
   let pre: PrecheckResult;
@@ -73,11 +78,11 @@ export async function executeItem(
     return { ...item, state: 'FAILED', error: String((e as Error).message ?? e) };
   }
   await store.record(item.id, 'apply', true);
-  const ok = await verifyWithRetry(adapter, item, opts);
-  await store.record(item.id, 'verify', ok);
-  const next: PlanItem = { ...item, state: ok ? 'VERIFIED' : 'FAILED' };
+  const v = await verifyWithRetry(adapter, item, opts);
+  await store.record(item.id, 'verify', v.ok, v.error);
+  const next: PlanItem = { ...item, state: v.ok ? 'VERIFIED' : 'FAILED' };
   if (pre.before !== undefined) next.before = pre.before;
-  if (!ok) next.error = 'The write went through but a fresh read does not show it yet';
+  if (!v.ok) next.error = `The write went through but a fresh read does not show it yet${v.error ? ` (${v.error})` : ''}`;
   return next;
 }
 

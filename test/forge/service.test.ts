@@ -151,6 +151,9 @@ describe('plan, dry run, execute, undo', () => {
     const after = await svc.view(caseId);
     expect(after.analysis!.findings).toEqual([]);
     expect(after.flow.verifyScanAt).toBeDefined();
+    // History still reads well: titles stay on plan items, the successor's name survives the re-scan.
+    expect(after.plan.find((i) => i.ref.id === '20001')!.title).toBe('LEOPS open payments');
+    expect(after.snapshot!.people['acc-maya']!.displayName).toBe('Maya');
 
     const undone = await svc.undo(caseId);
     if (!Array.isArray(undone)) throw new Error('busy');
@@ -188,6 +191,22 @@ describe('plan, dry run, execute, undo', () => {
     const { svc, caseId, repo } = await planned();
     await repo.tryLock(`case:${caseId}`, 'other-tab', 30_000, Date.parse('2026-12-01T09:00:00Z') + 10_000_000);
     expect(await svc.scanStep(caseId)).toEqual({ busy: true });
+  });
+});
+
+describe('successors picked by hand', () => {
+  it('adds the person to the snapshot and plans a role grant when they cannot be assigned yet', async () => {
+    const { svc } = setup();
+    const c = await svc.createCase({ leaverId: L });
+    await scan(svc, c.id);
+    const v = await svc.view(c.id);
+    expect(v.snapshot!.people['acc-priya']).toBeUndefined(); // never mentioned in the leaver's work
+    await svc.setDecisions(c.id, v.analysis!.rows.map((r) => ({ rowKey: r.key, decision: { kind: 'TRANSFER' as const, to: 'acc-priya', by: 'x' } })));
+    const plan = await svc.buildPlan(c.id);
+    expect(plan.blocked).toEqual([]);
+    const grant = plan.items.find((i) => i.action === 'ROLE_ACTOR_ADD' && i.ref.surface === 'J7');
+    expect(grant).toMatchObject({ to: 'acc-priya', detail: '10003', warnings: ['widens access', 'needed so they can be assigned in LEOPS'] });
+    expect(grant!.order).toBeLessThan(plan.items.find((i) => i.action === 'ISSUE_ASSIGNEE')!.order);
   });
 });
 

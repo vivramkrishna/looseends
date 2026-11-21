@@ -1,160 +1,234 @@
-// Phase 0 spike console (throwaway; replaced by the real console in Phase 2).
-import React, { useEffect, useState } from 'react';
+// Console (plan §16.1): Cases · Settings · Audit · About. The case view lives in case-view.tsx.
+import React, { useCallback, useEffect, useState } from 'react';
 import ForgeReconciler, {
-  BarChart, Box, Button, ButtonGroup, CodeBlock, DynamicTable, FilePicker, Heading, Inline, Lozenge,
-  SectionMessage, Stack, Tab, TabList, TabPanel, Tabs, Text, Textfield, UserPicker,
+  Box, Button, ButtonGroup, DatePicker, DynamicTable, EmptyState, Heading, Inline, Label, Lozenge, SectionMessage,
+  Spinner, Stack, Tab, TabList, TabPanel, Tabs, Text, Textfield, Toggle, User, UserPicker,
 } from '@forge/react';
-import { invoke as bridgeInvoke } from '@forge/bridge';
+import { PRODUCT_NAME } from '../../shared/brand';
+import type { CaseRow } from '../../forge/store/repo';
+import type { AuditEntry, ChainCheck } from '../../shared/audit';
+import { api, type InitData, type LiveCheck } from './api';
+import { CaseViewPage } from './case-view';
 
-const invoke = async <T = unknown,>(key: string, payload?: Record<string, unknown>) => (await bridgeInvoke(key, payload)) as T;
+const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
+const VERDICT: Record<string, 'success' | 'removed' | 'moved'> = { READY: 'success', NOT_READY: 'removed', CANNOT_DETERMINE: 'moved' };
 
-type Principal = 'user' | 'app';
-interface ProbeInfo { id: string; spike: string; title: string; product: string; principals: Principal[]; params: string[] }
-interface Result { probe: string; spike: string; principal: Principal; status: number; ms: number; body: string; note?: string }
-
-const PARAMS = ['who', 'to', 'to2', 'op', 'filterId', 'dashboardId', 'itemId', 'boardId', 'projectKey', 'componentId', 'roleId', 'issueKey', 'verdict', 'pageId', 'pageAri', 'spaceId', 'spaceKey', 'queryKey', 'typeName'];
-
-const tone = (s: number) => (s >= 200 && s < 300 ? 'success' : s === 0 ? 'default' : s >= 400 || s < 0 ? 'removed' : 'moved');
-
-function App() {
-  const [probes, setProbes] = useState<{ read: ProbeInfo[]; write: ProbeInfo[] }>();
+function NewCase({ onCreated }: { onCreated: (c: CaseRow) => void }) {
+  const [leaverId, setLeaver] = useState<string>();
+  const [managerId, setManager] = useState<string>();
+  const [lastDay, setLastDay] = useState<string>();
+  const [ticketKey, setTicket] = useState('');
   const [error, setError] = useState<string>();
-  const [params, setParams] = useState<Record<string, string>>({});
-  const [results, setResults] = useState<Result[]>([]);
-  const [busy, setBusy] = useState<string>();
-  const [selected, setSelected] = useState<Result>();
-  const [misc, setMisc] = useState<unknown>();
-
-  useEffect(() => {
-    invoke<{ read: ProbeInfo[]; write: ProbeInfo[]; error?: string }>('spike.list')
-      .then((r) => (r.error ? setError(r.error) : setProbes({ read: r.read, write: r.write })))
-      .catch((e) => setError(String(e)));
-  }, []);
-
-  const run = async (p: ProbeInfo, principal: Principal, confirm = false) => {
-    setBusy(`${p.id}/${principal}`);
-    try {
-      const r = await invoke<Result & { error?: string }>('spike.run', { id: p.id, principal, params, confirm });
-      if (r.error) setError(r.error);
-      else { setResults((rs) => [r, ...rs]); setSelected(r); }
-    } catch (e) { setError(String(e)); }
-    setBusy(undefined);
-  };
-
-  const runAllReads = async () => {
-    for (const p of probes?.read ?? []) for (const pr of p.principals) await run(p, pr);
-  };
-
-  const stepLoop = async () => {
-    setBusy('loop');
-    const times: number[] = [];
-    let failures = 0;
-    for (let i = 0; i < 50; i++) {
-      const t0 = Date.now();
-      try { await invoke('spike.sleep', { ms: 200 }); } catch { failures++; }
-      times.push(Date.now() - t0);
-    }
-    setMisc({ spike: 'S8 loop x50 (200 ms each)', failures, min: Math.min(...times), max: Math.max(...times), avg: Math.round(times.reduce((a, b) => a + b, 0) / times.length) });
-    setBusy(undefined);
-  };
-
-  const longCall = async (ms: number) => {
-    setBusy(`sleep${ms}`);
-    const t0 = Date.now();
-    try { setMisc({ spike: `S8 single call ${ms} ms`, result: await invoke('spike.sleep', { ms }), wall: Date.now() - t0 }); }
-    catch (e) { setMisc({ spike: `S8 single call ${ms} ms`, error: String(e), wall: Date.now() - t0 }); }
-    setBusy(undefined);
-  };
-
-  const probeRows = (list: ProbeInfo[], write: boolean) => list.map((p) => ({
-    key: p.id,
-    cells: [
-      { key: 's', content: p.spike },
-      { key: 't', content: <Text>{p.title}</Text> },
-      { key: 'p', content: <Text>{p.params.join(', ') || '—'}</Text> },
-      { key: 'r', content: (
-        <ButtonGroup>
-          {p.principals.map((pr) => (
-            <Button key={pr} appearance={write ? 'warning' : 'default'} isDisabled={!!busy} onClick={() => run(p, pr, write)}>{pr}</Button>
-          ))}
-        </ButtonGroup>
-      ) },
-    ],
-  }));
-
-  const head = { cells: [{ key: 's', content: 'Spike' }, { key: 't', content: 'Probe' }, { key: 'p', content: 'Params' }, { key: 'r', content: 'Run as' }] };
-
+  const [busy, setBusy] = useState(false);
+  const pick = (f: (id?: string) => void) => (u: { id?: string; accountId?: string } | undefined) => f(u?.id ?? u?.accountId);
   return (
-    <Stack space="space.200">
-      <Heading size="large">Loose Ends: Phase 0 spikes</Heading>
-      <SectionMessage appearance="warning">
-        <Text>Throwaway test page. Write probes really change owners on this site: use test objects only. Personal fields (email, avatars) are removed from results.</Text>
-      </SectionMessage>
+    <Stack space="space.100">
+      <Heading size="small">New case</Heading>
+      <UserPicker label="Who is leaving?" name="leaver" isRequired onChange={pick(setLeaver)} />
+      <Label labelFor="lastDay">Last day (optional)</Label>
+      <DatePicker id="lastDay" onChange={(d: string) => setLastDay(d || undefined)} />
+      <UserPicker label="Manager (optional, a fallback successor)" name="manager" onChange={pick(setManager)} />
+      <Label labelFor="ticket">Offboarding ticket key (optional, e.g. HR-12)</Label>
+      <Textfield id="ticket" placeholder="HR-12" onChange={(e) => { const t = e.target.value; setTicket(t.trim().toUpperCase()); }} />
       {error && <SectionMessage appearance="error"><Text>{error}</Text></SectionMessage>}
-      <Box>
-        <Text>Parameters (leave "who" empty to use yourself):</Text>
-        <Inline space="space.100" shouldWrap>
-          {PARAMS.map((k) => (
-            <Box key={k} xcss={{ width: '180px' }}>
-              <Textfield placeholder={k} onChange={(e) => { const v = e.target.value; setParams((ps) => ({ ...ps, [k]: v })); }} />
-            </Box>
-          ))}
-        </Inline>
-      </Box>
-      <Tabs id="spikes">
-        <TabList>
-          <Tab>Read probes</Tab>
-          <Tab>Write probes</Tab>
-          <Tab>SQL / timing</Tab>
-          <Tab>UI Kit</Tab>
-        </TabList>
-        <TabPanel>
-          <Stack space="space.100">
-            <Button appearance="primary" isDisabled={!!busy || !probes} onClick={runAllReads}>Run all read probes</Button>
-            <DynamicTable head={head} rows={probeRows(probes?.read ?? [], false)} />
-          </Stack>
-        </TabPanel>
-        <TabPanel>
-          <DynamicTable head={head} rows={probeRows(probes?.write ?? [], true)} />
-        </TabPanel>
-        <TabPanel>
-          <ButtonGroup>
-            <Button isDisabled={!!busy} onClick={async () => { setBusy('sql'); setMisc(await invoke('spike.sql')); setBusy(undefined); }}>SQL probe</Button>
-            <Button isDisabled={!!busy} onClick={stepLoop}>Step loop x50</Button>
-            <Button isDisabled={!!busy} onClick={() => longCall(20_000)}>Call 20 s</Button>
-            <Button isDisabled={!!busy} onClick={() => longCall(27_000)}>Call 27 s</Button>
-          </ButtonGroup>
-        </TabPanel>
-        <TabPanel>
-          <Stack space="space.200">
-            <UserPicker label="UserPicker" name="u" onChange={(u) => setMisc({ spike: 'S14 UserPicker', value: u })} />
-            <BarChart data={[['J1', 4], ['J3', 2], ['C1', 6]]} xAccessor={0} yAccessor={1} title="BarChart" />
-            <FilePicker label="FilePicker (try the automation export)" onChange={(files) => setMisc({ spike: 'S14 FilePicker', files: files.map((f) => ({ name: f.name, size: f.size, type: f.type, base64Chars: f.data.length })) })} />
-          </Stack>
-        </TabPanel>
-      </Tabs>
-      {busy && <Text>Running {busy}…</Text>}
-      {misc !== undefined && <CodeBlock language="json" text={JSON.stringify(misc, null, 2)} />}
-      {results.length > 0 && (
-        <Stack space="space.100">
-          <Heading size="small">Results (newest first; also in forge logs as SPIKE lines)</Heading>
+      <Button appearance="primary" isDisabled={!leaverId || busy} onClick={async () => {
+        setBusy(true); setError(undefined);
+        try {
+          const r = await api.createCase({ leaverId: leaverId!, ...(lastDay ? { lastDay } : {}), ...(managerId ? { managerId } : {}), ...(ticketKey ? { ticketKey } : {}) });
+          onCreated(r.case);
+        } catch (e) { setError(errText(e)); }
+        setBusy(false);
+      }}>Create case</Button>
+    </Stack>
+  );
+}
+
+function Demo({ init, reload, open }: { init: InitData; reload: () => Promise<void>; open: (id: string) => void }) {
+  const [log, setLog] = useState<string[]>([]);
+  const [busy, setBusy] = useState<string>();
+  const [error, setError] = useState<string>();
+  const [check, setCheck] = useState<LiveCheck>();
+  const loaded = !!init.seed;
+  const run = async (label: string, f: () => Promise<void>) => {
+    setBusy(label); setError(undefined);
+    try { await f(); } catch (e) { setError(errText(e)); }
+    await reload();
+    setBusy(undefined);
+  };
+  return (
+    <Stack space="space.100">
+      <Heading size="small">Demo data</Heading>
+      <Text>Creates a demo project (LEOPS) with components, filters, a board, a dashboard and 8 work items, all owned by you. You become the demo leaver: nothing of anyone else's is touched.</Text>
+      <ButtonGroup>
+        <Button appearance="primary" isDisabled={!!busy || (loaded && !!init.seed?.done)} onClick={() => run('Loading demo data', async () => {
+          for (let i = 0; i < 30; i++) {
+            const r = await api.seedStep();
+            setLog(r.seed.log.slice(-12));
+            if (r.seed.done) { if (r.caseId) open(r.caseId); return; }
+          }
+        })}>{loaded && !init.seed?.done ? 'Continue loading demo data' : 'Load demo data'}</Button>
+        <Button appearance="warning" isDisabled={!!busy || !loaded} onClick={() => run('Removing demo data', async () => {
+          for (let i = 0; i < 30; i++) {
+            const r = await api.seedRemove();
+            setLog(r.log.slice(-12));
+            if (r.done) return;
+          }
+        })}>Remove demo data</Button>
+        <Button isDisabled={!!busy || !init.seedCaseId} onClick={() => run('Checking', async () => setCheck(await api.seedCheck()))}>Live check</Button>
+        {init.seedCaseId && <Button appearance="subtle" onClick={() => open(init.seedCaseId!)}>Open demo case</Button>}
+      </ButtonGroup>
+      {busy && <Inline space="space.100"><Spinner size="small" label={busy} /><Text>{busy}…</Text></Inline>}
+      {error && <SectionMessage appearance="error"><Text>{error}</Text></SectionMessage>}
+      {log.length > 0 && <Box>{log.map((l, i) => <Text key={i}>{l}</Text>)}</Box>}
+      {check && (
+        <Stack space="space.050">
+          <Text>{`Found ${check.foundCount} of ${check.expectedCount} expected demo objects.`}</Text>
           <DynamicTable
-            head={{ cells: [{ key: 'p', content: 'Probe' }, { key: 'a', content: 'As' }, { key: 's', content: 'Status' }, { key: 'm', content: 'ms' }, { key: 'v', content: '' }] }}
-            rows={results.map((r, i) => ({
-              key: `${i}`,
-              cells: [
-                { key: 'p', content: `${r.spike} ${r.probe}` },
-                { key: 'a', content: r.principal },
-                { key: 's', content: <Lozenge appearance={tone(r.status)}>{String(r.status)}</Lozenge> },
-                { key: 'm', content: String(r.ms) },
-                { key: 'v', content: <Button appearance="subtle" onClick={() => setSelected(r)}>View</Button> },
-              ],
-            }))}
+            head={{ cells: [{ key: 's', content: 'Surface' }, { key: 't', content: 'Expected object' }, { key: 'f', content: 'Found' }] }}
+            rows={check.rows.map((r) => ({ key: `${r.surface}:${r.id}`, cells: [
+              { key: 's', content: r.surface }, { key: 't', content: r.title },
+              { key: 'f', content: <Lozenge appearance={r.found ? 'success' : 'removed'}>{r.found ? 'found' : 'missed'}</Lozenge> },
+            ] }))}
           />
-          {selected && <CodeBlock language="json" text={`// ${selected.spike} ${selected.probe} as ${selected.principal}: ${selected.status}${selected.note ? ` (${selected.note})` : ''}\n${selected.body}`} />}
-          <CodeBlock language="json" text={JSON.stringify(results.map(({ body: _b, ...r }) => r))} />
+          {check.extra.length > 0 && <Text>{`Also found (not seeded): ${check.extra.map((x) => `${x.surface} ${x.title}`).join('; ')}`}</Text>}
         </Stack>
       )}
+    </Stack>
+  );
+}
+
+function Cases({ init, reloadInit }: { init: InitData; reloadInit: () => Promise<void> }) {
+  const [cases, setCases] = useState<CaseRow[]>();
+  const [open, setOpen] = useState<string>();
+  const [error, setError] = useState<string>();
+  const reload = useCallback(async () => {
+    try { setCases((await api.listCases()).cases); } catch (e) { setError(errText(e)); }
+  }, []);
+  useEffect(() => { void reload(); }, [reload]);
+  if (open) return <CaseViewPage caseId={open} onBack={() => { setOpen(undefined); void reload(); }} />;
+  return (
+    <Stack space="space.300">
+      {error && <SectionMessage appearance="error"><Text>{error}</Text></SectionMessage>}
+      {!cases ? <Spinner label="Loading cases" /> : cases.length === 0 ? (
+        <EmptyState header="No cases yet" description="Load the demo data to see a full case on objects you own, or start a case for someone who is leaving." />
+      ) : (
+        <DynamicTable
+          head={{ cells: [{ key: 'p', content: 'Person' }, { key: 's', content: 'Step' }, { key: 'v', content: 'Verdict' }, { key: 'd', content: 'Last day' }, { key: 't', content: 'Ticket' }, { key: 'c', content: 'Created' }, { key: 'o', content: '' }] }}
+          rows={cases.map((c) => ({
+            key: c.id,
+            cells: [
+              { key: 'p', content: <Inline space="space.050" alignBlock="center"><User accountId={c.leaverId} />{c.isDemo && <Lozenge appearance="new">demo</Lozenge>}</Inline> },
+              { key: 's', content: c.step },
+              { key: 'v', content: <Lozenge appearance={VERDICT[c.verdict ?? ''] ?? 'default'}>{c.verdict ? c.verdict.replace('_', ' ') : 'not scanned'}</Lozenge> },
+              { key: 'd', content: c.lastDay ?? '' },
+              { key: 't', content: c.ticketKey ?? '' },
+              { key: 'c', content: c.createdAt.slice(0, 10) },
+              { key: 'o', content: <Button onClick={() => setOpen(c.id)}>Open</Button> },
+            ],
+          }))}
+        />
+      )}
+      <Inline space="space.400" shouldWrap>
+        <Box xcss={{ width: '420px' }}><NewCase onCreated={(c) => setOpen(c.id)} /></Box>
+        <Box xcss={{ width: '520px' }}><Demo init={init} reload={async () => { await reloadInit(); await reload(); }} open={setOpen} /></Box>
+      </Inline>
+    </Stack>
+  );
+}
+
+function SettingsTab({ init, reloadInit }: { init: InitData; reloadInit: () => Promise<void> }) {
+  const [error, setError] = useState<string>();
+  const save = async (patch: Parameters<typeof api.saveSettings>[0]) => {
+    setError(undefined);
+    try { await api.saveSettings(patch); await reloadInit(); } catch (e) { setError(errText(e)); }
+  };
+  const s = init.settings;
+  return (
+    <Stack space="space.200">
+      {error && <SectionMessage appearance="error"><Text>{error}</Text></SectionMessage>}
+      <Inline space="space.100" alignBlock="center">
+        <Toggle id="checklist" isChecked={s.requireChecklist} onChange={() => save({ requireChecklist: !s.requireChecklist })} />
+        <Label labelFor="checklist">The checklist must be ticked before a case can be READY</Label>
+      </Inline>
+      <Inline space="space.100" alignBlock="center">
+        <Toggle id="knowledge" isChecked={s.blockOnCriticalKnowledge} onChange={() => save({ blockOnCriticalKnowledge: !s.blockOnCriticalKnowledge })} />
+        <Label labelFor="knowledge">Critical "only they know it" items block READY</Label>
+      </Inline>
+      <UserPicker label="Default successor (gets a small bonus in suggestions)" name="defaultSuccessor"
+        onChange={(u: { id?: string; accountId?: string } | undefined) => { const id = u?.id ?? u?.accountId; if (id) void save({ defaultSuccessor: id }); }} />
+      {s.defaultSuccessor && <Inline space="space.050" alignBlock="center"><Text>Current default successor:</Text><User accountId={s.defaultSuccessor} /></Inline>}
+    </Stack>
+  );
+}
+
+function AuditTab() {
+  const [entries, setEntries] = useState<AuditEntry[]>();
+  const [chain, setChain] = useState<ChainCheck>();
+  const [error, setError] = useState<string>();
+  useEffect(() => { api.audit().then((r) => setEntries(r.entries)).catch((e) => setError(errText(e))); }, []);
+  return (
+    <Stack space="space.200">
+      <ButtonGroup>
+        <Button onClick={async () => { try { setChain(await api.verifyAudit()); } catch (e) { setError(errText(e)); } }}>Verify chain</Button>
+      </ButtonGroup>
+      {chain && (chain.ok
+        ? <SectionMessage appearance="success"><Text>{`Chain intact (${chain.count} entries).`}</Text></SectionMessage>
+        : <SectionMessage appearance="error"><Text>{`Chain broken at entry ${chain.brokenAt}: ${chain.why}.`}</Text></SectionMessage>)}
+      {error && <SectionMessage appearance="error"><Text>{error}</Text></SectionMessage>}
+      <DynamicTable
+        head={{ cells: [{ key: 'n', content: '#' }, { key: 'a', content: 'When' }, { key: 'w', content: 'Who' }, { key: 't', content: 'What' }, { key: 'p', content: 'Details' }] }}
+        emptyView={<Text>Nothing logged yet.</Text>}
+        rowsPerPage={50}
+        rows={[...(entries ?? [])].reverse().map((e) => ({
+          key: String(e.seq),
+          cells: [
+            { key: 'n', content: String(e.seq) },
+            { key: 'a', content: e.at.replace('T', ' ').slice(0, 19) },
+            { key: 'w', content: <User accountId={e.actor} /> },
+            { key: 't', content: e.type },
+            { key: 'p', content: <Text>{JSON.stringify(e.payload).slice(0, 300)}</Text> },
+          ],
+        }))}
+      />
+    </Stack>
+  );
+}
+
+function About() {
+  return (
+    <Stack space="space.100">
+      <Text>{`${PRODUCT_NAME} finds what breaks, locks, goes dark or still routes to someone when they leave, moves it to the right person after your approval, and checks every change by reading it back.`}</Text>
+      <Text>What we read, as you: filters, dashboards, boards, projects, components, project roles and open work items in Jira, plus account names. We never store email addresses or page bodies.</Text>
+      <Text>What we change, only after you approve a plan and run a dry run: filter and dashboard owners, project and component leads, work item assignees, project role members.</Text>
+      <Text>What we can't see: anything your own permissions hide, board administrators (no API), API tokens and integrations. Those show as "not checked" or as checklist items, never as "nothing found".</Text>
+      <Text>Data stays in this app's Forge storage on your site. The app calls no outside service and uses no AI.</Text>
+    </Stack>
+  );
+}
+
+function App() {
+  const [init, setInit] = useState<InitData>();
+  const [error, setError] = useState<string>();
+  const reloadInit = useCallback(async () => {
+    try { setInit(await api.init()); } catch (e) { setError(errText(e)); }
+  }, []);
+  useEffect(() => { void reloadInit(); }, [reloadInit]);
+  if (error) return <SectionMessage appearance="error"><Text>{error}</Text></SectionMessage>;
+  if (!init) return <Spinner label="Loading" />;
+  return (
+    <Stack space="space.200">
+      <Tabs id="console">
+        <TabList>
+          <Tab>Cases</Tab>
+          <Tab>Settings</Tab>
+          <Tab>Audit</Tab>
+          <Tab>About</Tab>
+        </TabList>
+        <TabPanel><Box padding="space.200"><Cases init={init} reloadInit={reloadInit} /></Box></TabPanel>
+        <TabPanel><Box padding="space.200"><SettingsTab init={init} reloadInit={reloadInit} /></Box></TabPanel>
+        <TabPanel><Box padding="space.200"><AuditTab /></Box></TabPanel>
+        <TabPanel><Box padding="space.200"><About /></Box></TabPanel>
+      </Tabs>
     </Stack>
   );
 }

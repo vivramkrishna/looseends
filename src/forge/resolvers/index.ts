@@ -59,6 +59,9 @@ def<{ caseId: string }>('scan.start', async (p, svc) => svc.startScan(p.caseId))
 def<{ caseId: string }>('scan.step', async (p, svc) => svc.scanStep(p.caseId));
 
 def<{ caseId: string; rowKey: string; decision: RowDecision | null }>('decision.set', async (p, svc) => ({ decisions: await svc.setDecision(p.caseId, p.rowKey, p.decision) }));
+def<{ caseId: string; rowKeys: string[]; decision: RowDecision | null }>('decision.bulk', async (p, svc) => ({
+  decisions: await svc.setDecisions(p.caseId, (p.rowKeys ?? []).slice(0, 500).map((rowKey) => ({ rowKey, decision: p.decision }))),
+}));
 def<{ caseId: string }>('plan.build', async (p, svc) => svc.buildPlan(p.caseId));
 def<{ caseId: string }>('plan.approve', async (p, svc) => ({ items: await svc.approve(p.caseId) }));
 def<{ caseId: string }>('plan.dryRun', async (p, svc) => svc.dryRunStep(p.caseId));

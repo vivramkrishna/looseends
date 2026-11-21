@@ -198,6 +198,8 @@ export interface PlanItem {
   ref: ObjectRef;
   action: ActionType;
   detail?: string; // e.g. restriction op 'read'|'update', custom field id, role id
+  title?: string; // display copy kept with the item, so history reads well after a re-scan
+  url?: string;
   from?: string;
   to?: string;
   order: number;

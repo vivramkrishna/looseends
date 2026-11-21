@@ -1,4 +1,4 @@
-# Phase 0 manifest: spike console + S11 validator spike. The full target is docs/manifest.target.yml;
+# Phase 2 manifest: console (Jira slice) + the S11 validator. The full target is docs/manifest.target.yml;
 # modules move over from there as each is built. Run `forge lint` after every change.
 # Zero egress: never add permissions.external. No llm module.
 app:
@@ -50,6 +50,7 @@ permissions:
     - storage:app
     - read:board-scope:jira-software       # J5 boards (spike: agile API refused without it)
     - read:board-scope.admin:jira-software # J5 board configuration
+    - write:board-scope:jira-software      # demo seed: create the LEOPS board
     - read:project:jira                    # agile API also needs this granular scope
     - read:servicedesk-request             # S10 JSM
     - read:servicemanagement-insight-objects # S10 Assets (P2)

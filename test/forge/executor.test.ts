@@ -51,6 +51,16 @@ const item = (id: string, extra: Partial<PlanItem> = {}): PlanItem => ({
 const noSleep = { sleep: async () => {} };
 
 describe('executor (§12)', () => {
+  it('a read-back that throws fails that item only; the batch carries on (live bug, 21 Nov)', async () => {
+    const site = fakeSite({ f1: L, f2: L });
+    const throwing: Adapter = { ...site.adapter, async verify(i) { if (i.ref.id === 'f1') throw new Error('404 on /rest/api/3/filter/f1'); return site.adapter.verify(i); } };
+    const res = await executeStep([item('f1'), item('f2', { id: 'item-f2', order: 2 })], { FILTER_OWNER: throwing }, memStore(), noSleep);
+    expect(res.done).toBe(true);
+    expect(res.items.map((i) => i.state)).toEqual(['FAILED', 'VERIFIED']);
+    expect(res.items[0]!.error).toContain('404');
+    expect(site.owners.f1).toBe('acc-leo'); // the write happened; only the read-back failed
+  });
+
   it('apply then read-back verify', async () => {
     const site = fakeSite({ f1: L });
     const out = await executeItem(item('f1'), { FILTER_OWNER: site.adapter }, memStore(), noSleep);
