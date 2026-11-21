@@ -35,11 +35,15 @@ export function hasBroadShare(obj: OwnedObject): boolean {
   return (obj.shares ?? []).some((s) => BROAD_SHARES.has(s.type));
 }
 
-/** Only the leaver, no other user and no group/role. */
-export function soleLeaver(principals: Principal[] | undefined, leaverId: string): boolean {
-  if (!principals || principals.length === 0) return false;
-  const users = principals.filter((p) => p.kind === 'user');
-  const others = principals.filter((p) => p.kind !== 'user');
+/**
+ * Only the leaver, no other person and no group/role. App accounts are ignored (`ignore`): Confluence adds
+ * apps as space admins, and an app can't take over for a person (I-9, FAILURES F-008).
+ */
+export function soleLeaver(principals: Principal[] | undefined, leaverId: string, ignore: (accountId: string) => boolean = () => false): boolean {
+  const list = (principals ?? []).filter((p) => !(p.kind === 'user' && p.id !== leaverId && ignore(p.id)));
+  if (list.length === 0) return false;
+  const users = list.filter((p) => p.kind === 'user');
+  const others = list.filter((p) => p.kind !== 'user');
   return others.length === 0 && users.length > 0 && users.every((p) => p.id === leaverId);
 }
 
@@ -53,6 +57,9 @@ function finding(
     sources: obj.sources, fix, fixActions, obj,
   };
 }
+
+/** App and bot accounts never count as "someone else who can act" (I-9). */
+const isApp = (ctx: RuleCtx) => (id: string) => id === ctx.settings.appAccountId || ctx.snapshot.people[id]?.accountType === 'app';
 
 const self = (obj: OwnedObject, action: FixAction['action'], detail?: string): FixAction =>
   detail === undefined ? { ref: obj.ref, action } : { ref: obj.ref, action, detail };
@@ -150,7 +157,7 @@ function issueRules(obj: OwnedObject, ctx: RuleCtx): RawFinding[] {
 }
 
 function roleRules(obj: OwnedObject, ctx: RuleCtx): RawFinding[] {
-  if (!soleLeaver(obj.admins, ctx.leaverId)) return [];
+  if (!soleLeaver(obj.admins, ctx.leaverId, isApp(ctx))) return [];
   const key = refKey(obj.ref);
   return [finding(obj, 'J11', 'LOCKS', 35, { code: 'R_SOLE_ROLE', text: 'the leaver is the only member of this role', factRef: `obj:${key}.admins` }, 'AUTO', [self(obj, 'ROLE_ACTOR_ADD')])];
 }
@@ -171,10 +178,10 @@ function pageRules(obj: OwnedObject, ctx: RuleCtx): RawFinding[] {
   if (obj.ownerId === L) {
     out.push(finding(obj, 'C1', 'ORPHANS', 15, { code: 'R_OWNED_PAGE', text: 'page owned by the leaver', factRef: `obj:${key}.ownerId` }, 'AUTO', [self(obj, 'PAGE_OWNER')]));
   }
-  if (soleLeaver(obj.restriction?.update, L)) {
+  if (soleLeaver(obj.restriction?.update, L, isApp(ctx))) {
     out.push(finding(obj, 'C2', 'LOCKS', 35, { code: 'R_EDIT_LOCKED', text: 'edit-restricted to the leaver only', factRef: `obj:${key}.restriction.update` }, 'AUTO', [self(obj, 'PAGE_RESTRICTION_ADD', 'update')]));
   }
-  if (soleLeaver(obj.restriction?.read, L)) {
+  if (soleLeaver(obj.restriction?.read, L, isApp(ctx))) {
     out.push(finding(obj, 'C3', 'DARK', 30, { code: 'R_READ_LOCKED', text: 'view-restricted to the leaver only', factRef: `obj:${key}.restriction.read` }, 'AUTO', [self(obj, 'PAGE_RESTRICTION_ADD', 'read')]));
   }
   if (obj.personalSpaceOf === L && (isRunbook(obj, ctx.settings.runbookLabels) || (obj.usedBy?.length ?? 0) > 0)) {
@@ -194,7 +201,7 @@ function pageRules(obj: OwnedObject, ctx: RuleCtx): RawFinding[] {
 }
 
 function spaceRules(obj: OwnedObject, ctx: RuleCtx): RawFinding[] {
-  if (!soleLeaver(obj.admins, ctx.leaverId)) return [];
+  if (!soleLeaver(obj.admins, ctx.leaverId, isApp(ctx))) return [];
   const key = refKey(obj.ref);
   return [finding(obj, 'C4', 'LOCKS', 35, { code: 'R_SOLE_SPACE_ADMIN', text: 'the leaver is the only space administrator', factRef: `obj:${key}.admins` }, 'ASSIST', [self(obj, 'SPACE_ADMIN_ADD')])];
 }

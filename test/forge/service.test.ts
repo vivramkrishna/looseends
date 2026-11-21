@@ -163,6 +163,12 @@ describe('plan, dry run, execute, undo', () => {
     expect(site.projects[0]!.lead).toBe(L);
     expect(site.projects[0]!.roles['10002']!.users).not.toContain('acc-maya');
 
+    // Re-scan and plan the same moves again after an undo: they are executable again.
+    await scan(svc, caseId);
+    const again = await svc.buildPlan(caseId);
+    expect(again.items.filter((i) => i.state === 'UNDONE')).toEqual([]);
+    expect(again.items.filter((i) => i.action === 'FILTER_OWNER').every((i) => i.state === 'PLANNED')).toBe(true);
+
     expect(verifyChain(await svc.auditLog())).toEqual({ ok: true, count: (await svc.auditLog()).length });
   });
 

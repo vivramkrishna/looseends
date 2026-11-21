@@ -302,6 +302,13 @@ export function caseService(deps: ServiceDeps) {
       const blocked = built.blocked;
       const rowsByKey = new Map(a.analysis.rows.map((r) => [r.key, r]));
       const objByKey = new Map(a.snapshot.objects.map((o) => [`${o.ref.surface}:${o.ref.id}`, o]));
+      // An item undone earlier and planned again starts over: it may be executed again (audit keeps the history).
+      for (const i of built.items) {
+        if (i.state !== 'UNDONE') continue;
+        i.state = 'PLANNED';
+        delete i.error;
+        await repo.clearExecutions(i.id);
+      }
       const items = built.items.map((i) => {
         const k = `${i.ref.surface}:${i.ref.id}`;
         const title = rowsByKey.get(k)?.title ?? objByKey.get(k)?.title;

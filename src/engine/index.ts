@@ -93,6 +93,8 @@ export function analyse(
           key, ref: t.ref, title: obj?.title ?? f.title, url: obj?.url ?? f.url, maxSeverity: 0,
           findings: [], actions: [], suggestions: [], defaultDecision: 'NONE',
         };
+        const scope = obj?.projectKey ?? obj?.spaceKey ?? obj?.shares?.find((s) => s.type === 'project')?.id;
+        if (scope) row.scope = scope;
         rowMap.set(key, row);
       }
       row.maxSeverity = Math.max(row.maxSeverity, f.severity);

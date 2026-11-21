@@ -268,28 +268,44 @@ function DecisionEditor({ v, row, act, busy }: StepProps & { row: Row }) {
   );
 }
 
+function BulkBar({ v, act, busy, rows }: StepProps & { rows: Row[] }) {
+  const [scope, setScope] = useState('*');
+  const [kind, setKind] = useState<'TRANSFER' | 'KEEP' | 'NOT_NEEDED'>('TRANSFER');
+  const [to, setTo] = useState<string>();
+  const [reason, setReason] = useState('');
+  const scopes = [...new Set(rows.map((r) => r.scope).filter((x): x is string => !!x))].sort();
+  const target = rows.filter((r) => !v.decisions[r.key] && (scope === '*' || r.scope === scope));
+  const scopeOptions = [{ label: 'All rows', value: '*' }, ...scopes.map((x) => ({ label: `Only ${x}`, value: x }))];
+  const kindOptions = [{ label: 'Give to…', value: 'TRANSFER' }, { label: 'Keep as is', value: 'KEEP' }, { label: 'Not needed', value: 'NOT_NEEDED' }];
+  const ready = kind === 'TRANSFER' ? !!to : !!reason.trim();
+  return (
+    <Inline space="space.100" alignBlock="end" shouldWrap>
+      <Box xcss={{ width: '180px' }}><Select options={scopeOptions} value={scopeOptions.find((o) => o.value === scope)} onChange={(o: { value: string }) => setScope(o.value)} /></Box>
+      <Box xcss={{ width: '160px' }}><Select options={kindOptions} value={kindOptions.find((o) => o.value === kind)} onChange={(o: { value: 'TRANSFER' | 'KEEP' | 'NOT_NEEDED' }) => setKind(o.value)} /></Box>
+      {kind === 'TRANSFER'
+        ? <Box xcss={{ width: '280px' }}><UserPicker label="Successor" name="bulk-to" onChange={(u: { id?: string; accountId?: string } | undefined) => setTo(u?.id ?? u?.accountId)} /></Box>
+        : <Box xcss={{ width: '280px' }}><Textfield placeholder="Why? (required)" onChange={(e) => { const t = e.target.value; setReason(t); }} /></Box>}
+      <Button isDisabled={!!busy || !ready || target.length === 0} onClick={() => act('Saving decisions', () => api.setDecisions(v.case.id, target.map((r) => r.key),
+        kind === 'TRANSFER' ? { kind, to: to!, by: '' } : { kind, reason, by: '' }))}>
+        {`Apply to ${target.length} row(s) without a decision`}
+      </Button>
+    </Inline>
+  );
+}
+
 function SuccessorsStep(props: StepProps) {
   const { v, act, busy } = props;
-  const [bulkTo, setBulkTo] = useState<string>();
   const a = v.analysis;
   if (!a) return <SectionMessage appearance="information"><Text>Run the scan first.</Text></SectionMessage>;
   const rows = a.rows.filter((r) => r.suggestions.length > 0 || r.defaultDecision !== 'NONE' || r.actions.length > 0);
-  const open = rows.filter((r) => !v.decisions[r.key] && r.defaultDecision === 'PICK');
   const noEvidence = rows.length > 0 && rows.every((r) => r.suggestions.length === 0);
   return (
     <Stack space="space.200">
       <Text>Pick who takes over each item. Suggestions come only from facts we read; every reason is listed with its points.</Text>
-      {noEvidence && <SectionMessage appearance="information"><Text>Nobody else appears in this person's work (comments, shared filters, project roles), so there is no evidence to suggest anyone. Pick a successor below.</Text></SectionMessage>}
-      <Inline space="space.100" alignBlock="end" shouldWrap>
-        <Box xcss={{ width: '320px' }}>
-          <UserPicker label="Give everything without a decision to" name="bulk-to" onChange={(u: { id?: string; accountId?: string } | undefined) => setBulkTo(u?.id ?? u?.accountId)} />
-        </Box>
-        <Button isDisabled={!!busy || !bulkTo || open.length === 0} onClick={() => act('Saving decisions', () => api.setDecisions(v.case.id, open.map((r) => r.key), { kind: 'TRANSFER', to: bulkTo!, by: '' }))}>
-          {`Apply to ${open.length} row(s)`}
-        </Button>
-      </Inline>
+      {noEvidence && <SectionMessage appearance="information"><Text>Nobody else appears in this person's work (comments, shared filters, project roles, co-authors, teams), so there is no evidence to suggest anyone. Pick a successor below.</Text></SectionMessage>}
+      <BulkBar {...props} rows={rows} />
       <DynamicTable
-        head={{ cells: [{ key: 't', content: 'Object' }, { key: 'a', content: 'Change' }, { key: 's', content: 'Suggested' }, { key: 'w', content: 'Why' }, { key: 'd', content: 'Decision' }] }}
+        head={{ cells: [{ key: 't', content: 'Object' }, { key: 'sc', content: 'In' }, { key: 'a', content: 'Change' }, { key: 's', content: 'Suggested' }, { key: 'w', content: 'Why' }, { key: 'd', content: 'Decision' }] }}
         emptyView={<Text>Nothing to hand over.</Text>}
         rowsPerPage={20}
         rows={rows.map((r) => {
@@ -298,6 +314,7 @@ function SuccessorsStep(props: StepProps) {
             key: r.key,
             cells: [
               { key: 't', content: <Link href={r.url} openNewTab>{r.title}</Link> },
+              { key: 'sc', content: r.scope ?? '' },
               { key: 'a', content: r.actions.map((x) => ACTION_TEXT[x.action]).join(', ') || 'Report only' },
               { key: 's', content: s ? <Inline space="space.050" alignBlock="center"><User accountId={s.accountId} /><Lozenge appearance={s.confidence === 'HIGH' ? 'success' : s.confidence === 'MEDIUM' ? 'inprogress' : 'default'}>{`${s.confidence} · ${s.points}`}</Lozenge></Inline> : <Text>Pick someone</Text> },
               { key: 'w', content: <Text>{s ? s.reasons.map((x) => `${x.text} (${x.points ?? 0})`).join('; ') + (s.needs?.length ? ` · needs: ${s.needs.map((n) => `${n.detail} in ${n.target}`).join(', ')}` : '') : 'No evidence for anyone yet.'}</Text> },

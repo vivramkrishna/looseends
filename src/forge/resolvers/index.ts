@@ -6,7 +6,7 @@ import { confluenceAdapters } from '../executor/confluence';
 import { jiraAdapters } from '../executor/jira';
 import { adminOnly, cachedChecker, type ResolverRequest } from '../guard';
 import { graph, http, repo } from '../platform';
-import { removeStep, SEED_KEY, type SeedState, seedStep } from '../seed';
+import { removeStep, SEED_KEY, SEED_VERSION, type SeedState, seedStep } from '../seed';
 import { caseService, UserError } from '../service';
 
 const isAdmin = cachedChecker(async () => {
@@ -45,12 +45,16 @@ function def<P>(key: string, h: (payload: P, svc: ReturnType<typeof service>, ct
   resolver.define(key, adminOnly(isAdmin, run) as any);
 }
 
-def('app.init', async (_p, svc, ctx) => ({
+def('app.init', async (_p, svc, ctx) => {
+  const seed = await repo.getKv<SeedState>(SEED_KEY);
+  return {
   me: ctx.accountId,
   settings: await svc.settings(),
-  seed: await repo.getKv<SeedState>(SEED_KEY),
+  seed,
+  seedComplete: !!seed?.done && (seed.version ?? 1) >= SEED_VERSION,
   seedCaseId: await repo.getKv<string>('seed:case'),
-}));
+  };
+});
 
 def('cases.list', async (_p, svc) => ({ cases: await svc.listCases() }));
 def<{ leaverId: string; lastDay?: string; managerId?: string; ticketKey?: string }>('case.create', async (p, svc) => ({ case: await svc.createCase(p) }));

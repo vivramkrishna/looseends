@@ -42,3 +42,15 @@ Append-only. Wrong behaviour → root cause → fix → measured effect.
 - **Root cause:** after the move, the filter is someone else's private filter, invisible to an admin unless `overrideSharePermissions=true` is passed. The verify read threw, and the runner let a verify exception escape the batch.
 - **Fix:** FILTER_OWNER reads pass `overrideSharePermissions=true`; `verifyWithRetry` catches errors so a failing read-back fails that item only. The fake Jira now hides others' private filters like Jira does; a runner test covers a throwing verify.
 - **Effect:** the re-run verified item 1 through the idempotent path (no second write) and moved the other 15: 16/16 VERIFIED.
+
+### F-008 (2026-11-21) C4 "sole space admin" never fired on a real site
+- **Behaviour:** live check missed C4 LEDEMO although only the admin had been added to the new space.
+- **Root cause:** Confluence lists app accounts as space admins (Chat Notifications, Microsoft Teams for Confluence Cloud, and Loose Ends itself). `soleLeaver` counted them as other people.
+- **Fix:** sole-holder rules ignore app accounts (D-037); engine test with app admins.
+- **Effect:** live re-scan found C4 for LEDEMO, MFS and the personal space; benchmark unchanged (dev recall 1.000 on every surface, verdict safety 1.000, holdout gate passed).
+
+### F-009 (2026-11-21) Confluence task from the demo seed has no assignee
+- **Behaviour:** C7 found 0 tasks; `GET /wiki/api/v2/tasks` lists every task on the site with `assignedTo: null`, including the seeded one whose body mentions the leaver.
+- **Root cause:** a mention inside a task created through the API does not set the assignee (the editor sets it).
+- **Fix:** none in code; the demo no longer expects C7 (D-039). C7 stays for tasks assigned in the editor.
+- **Effect:** live check expects 30 rows and finds them all.

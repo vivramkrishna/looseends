@@ -7,6 +7,19 @@ const leo = person('acc-leo', 'Leo');
 const modes = (fs: Finding[], surface?: string) => fs.filter((f) => !surface || f.surface === surface).map((f) => `${f.surface}:${f.ref.id}:${f.mode}`).sort();
 
 describe('surface rules (§9.3)', () => {
+  it('C2/C3/C4/J11: app accounts do not count as someone else (live finding F-008)', () => {
+    const bot = person('acc-bot', 'Chat Notifications', { accountType: 'app' });
+    const user = (id: string) => ({ kind: 'user' as const, id });
+    const s = snap([
+      obj('C4', 'DEMO', { admins: [user(L), user('acc-bot'), user('acc-loose-ends')] }),
+      obj('C4', 'TEAM', { admins: [user(L), user('acc-bot'), user(leo.accountId)] }),
+      obj('C1', 'p1', { ownerId: leo.accountId, restriction: { read: [user(L), user('acc-bot')], update: [user(L), user('acc-bot')] } }),
+      obj('J11', 'OPS:1', { admins: [user(L), user('acc-loose-ends')] }),
+    ], { others: [leo, bot] });
+    const a = analyse(s, { appAccountId: 'acc-loose-ends' });
+    expect(modes(a.findings)).toEqual(['C2:p1:LOCKS', 'C3:p1:DARK', 'C4:DEMO:LOCKS', 'J11:OPS:1:LOCKS']);
+  });
+
   it('J1: owned filter is ORPHANS; private + used by someone else is DARK; JQL mention by others is J13 STALE', () => {
     const s = snap([
       obj('J1', 'f1', { ownerId: L, shares: [{ type: 'project', id: 'OPS' }] }),

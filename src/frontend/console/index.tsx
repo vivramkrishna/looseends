@@ -60,13 +60,13 @@ function Demo({ init, reload, open }: { init: InitData; reload: () => Promise<vo
       <Heading size="small">Demo data</Heading>
       <Text>Creates a demo project (LEOPS) with components, filters, a board, a dashboard and 8 work items, and a demo space (LEDEMO) with a runbook, a locked page, a hidden page and a checklist with a task, all owned by you. You become the demo leaver: nothing of anyone else's is touched.</Text>
       <ButtonGroup>
-        <Button appearance="primary" isDisabled={!!busy || (loaded && !!init.seed?.done)} onClick={() => run('Loading demo data', async () => {
+        <Button appearance="primary" isDisabled={!!busy || init.seedComplete} onClick={() => run('Loading demo data', async () => {
           for (let i = 0; i < 30; i++) {
             const r = await api.seedStep();
             setLog(r.seed.log.slice(-12));
             if (r.seed.done) { if (r.caseId) open(r.caseId); return; }
           }
-        })}>{loaded && !init.seed?.done ? 'Continue loading demo data' : 'Load demo data'}</Button>
+        })}>{loaded && !init.seedComplete ? 'Continue loading demo data' : 'Load demo data'}</Button>
         <Button appearance="warning" isDisabled={!!busy || !loaded} onClick={() => run('Removing demo data', async () => {
           for (let i = 0; i < 30; i++) {
             const r = await api.seedRemove();

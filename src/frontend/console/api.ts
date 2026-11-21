@@ -35,7 +35,7 @@ export interface CaseView {
   graph?: { ok: boolean; reason?: string };
 }
 
-export interface InitData { me: string; settings: Settings; seed?: SeedState; seedCaseId?: string }
+export interface InitData { me: string; settings: Settings; seed?: SeedState; seedComplete: boolean; seedCaseId?: string }
 export interface LiveCheck { rows: Array<Expected & { found: boolean }>; extra: Array<{ surface: SurfaceId; id: string; title: string; mode: string }>; foundCount: number; expectedCount: number; coverage: Coverage[] }
 
 export const api = {

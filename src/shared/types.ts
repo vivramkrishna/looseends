@@ -270,6 +270,8 @@ export interface Row {
   actions: Array<{ action: ActionType; detail?: string }>;
   suggestions: Suggestion[];
   defaultDecision: 'TRANSFER' | 'WALKTHROUGH' | 'PICK' | 'NONE';
+  /** Project key or space key the object lives in (bulk decisions by scope). */
+  scope?: string;
 }
 
 export interface Analysis {

@@ -113,7 +113,8 @@ export function principalsOf(r: Restriction | undefined): Principal[] {
   return [...users, ...groups];
 }
 
-const soleLeaver = (ps: Principal[], L: string) => ps.length > 0 && ps.every((x) => x.kind === 'user' && x.id === L);
+/** Keep any page whose restriction names the leaver; the engine decides "sole" (it also ignores app accounts). */
+const names = (ps: Principal[], L: string) => ps.some((x) => x.kind === 'user' && x.id === L);
 
 /** C1/C2/C3/C5/C6/C8 facts per candidate page, a few pages per call. */
 export const collectPages: Collector = async (ctx, cursor) => {
@@ -147,8 +148,8 @@ export const collectPages: Collector = async (ctx, cursor) => {
     const mentions = mention.has(id) && !owned;
     cov.C1.scanned++; cov.C2.scanned++; cov.C3.scanned++;
     if (mention.has(id)) cov.C8.scanned++;
-    const locked = soleLeaver(update, L);
-    const dark = soleLeaver(read, L);
+    const locked = names(update, L);
+    const dark = names(read, L);
     if (!owned && !locked && !dark && !mentions && !personal) continue;
 
     const base = pg._links?.base ?? wiki(ctx);

@@ -93,3 +93,16 @@ Site `looseends-clean.atlassian.net` (cloudId 6e49417b-8330-4596-9ac7-0f26831cb5
 - **Filter read-back**: `GET /rest/api/3/filter/{id}` of someone else's private filter is 404 for an admin unless `overrideSharePermissions=true` (F-007).
 - **Production install path**: `forge deploy -e production` (app version 2.0.0) and `forge install -e production` on looseends-clean succeed; the production console loads there ("No cases yet": first resolver call + SQL migrations work in the production environment). Development and production installs coexist on one site (two admin pages: "Loose Ends" and "Loose Ends DEV").
 - **Not done**: "Remove demo data" (left in place on temp-now for Phase 3 and the video); demo seeding on the Jira-only clean site (kept clean for the Phase 6 install swaps).
+
+## Phase 3 run: Confluence + Teamwork Graph on temp-now (21 Nov 2026)
+
+- **Seed v2** (resumed the v1 Jira seed): v1 `POST /wiki/rest/api/space` (LEDEMO; also creates a "Loose Ends Demo Home" page owned by the creator), v2 `POST /wiki/api/v2/pages` with `parentId`, v1 labels, v1 `PUT …/restriction` (update only; read + update) all succeed asUser with the existing scopes plus `read:label:confluence`, `read:hierarchical-content:confluence`, `delete:page:confluence`.
+- **Graph**: `customQuery` on the three persisted queries works for this app; owned pages came back (graph chips on 13 pages). No teams on the site, so X1 = 0.
+- **Scan**: C1 14 owned of 15 candidates, C2 2, C3 1, C4 3 sole-admin spaces (after F-008), C6 5 checked, C8 2 candidates. Live check **30 of 30** expected rows after F-008 (29/30 before).
+- **Space admins (v2 permissions)**: every space also lists app accounts as admins (F-008); the deep link `/wiki/spaces/{key}/settings/permissions` redirects to Space settings → Users, where "Add people and agents" with role Admin works.
+- **Tasks**: v2 tasks `assigned-to` accepted, but API-created tasks have `assignedTo: null` (F-009).
+- **Execute** (successor Maya): 28 writes, 27 VERIFIED directly (8 page owners with body unchanged and a new version, 3 restriction adds, 17 Jira); SPACE_ADMIN_ADD FAILED "Not done yet" by design, then VERIFIED after adding Maya by hand and **Retry failed**.
+- **Verify scan**: none of the moved objects is left; the two mention pages (now owned by Maya) show as C8 STALE, as designed.
+- **Runbook**: "Handover: abcd z (2026-11-21)" published in LEDEMO with label `looseends-handover`; the "What moved" table lists the verified changes.
+- **Undo** (Confluence): restriction add and page owner on "On-call rota" both UNDONE after a fresh read (the admin stays in the restriction).
+- **Headline**: the demo case showed 34 objects on temp-now (27 demo objects incl. the space home page, plus the admin's own sample pages, personal space and Phase 0 LESP objects).
