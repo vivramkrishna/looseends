@@ -84,6 +84,7 @@ export function CaseViewPage({ caseId, onBack }: { caseId: string; onBack: () =>
         {c.ticketKey && <Text>Ticket {c.ticketKey}</Text>}
         {c.isDemo && <Lozenge appearance="new">demo</Lozenge>}
         {c.mode === 'rescue' && <Lozenge appearance="moved">rescue: already left</Lozenge>}
+        {c.mode === 'role-change' && v.scope && <Lozenge appearance="inprogress">{`role change: leaving ${[...v.scope.projects, ...v.scope.spaces].join(', ')}`}</Lozenge>}
         {!v.announced && <Lozenge appearance="removed">confidential</Lozenge>}
         {!v.announced && <Button appearance="subtle" isDisabled={!!busy} onClick={() => act('Announcing', () => api.announce(c.id))}>Announce</Button>}
         <Lozenge appearance={VERDICT_LOZENGE[c.verdict ?? ''] ?? 'default'} isBold>{c.verdict ? c.verdict.replace('_', ' ') : 'not scanned'}</Lozenge>
@@ -219,7 +220,7 @@ function ImpactStep(props: StepProps) {
   const tiers = (['critical', 'high', 'medium', 'low'] as Tier[]).map((t) => ({ tier: t, n: a.findings.filter((f) => f.tier === t).length })).filter((x) => x.n > 0);
   return (
     <Stack space="space.200">
-      <Heading size="large">{headlineSentence(a, v.case.leaverName)}</Heading>
+      <Heading size="large">{headlineSentence(a, v.case.leaverName, false, v.scope ? [...v.scope.projects, ...v.scope.spaces] : undefined)}</Heading>
       <Inline space="space.100" shouldWrap>
         {(Object.entries(a.headline.byMode) as Array<[BreakMode, number]>).filter(([, n]) => n > 0).map(([m, n]) => (
           <Button key={m} appearance={mode === m ? 'primary' : 'default'} onClick={() => setMode(mode === m ? undefined : m)}>{`${m} ${n}`}</Button>

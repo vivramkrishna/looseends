@@ -36,7 +36,7 @@ function caseFrom(r: CaseDb): CaseRow {
   const set = <K extends keyof CaseRow>(k: K, v: CaseRow[K] | null) => { if (v != null) c[k] = v; };
   set('managerId', r.manager_id); set('lastDay', r.last_day); set('ticketKey', r.ticket_key);
   set('verdict', r.verdict); set('verdictAt', r.verdict_at); set('deletedAt', r.deleted_at);
-  if (r.mode === 'rescue') c.mode = 'rescue';
+  if (r.mode === 'rescue' || r.mode === 'role-change') c.mode = r.mode;
   return c;
 }
 

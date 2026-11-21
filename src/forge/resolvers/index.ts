@@ -74,7 +74,7 @@ def('app.init', async (_p, svc, ctx) => {
 });
 
 def('cases.list', async (_p, svc) => ({ cases: await svc.listCases() }));
-def<{ leaverId: string; lastDay?: string; managerId?: string; ticketKey?: string; mode?: 'offboard' | 'rescue' }>('case.create', async (p, svc) => ({ case: await svc.createCase(p) }));
+def<{ leaverId: string; lastDay?: string; managerId?: string; ticketKey?: string; mode?: 'offboard' | 'rescue' | 'role-change'; scope?: { projects?: string[]; spaces?: string[] } }>('case.create', async (p, svc) => ({ case: await svc.createCase(p) }));
 
 /** Orphan sweep from the console: runs as the admin in steps (the weekly run is asApp). */
 def('sweep.view', async () => ({ last: await repo.getKv<SweepState>(SWEEP_LAST), running: await repo.getKv<SweepState>(SWEEP_STATE) }));

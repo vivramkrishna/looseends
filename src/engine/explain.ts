@@ -14,9 +14,13 @@ const MODE_TEXT: Record<BreakMode, string> = {
   STALE: 'still names them',
 };
 
-export function headlineSentence(a: Analysis, name: string, youForm = false): string {
+export function headlineSentence(a: Analysis, name: string, youForm = false, movingFrom?: string[]): string {
   const who = youForm ? 'you were' : `${name} were`;
   const n = a.headline.total;
+  if (movingFrom?.length) {
+    const where = movingFrom.join(', ');
+    return n === 0 ? `${name} holds nothing in ${where} that needs a new owner.` : `${name} holds ${n} ${n === 1 ? 'thing' : 'things'} in ${where} that need a new owner before the move (${a.headline.critical} critical).`;
+  }
   if (n === 0) return `Nothing breaks if ${youForm ? 'you leave' : `${name} leaves`}.`;
   return `If ${who} deactivated today, ${n} ${n === 1 ? 'thing' : 'things'} would break, lock or go dark (${a.headline.critical} critical).`;
 }

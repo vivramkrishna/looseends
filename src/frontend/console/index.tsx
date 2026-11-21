@@ -26,6 +26,8 @@ function NewCase({ onCreated }: { onCreated: (c: CaseRow) => void }) {
   const [managerId, setManager] = useState<string>();
   const [lastDay, setLastDay] = useState<string>();
   const [ticketKey, setTicket] = useState('');
+  const [moving, setMoving] = useState(false);
+  const [scope, setScope] = useState({ projects: '', spaces: '' });
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
   const pick = (f: (id?: string) => void) => (u: { id?: string; accountId?: string } | undefined) => f(u?.id ?? u?.accountId);
@@ -36,13 +38,29 @@ function NewCase({ onCreated }: { onCreated: (c: CaseRow) => void }) {
       <Label labelFor="lastDay">Last day (optional)</Label>
       <DatePicker id="lastDay" placeholder="Pick a date" onChange={(d: string) => setLastDay(d || undefined)} />
       <UserPicker label="Manager (optional, a fallback successor)" name="manager" onChange={pick(setManager)} />
+      <Inline space="space.100" alignBlock="center">
+        <Toggle id="moving" isChecked={moving} onChange={() => setMoving(!moving)} />
+        <Label labelFor="moving">They are moving teams and keep their account (hand over only what is in some projects and spaces)</Label>
+      </Inline>
+      {moving && (
+        <Stack space="space.050">
+          <Label labelFor="scopeProjects">Projects they are leaving (keys, comma-separated)</Label>
+          <Textfield id="scopeProjects" placeholder="OPS, PAY" onChange={(e) => { const t = e.target.value; setScope((s) => ({ ...s, projects: t })); }} />
+          <Label labelFor="scopeSpaces">Spaces they are leaving (keys, comma-separated)</Label>
+          <Textfield id="scopeSpaces" placeholder="OPSDOCS" onChange={(e) => { const t = e.target.value; setScope((s) => ({ ...s, spaces: t })); }} />
+        </Stack>
+      )}
       <Label labelFor="ticket">Offboarding ticket key (optional, e.g. HR-12)</Label>
       <Textfield id="ticket" placeholder="HR-12" onChange={(e) => { const t = e.target.value; setTicket(t.trim().toUpperCase()); }} />
       {error && <SectionMessage appearance="error"><Text>{error}</Text></SectionMessage>}
       <Button appearance="primary" isDisabled={!leaverId || busy} onClick={async () => {
         setBusy(true); setError(undefined);
         try {
-          const r = await api.createCase({ leaverId: leaverId!, ...(lastDay ? { lastDay } : {}), ...(managerId ? { managerId } : {}), ...(ticketKey ? { ticketKey } : {}) });
+          const keys = (t: string) => t.split(',').map((x) => x.trim()).filter(Boolean);
+          const r = await api.createCase({
+            leaverId: leaverId!, ...(lastDay ? { lastDay } : {}), ...(managerId ? { managerId } : {}), ...(ticketKey ? { ticketKey } : {}),
+            ...(moving ? { mode: 'role-change' as const, scope: { projects: keys(scope.projects), spaces: keys(scope.spaces) } } : {}),
+          });
           onCreated(r.case);
         } catch (e) { setError(errText(e)); }
         setBusy(false);
@@ -151,7 +169,7 @@ function Cases({ init, reloadInit }: { init: InitData; reloadInit: () => Promise
           rows={cases.map((c) => ({
             key: c.id,
             cells: [
-              { key: 'p', content: <Inline space="space.050" alignBlock="center"><User accountId={c.leaverId} />{c.isDemo && <Lozenge appearance="new">demo</Lozenge>}{c.mode === 'rescue' && <Lozenge appearance="moved">rescue</Lozenge>}</Inline> },
+              { key: 'p', content: <Inline space="space.050" alignBlock="center"><User accountId={c.leaverId} />{c.isDemo && <Lozenge appearance="new">demo</Lozenge>}{c.mode === 'rescue' && <Lozenge appearance="moved">rescue</Lozenge>}{c.mode === 'role-change' && <Lozenge appearance="inprogress">role change</Lozenge>}</Inline> },
               { key: 's', content: c.step },
               { key: 'v', content: <Lozenge appearance={VERDICT[c.verdict ?? ''] ?? 'default'}>{c.verdict ? c.verdict.replace('_', ' ') : 'not scanned'}</Lozenge> },
               { key: 'd', content: c.lastDay ?? '' },

@@ -35,6 +35,7 @@ export interface CaseView {
   activityNote?: string;
   runbook?: { pageId: string; spaceKey: string; url?: string };
   runbookSpaceDefault?: string;
+  scope?: { projects: string[]; spaces: string[] };
   acceptances?: Record<string, Acceptance>;
   automation?: AutomationScan;
   automationCompare?: { resolved: Array<{ ruleId: string; kind: string }>; remaining: Array<{ ruleId: string; kind: string }>; at: string };
@@ -50,7 +51,7 @@ export interface LiveCheck { rows: Array<Expected & { found: boolean; moved: boo
 export const api = {
   init: () => call<InitData>('app.init'),
   listCases: () => call<{ cases: CaseRow[] }>('cases.list'),
-  createCase: (p: { leaverId: string; lastDay?: string; managerId?: string; ticketKey?: string; mode?: 'offboard' | 'rescue' }) => call<{ case: CaseRow }>('case.create', p),
+  createCase: (p: { leaverId: string; lastDay?: string; managerId?: string; ticketKey?: string; mode?: 'offboard' | 'rescue' | 'role-change'; scope?: { projects?: string[]; spaces?: string[] } }) => call<{ case: CaseRow }>('case.create', p),
   sweepView: () => call<{ last?: SweepState; running?: SweepState }>('sweep.view'),
   sweepStart: () => call<{ running: SweepState }>('sweep.start'),
   sweepStep: () => call<{ running?: SweepState; done: boolean }>('sweep.step'),

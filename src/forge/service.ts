@@ -2,6 +2,7 @@
 // through here. No Forge imports: repo, http and the clock are injected.
 import { analyse, approvePlan, buildPlan, isBlocking, isResolved, resolveSettings } from '../engine';
 import { compareScans } from '../engine/automation/parse';
+import { type CaseScope, scopeSnapshot } from '../engine/scope';
 import { appendAudit, type AuditEntry, verifyChain } from '../shared/audit';
 import { VERDICT_PROPERTY_KEY } from '../shared/brand';
 import type {
@@ -142,7 +143,9 @@ export function caseService(deps: ServiceDeps) {
     const s = await settings();
     const appAccountId = await repo.getMeta<string>(c.id, 'appAccountId');
     if (appAccountId) s.appAccountId = appAccountId;
-    return { snapshot, analysis: analyse(snapshot, s, await caseState(c), await decisions(c.id)), settings: s };
+    const scope = c.mode === 'role-change' ? await repo.getKv<CaseScope>(`scope:${c.id}`) : undefined;
+    const scoped = scope ? scopeSnapshot(snapshot, scope) : snapshot;
+    return { snapshot: scoped, analysis: analyse(scoped, s, await caseState(c), await decisions(c.id)), settings: s };
   }
 
   /**
@@ -255,7 +258,7 @@ export function caseService(deps: ServiceDeps) {
       return repo.listCases();
     },
 
-    async createCase(input: { leaverId: string; lastDay?: string; managerId?: string; ticketKey?: string; isDemo?: boolean; mode?: 'offboard' | 'rescue' }) {
+    async createCase(input: { leaverId: string; lastDay?: string; managerId?: string; ticketKey?: string; isDemo?: boolean; mode?: 'offboard' | 'rescue' | 'role-change'; scope?: { projects?: string[]; spaces?: string[] } }) {
       if (!input.leaverId) throw new UserError('Pick the person who is leaving.');
       if (input.lastDay && !/^\d{4}-\d{2}-\d{2}$/.test(input.lastDay)) throw new UserError('Last day must be a date (YYYY-MM-DD).');
       let leaverName: string;
@@ -270,7 +273,15 @@ export function caseService(deps: ServiceDeps) {
       if (input.managerId) c.managerId = input.managerId;
       if (input.ticketKey) c.ticketKey = input.ticketKey;
       if (input.mode === 'rescue') c.mode = 'rescue';
+      let scope: CaseScope | undefined;
+      if (input.mode === 'role-change') {
+        const clean = (l?: string[]) => [...new Set((l ?? []).map((k) => String(k).trim().toUpperCase()).filter((k) => /^[A-Z0-9~_]{1,255}$/.test(k)))].slice(0, 20);
+        scope = { projects: clean(input.scope?.projects), spaces: clean(input.scope?.spaces) };
+        if (scope.projects.length + scope.spaces.length === 0) throw new UserError('Name the projects or spaces they are moving away from.');
+        c.mode = 'role-change';
+      }
       await repo.insertCase(c);
+      if (scope) await repo.setKv(`scope:${c.id}`, scope);
       await audit('case.create', c.id, { leaverId: c.leaverId, lastDay: c.lastDay ?? null, ticketKey: c.ticketKey ?? null, isDemo: c.isDemo, mode: c.mode ?? 'offboard' });
       return c;
     },
@@ -285,7 +296,7 @@ export function caseService(deps: ServiceDeps) {
       await repo.replacePlan(caseId, []);
       await repo.clearSnapshot(caseId);
       await repo.replaceJobs(caseId, []);
-      for (const k of ['decisions', 'checklist', 'attest', 'flow', 'dryrun', 'planBlocked', 'runbook', 'automation', 'automation:cmp', 'override', 'announce', 'accept']) await repo.deleteKv(`${k}:${caseId}`);
+      for (const k of ['decisions', 'checklist', 'attest', 'flow', 'dryrun', 'planBlocked', 'runbook', 'automation', 'automation:cmp', 'override', 'announce', 'accept', 'scope']) await repo.deleteKv(`${k}:${caseId}`);
       await repo.purgeAudit(caseId);
       await repo.updateCase(caseId, { deletedAt: iso(), leaverName: 'Deleted case', leaverId: 'deleted', managerId: undefined, ticketKey: undefined });
       await audit('case.delete', caseId, { purged: true });
@@ -374,6 +385,7 @@ export function caseService(deps: ServiceDeps) {
         dryRun: await repo.getKv<DryRun>(`dryrun:${caseId}`),
         runbook: await repo.getKv<{ pageId: string; spaceKey: string; url?: string }>(`runbook:${caseId}`),
         runbookSpaceDefault: (await settings()).runbookSpaceKey,
+        scope: c.mode === 'role-change' ? await repo.getKv<CaseScope>(`scope:${caseId}`) : undefined,
         acceptances: await acceptances(caseId),
         graph: await repo.getMeta<{ ok: boolean; reason?: string }>(caseId, 'graph:status'),
         automation: await repo.getKv<AutomationScan>(`automation:${caseId}`),

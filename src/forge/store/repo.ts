@@ -20,7 +20,7 @@ export interface CaseRow {
   isDemo: boolean;
   deletedAt?: string;
   /** offboard (default) or rescue: the person has already left (found by the orphan sweep). */
-  mode?: 'offboard' | 'rescue';
+  mode?: 'offboard' | 'rescue' | 'role-change';
 }
 
 export type JobState = 'pending' | 'running' | 'done' | 'failed';

@@ -51,7 +51,7 @@ interface Snapshotted { snapshot: OrgSnapshot; analysis: Analysis; source: 'case
 async function analysisFor(deps: RovoDeps, person: Person): Promise<Snapshotted | { error: string }> {
   const now = deps.now ?? Date.now;
   const svc = caseService({ repo: deps.repo, http: deps.http, actor: deps.actor, siteUrl: deps.siteUrl, adapters: {}, ...(deps.graph ? { graph: deps.graph } : {}) });
-  const recent = (await deps.repo.listCases()).filter((c) => c.leaverId === person.accountId).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const recent = (await deps.repo.listCases()).filter((c) => c.leaverId === person.accountId && c.mode !== 'role-change') // a role change sees only part of the site.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   for (const c of recent) {
     const v = await svc.view(c.id);
     if (v.snapshot && v.analysis && now() - Date.parse(v.snapshot.takenAt) < DAY_MS && v.progress.every((j) => j.state === 'done' || j.state === 'failed')) {
