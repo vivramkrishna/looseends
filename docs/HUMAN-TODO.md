@@ -4,12 +4,13 @@ Things only a person can do. The builder can't log in, create accounts, publish 
 
 | When | Task | Status |
 |---|---|---|
-| Now | Install the Forge CLI (`npm i -g @forge/cli`), `forge login` with a scoped API token, then `forge register` in this repo to replace the placeholder app id in `manifest.yml`. | open |
+| Now | Install the Forge CLI (`npm i -g @forge/cli`), `forge login` with a scoped API token, then `forge register` in this repo to replace the placeholder app id in `manifest.yml`. | done 21 Nov |
 | Now | Create a public GitHub repo for this app (judges read it) and push `main`. | open |
 | Day 1 | Request a **Marketplace partner account** (approval 3–7 business days). | open |
 | Day 1 | Check the name "Loose Ends" (Marketplace, trademarks, GitHub, other 2026 entries). Fallbacks: Clean Exit, Exit Ledger, Last Day. Change `PRODUCT_NAME` in `src/shared/brand.ts` only. | open |
 | Day 1 | Dev site with Jira, Confluence, JSM and Rovo; a clean second site; a `forge site provision` demo site. | open |
 | Day 1 | Create **4 test accounts** on the dev site (email aliases) and generate real activity as them: comment on issues, co-edit pages, join 2 teams. Needed for the video and spikes S3/S5. | open |
+| Now | Tell the builder the dev site URL (or run `forge install -e development --site <site> --product jira`, then `--product confluence`). Graph scopes need an **org admin** to approve. | open |
 | Phase 0 | Register the persisted Cypher queries from the browser console (plan §15.3) for the dev app id. | open |
 | Phase 0 | S12: create 3 automation rules (actor / assign / notify a test user), export all rules, give the file to the builder. | open |
 | Phase 0 | Current vote counts for AX-1166, ACCESS-720, JRACLOUD-84848, JRACLOUD-47656 for the README and video. | open |
