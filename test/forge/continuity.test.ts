@@ -7,6 +7,8 @@ import { memoryRepo } from './memory-repo';
 describe('team continuity map', () => {
   it('lists a project\'s people and ranks what would break if each left, writing nothing to the site', async () => {
     const site = demoSite();
+    site.users.push({ accountId: 'acc-bot', displayName: 'Some app', active: true, accountType: 'app' });
+    site.projects[0]!.roles['10003']!.users.push('acc-bot');
     const http = createHttp(fakeTransport(site), { sleep: async () => {} });
     const repo = memoryRepo();
     const st = await startContinuity(http, repo, 'leops', 'acc-admin', '2026-12-01T09:00:00Z');

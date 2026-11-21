@@ -55,6 +55,7 @@ export async function projectPeople(http: Http, projectKey: string): Promise<Con
   }
   add(pr.lead, 'project lead');
   for (const [role, url] of Object.entries(pr.roles ?? {})) {
+    if (/addons/i.test(role)) continue; // apps' own access role
     const id = url.split('/').pop();
     if (!id || !/^\d+$/.test(id)) continue;
     const r = await http.json<{ actors?: Array<{ type?: string; actorUser?: { accountId?: string }; displayName?: string }> }>('jira', 'GET', p`/rest/api/3/project/${projectKey}/role/${id}`);
@@ -64,7 +65,18 @@ export async function projectPeople(http: Http, projectKey: string): Promise<Con
     jql: `project = "${projectKey.replace(/"/g, '')}" AND statusCategory != Done AND assignee is not EMPTY`, fields: ['assignee'], maxResults: CONTINUITY_CAPS.openIssues,
   });
   for (const i of open.issues ?? []) add(i.fields?.assignee ?? undefined, 'has open work');
-  return [...people.values()].slice(0, CONTINUITY_CAPS.people).map((e) => ({ accountId: e.accountId, name: e.name, why: [...e.why] }));
+  // Role actors carry no account type: keep only active people (apps and customers out), with their names.
+  const ids = [...people.keys()];
+  const known = new Map<string, ApiUser>();
+  for (let i = 0; i < ids.length; i += 50) {
+    const q = ids.slice(i, i + 50).map((id) => `accountId=${encodeURIComponent(id)}`).join('&');
+    const r = await http.json<{ values?: ApiUser[] }>('jira', 'GET', `/rest/api/3/user/bulk?maxResults=50&${q}`);
+    for (const u of r.values ?? []) if (u.accountId) known.set(u.accountId, u);
+  }
+  return [...people.values()]
+    .filter((e) => { const u = known.get(e.accountId); return !!u && u.active !== false && (u.accountType ?? 'atlassian') === 'atlassian'; })
+    .slice(0, CONTINUITY_CAPS.people)
+    .map((e) => ({ accountId: e.accountId, name: known.get(e.accountId)?.displayName ?? e.name, why: [...e.why] }));
 }
 
 export async function startContinuity(http: Http, repo: Repo, projectKey: string, by: string, nowIso: string): Promise<ContinuityState> {
