@@ -5,6 +5,7 @@ import type {
   Analysis, Attestation, AutomationScan, ChecklistTick, Coverage, Person, PlanItem, Reason, RowDecision, Settings, SurfaceId,
 } from '../../shared/types';
 import type { CaseRow } from '../../forge/store/repo';
+import type { ContinuityState } from '../../forge/continuity';
 import type { Acceptance, CaseFlow, DryRun, GateOverride } from '../../forge/service';
 import type { JobProgress, StepResult } from '../../forge/steps';
 import type { Expected, SeedState } from '../../forge/seed';
@@ -76,6 +77,9 @@ export const api = {
   refreshVerdict: (caseId: string) => call<{ verdict: { value: string; reasons: Reason[] } }>('verdict.refresh', { caseId }),
   audit: (caseId?: string) => call<{ entries: AuditEntry[] }>('audit.list', caseId ? { caseId } : {}),
   verifyAudit: () => call<ChainCheck>('audit.verify'),
+  continuityView: () => call<{ state?: ContinuityState }>('continuity.view'),
+  continuityStart: (projectKey: string) => call<{ state: ContinuityState }>('continuity.start', { projectKey }),
+  continuityStep: () => call<{ state?: ContinuityState }>('continuity.step'),
   graphTest: () => call<{ status: GraphTest }>('graph.test'),
   saveSettings: (s: Partial<Settings>) => call<{ settings: Settings }>('settings.save', s as Record<string, unknown>),
   seedStep: () => call<{ seed: SeedState; caseId?: string }>('seed.step'),

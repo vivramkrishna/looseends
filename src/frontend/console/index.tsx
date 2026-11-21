@@ -9,6 +9,7 @@ import type { CaseRow } from '../../forge/store/repo';
 import type { AuditEntry, ChainCheck } from '../../shared/audit';
 import type { SweepState } from '../../forge/sweep';
 import { api, type InitData, type LiveCheck } from './api';
+import type { ContinuityState, PersonImpact } from '../../forge/continuity';
 import { CaseViewPage } from './case-view';
 import benchJson from '../../../bench/results/latest.json';
 
@@ -165,6 +166,65 @@ function Cases({ init, reloadInit }: { init: InitData; reloadInit: () => Promise
         <Box xcss={{ width: '420px' }}><NewCase onCreated={(c) => setOpen(c.id)} /></Box>
         <Box xcss={{ width: '520px' }}><Demo init={init} reload={async () => { await reloadInit(); await reload(); }} open={setOpen} /></Box>
       </Inline>
+    </Stack>
+  );
+}
+
+/** Team continuity map (plan §4.1 P2): what would break if any one of a project's people left tomorrow. */
+function ContinuityTab() {
+  const [st, setSt] = useState<ContinuityState>();
+  const [key, setKey] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string>();
+  const [note, setNote] = useState<string>();
+  useEffect(() => { api.continuityView().then((r) => setSt(r.state)).catch((e) => setError(errText(e))); }, []);
+  const run = async () => {
+    setBusy(true); setError(undefined); setNote(undefined);
+    try {
+      let s = (await api.continuityStart(key)).state;
+      setSt(s);
+      for (let i = 0; i < 40 && !s.done; i++) { const r = await api.continuityStep(); if (!r.state) break; s = r.state; setSt(s); }
+    } catch (e) { setError(errText(e)); }
+    setBusy(false);
+  };
+  const start = async (accountId: string, name: string) => {
+    setError(undefined);
+    try { await api.createCase({ leaverId: accountId }); setNote(`Case for ${name} created (confidential): open it in the Cases tab.`); } catch (e) { setError(errText(e)); }
+  };
+  const results = st ? st.people.map((x) => st.results[x.accountId]).filter((r): r is PersonImpact => !!r).sort((a, b) => b.blocking - a.blocking || b.total - a.total) : [];
+  const exposed = results.filter((r) => r.blocking > 0).length;
+  return (
+    <Stack space="space.200">
+      <Text>Pick a project. For its lead, role members and everyone with open work there, we check what would break, lock, go dark or misroute if they left tomorrow, across Jira and Confluence. Nothing is stored per person, no case is created and nothing is changed.</Text>
+      <Inline space="space.100" alignBlock="end">
+        <Box xcss={{ width: '200px' }}><Textfield placeholder="Project key, e.g. OPS" onChange={(e) => { const t = e.target.value; setKey(t); }} /></Box>
+        <Button appearance="primary" isDisabled={busy || !key.trim()} onClick={run}>{busy ? 'Checking…' : 'Check the team'}</Button>
+      </Inline>
+      {error && <SectionMessage appearance="error"><Text>{error}</Text></SectionMessage>}
+      {note && <SectionMessage appearance="success"><Text>{note}</Text></SectionMessage>}
+      {st && (
+        <Stack space="space.100">
+          <Heading as="h3">{`${st.projectKey}: ${results.length} of ${st.people.length} people checked`}</Heading>
+          {st.people.length === 0 && <Text>Nobody leads, holds a role in or has open work in this project.</Text>}
+          {results.length > 0 && <Text>{`${exposed} of ${results.length} would leave something broken, locked, dark or misrouted if they left tomorrow.`}</Text>}
+          <DynamicTable
+            head={{ cells: [{ key: 'p', content: 'Person' }, { key: 'w', content: 'Why in this project' }, { key: 'b', content: 'Break, lock, dark, misroute' }, { key: 't', content: 'All flagged' }, { key: 'top', content: 'Worst items' }, { key: 'a', content: '' }] }}
+            emptyView={<Text>No results yet.</Text>}
+            rows={results.map((r) => ({
+              key: r.accountId,
+              cells: [
+                { key: 'p', content: <Inline space="space.050" alignBlock="center"><User accountId={r.accountId} />{r.partial && <Lozenge appearance="moved">partial</Lozenge>}</Inline> },
+                { key: 'w', content: st.people.find((x) => x.accountId === r.accountId)?.why.join(', ') ?? '' },
+                { key: 'b', content: <Lozenge appearance={r.blocking > 0 ? 'removed' : 'success'} isBold={r.blocking > 0}>{String(r.blocking)}</Lozenge> },
+                { key: 't', content: `${r.total}${r.critical ? ` (${r.critical} critical)` : ''}` },
+                { key: 'top', content: <Text>{r.error ? `Could not check: ${r.error}` : r.top.map((x) => `${x.title} (${x.mode.toLowerCase()})`).join('; ')}</Text> },
+                { key: 'a', content: r.blocking > 0 ? <Button onClick={() => start(r.accountId, r.name)}>Start case</Button> : '' },
+              ],
+            }))}
+          />
+          {results.some((r) => r.partial) && <Text>Partial: the check stopped at its time limit for that person; open a case for the full picture.</Text>}
+        </Stack>
+      )}
     </Stack>
   );
 }
@@ -413,6 +473,7 @@ function App() {
         <TabList>
           <Tab>Cases</Tab>
           <Tab>Orphan sweep</Tab>
+          <Tab>Continuity</Tab>
           <Tab>Settings</Tab>
           <Tab>Audit</Tab>
           <Tab>Benchmark</Tab>
@@ -420,6 +481,7 @@ function App() {
         </TabList>
         <TabPanel><Box padding="space.200"><Cases init={init} reloadInit={reloadInit} /></Box></TabPanel>
         <TabPanel><Box padding="space.200"><SweepTab /></Box></TabPanel>
+        <TabPanel><Box padding="space.200"><ContinuityTab /></Box></TabPanel>
         <TabPanel><Box padding="space.200"><SettingsTab init={init} reloadInit={reloadInit} /></Box></TabPanel>
         <TabPanel><Box padding="space.200"><AuditTab /></Box></TabPanel>
         <TabPanel><Box padding="space.200"><BenchmarkTab init={init} /></Box></TabPanel>

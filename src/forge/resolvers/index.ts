@@ -5,6 +5,7 @@ import type { AutomationScan, RowDecision, Settings, SurfaceId } from '../../sha
 import { confluenceAdapters } from '../executor/confluence';
 import { jiraAdapters } from '../executor/jira';
 import { adminOnly, cachedChecker, type ResolverRequest } from '../guard';
+import { CONTINUITY_KEY, type ContinuityState, continuityStep, startContinuity } from '../continuity';
 import { isOffboardingTicket, ticketLeaver } from '../offboarding';
 import { graph, http, repo } from '../platform';
 import { removeStep, SEED_KEY, SEED_VERSION, type SeedState, seedStep } from '../seed';
@@ -87,6 +88,20 @@ def('sweep.step', async (_p, svc, ctx) => {
   const st = await sweepStep(http, repo, info.baseUrl ?? ctx.siteUrl ?? '', 'user');
   if (st?.phase === 'done' && st.by === ctx.accountId) await svc.audit('sweep.finish', undefined, { owners: Object.keys(st.owners).length, scanned: st.scanned });
   return { running: st, done: !st || st.phase === 'done' };
+});
+/** Team continuity map: in-memory scans of a project's people, one per call (nothing written). */
+def('continuity.view', async () => ({ state: await repo.getKv<ContinuityState>(CONTINUITY_KEY) }));
+def<{ projectKey: string }>('continuity.start', async (p, svc, ctx) => {
+  let st: ContinuityState;
+  try { st = await startContinuity(http, repo, p.projectKey ?? '', ctx.accountId ?? 'unknown', new Date().toISOString()); } catch (e) {
+    throw new UserError(e instanceof Error ? e.message : String(e));
+  }
+  await svc.audit('continuity.start', undefined, { projectKey: st.projectKey, people: st.people.length });
+  return { state: st };
+});
+def('continuity.step', async (_p, _svc, ctx) => {
+  const info = await http.json<{ baseUrl?: string }>('jira', 'GET', '/rest/api/3/serverInfo');
+  return { state: await continuityStep({ http, repo, graph, actor: ctx.accountId ?? 'unknown', siteUrl: info.baseUrl ?? ctx.siteUrl ?? '' }) };
 });
 def<{ caseId: string }>('case.delete', async (p, svc) => { await svc.deleteCase(p.caseId); return { ok: true }; });
 def<{ caseId: string }>('case.announce', async (p, svc) => ({ announced: await svc.announce(p.caseId) }));

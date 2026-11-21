@@ -215,7 +215,7 @@ export function fakeTransport(s: FakeSite): Transport {
       });
     }
     if (p === 'field') return res(200, (s.fields ?? []).map((f) => ({ id: f.id, name: f.name, schema: { custom: f.custom } })));
-    let ps = /^permissionscheme\/(\d+)\/permission(?:\/(\d+))?$/.exec(p);
+    const ps = /^permissionscheme\/(\d+)\/permission(?:\/(\d+))?$/.exec(p);
     if (ps) {
       const sc = (s.schemes ?? []).find((x) => x.id === Number(ps![1]));
       if (!sc) return res(404);
