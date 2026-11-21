@@ -3,6 +3,7 @@
 import type { Coverage, CoverageStatus, OwnedObject, Source, SurfaceId } from '../../shared/types';
 import type { Http } from '../http';
 import type { Repo } from '../store/repo';
+import type { GraphClient } from '../twg/client';
 
 export interface CollectCtx {
   http: Http;
@@ -10,6 +11,9 @@ export interface CollectCtx {
   caseId: string;
   leaverId: string;
   siteUrl: string;
+  /** The admin running the scan (pages restricted to the leaver alone are invisible to anyone else). */
+  actorId: string;
+  graph?: GraphClient;
 }
 
 export interface CoverageDelta {

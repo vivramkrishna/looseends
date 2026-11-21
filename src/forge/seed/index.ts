@@ -1,12 +1,12 @@
-// "Load demo data" (plan §18.2, Jira items 1–8, 16, 18). Everything is created as the admin running it
+// "Load demo data" (plan §18.2: Jira items 1–8, 16, 18; Confluence items 9–15). Everything is created as the admin running it
 // (asUser), who becomes the demo leaver. Each created id is recorded with the finding it should produce,
 // and removal only touches recorded ids (never a name search).
-import { DEMO_LABEL, DEMO_PROJECT_KEY } from '../../shared/brand';
+import { DEMO_LABEL, DEMO_PROJECT_KEY, DEMO_SPACE_KEY } from '../../shared/brand';
 import type { BreakMode, SurfaceId } from '../../shared/types';
 import { type Http, HttpError, p } from '../http';
 import type { Repo } from '../store/repo';
 
-export interface SeedObject { kind: 'project' | 'component' | 'issue' | 'filter' | 'board' | 'dashboard'; id: string; title: string }
+export interface SeedObject { kind: 'project' | 'component' | 'issue' | 'filter' | 'board' | 'dashboard' | 'space' | 'page'; id: string; title: string }
 export interface Expected { surface: SurfaceId; id: string; mode?: BreakMode; title: string }
 export interface SeedState {
   step: number;
@@ -20,7 +20,14 @@ export interface SeedState {
   expected: Expected[];
   log: string[];
   done: boolean;
+  /** 1 = Jira only (Phase 2), 2 = + Confluence. A done v1 seed resumes at the Confluence steps. */
+  version?: number;
+  spaceId?: string;
+  pages?: Record<string, string>;
 }
+
+export const SEED_VERSION = 2;
+const CONFLUENCE_STEP = 8;
 
 export const SEED_KEY = 'seed:state';
 const PROJECT_NAME = 'Loose Ends Demo Ops';
@@ -43,7 +50,8 @@ export async function seedStep(http: Http, repo: Repo, me: string, now: () => nu
   const st: SeedState = (await repo.getKv<SeedState>(SEED_KEY)) ?? {
     step: 0, issuesMade: 0, me, components: {}, filters: {}, created: [], expected: [], log: [], done: false,
   };
-  if (st.done) return st;
+  if (st.done && (st.version ?? 1) >= SEED_VERSION) return st;
+  if (st.done) { st.done = false; st.step = CONFLUENCE_STEP; st.log.push('Adding the Confluence demo data.'); }
   if (st.me !== me) throw new Error('Demo data was loaded by another admin. Remove it first (as them), or ask them to.');
   const made = (o: SeedObject, ...exp: Array<Omit<Expected, 'title'>>) => {
     st.created.push(o);
@@ -153,13 +161,13 @@ export async function seedStep(http: Http, repo: Repo, me: string, now: () => nu
         st.ticketKey = t.key;
         made({ kind: 'issue', id: t.key, title: `${t.key} Offboard ticket` });
         st.step++;
-        st.done = true;
-        st.log.push('Demo data ready.');
         break;
       }
       default:
-        st.done = true;
+        if (st.step >= CONFLUENCE_STEP) await confluenceStep(http, st, me, made);
+        else st.step = CONFLUENCE_STEP;
     }
+    if (st.done) { st.version = SEED_VERSION; st.log.push('Demo data ready.'); }
     await save();
   }
   return save();
@@ -180,9 +188,11 @@ export async function removeStep(http: Http, repo: Repo, now: () => number = Dat
       issue: p`/rest/api/3/issue/${o.id}`,
       component: p`/rest/api/3/component/${o.id}`,
       project: p`/rest/api/3/project/${o.id}`, // goes to the trash, restorable for 60 days
+      page: p`/wiki/api/v2/pages/${o.id}`, // goes to the space trash
+      space: p`/wiki/rest/api/space/${o.id}`,
     }[o.kind];
     try {
-      await http.json('jira', 'DELETE', path);
+      await http.json(o.kind === 'page' || o.kind === 'space' ? 'confluence' : 'jira', 'DELETE', path);
       log.push(`Removed ${o.kind} "${o.title}"`);
     } catch (e) {
       if (!(e instanceof HttpError && e.missing)) throw e;
@@ -194,4 +204,63 @@ export async function removeStep(http: Http, repo: Repo, now: () => number = Dat
   const done = st.created.length === 0;
   if (done) await repo.deleteKv(SEED_KEY);
   return { done, log };
+}
+
+const PAGES: Array<{ key: string; title: string; parent?: string; labels?: string[]; restrict?: 'update' | 'read'; body: (me: string) => string; expect: Array<{ surface: SurfaceId; mode?: BreakMode }> }> = [
+  { key: 'runbook', title: 'Payments incident runbook', labels: ['runbook'], body: () => '<h2>When payments fail</h2><p>1. Check the gateway status page. 2. Page the vendor (contact list in Vendor contracts). 3. Fail over to the backup processor.</p>',
+    expect: [{ surface: 'C1', mode: 'ORPHANS' }, { surface: 'C6', mode: 'KNOWLEDGE' }] },
+  { key: 'rota', title: 'On-call rota', restrict: 'update', body: () => '<p>Week 1: payments team. Week 2: platform team.</p>', expect: [{ surface: 'C1' }, { surface: 'C2', mode: 'LOCKS' }] },
+  { key: 'vendor', title: 'Vendor contracts', restrict: 'read', body: () => '<p>Gateway contract renews 1 March. Escalation contact: see the signed PDF.</p>', expect: [{ surface: 'C1' }, { surface: 'C3', mode: 'DARK' }] },
+  { key: 'release', title: 'Release checklist', body: (me) => `<p>Before each release:</p><ac:task-list><ac:task><ac:task-status>incomplete</ac:task-status><ac:task-body>Update this checklist for the new deploy tool <ac:link><ri:user ri:account-id="${me}" /></ac:link></ac:task-body></ac:task></ac:task-list>`,
+    expect: [{ surface: 'C1' }, { surface: 'C6', mode: 'KNOWLEDGE' }] },
+  { key: 'release-web', title: 'Release checklist: web', parent: 'release', body: () => '<p>Purge the CDN after deploy.</p>', expect: [{ surface: 'C1' }] },
+  { key: 'release-mobile', title: 'Release checklist: mobile', parent: 'release', body: () => '<p>Bump the build number in both stores.</p>', expect: [{ surface: 'C1' }] },
+  // C8 (mentions) only fires for pages someone else owns; the demo leaver owns this one, so it is a C1 finding.
+  { key: 'contacts', title: 'Team contacts', body: (me) => `<p>Payments questions: <ac:link><ri:user ri:account-id="${me}" /></ac:link></p>`, expect: [{ surface: 'C1' }] },
+];
+
+/** Confluence items 9–15, one item per call so each call stays well under the time limit. */
+async function confluenceStep(http: Http, st: SeedState, me: string, made: (o: SeedObject, ...exp: Array<Omit<Expected, 'title'>>) => void) {
+  const i = st.step - CONFLUENCE_STEP;
+  if (i === 0) {
+    const probe = await http.request('confluence', 'GET', '/wiki/api/v2/spaces?limit=1').catch(() => ({ status: 0 }));
+    if (probe.status !== 200) { st.log.push('Confluence is not on this site: skipped the Confluence demo data.'); st.done = true; return; }
+    try {
+      const sp = await http.json<{ id: number | string; key: string }>('confluence', 'POST', '/wiki/rest/api/space', {
+        key: DEMO_SPACE_KEY, name: 'Loose Ends Demo', description: { plain: { value: DEMO_LABEL, representation: 'plain' } },
+      });
+      st.spaceId = String(sp.id);
+    } catch (e) {
+      if (e instanceof HttpError && e.status === 400) throw new Error(`Could not create space ${DEMO_SPACE_KEY}: ${e.excerpt}. If a space with that key exists, remove it first.`);
+      throw e;
+    }
+    made({ kind: 'space', id: DEMO_SPACE_KEY, title: 'Loose Ends Demo' }, { surface: 'C4', id: DEMO_SPACE_KEY, mode: 'LOCKS' });
+    st.step++;
+    return;
+  }
+  const spec = PAGES[i - 1];
+  if (!spec) {
+    // 15. the task in "Release checklist" is assigned to me through the mention in its body.
+    const releaseId = st.pages?.release;
+    if (releaseId) {
+      const tasks = await http.json<{ results?: Array<{ id: string | number }> }>('confluence', 'GET', p`/wiki/api/v2/tasks?page-id=${releaseId}&limit=10`);
+      for (const t of tasks.results ?? []) st.expected.push({ surface: 'C7', id: String(t.id), mode: 'STALE', title: 'Task in Release checklist' });
+      if (!tasks.results?.length) st.log.push('Note: the Release checklist task was not found yet; the live check will not expect it.');
+    }
+    st.done = true;
+    return;
+  }
+  st.pages ??= {};
+  const body: Record<string, unknown> = { spaceId: st.spaceId, status: 'current', title: spec.title, body: { representation: 'storage', value: spec.body(me) } };
+  if (spec.parent && st.pages[spec.parent]) body.parentId = st.pages[spec.parent];
+  const page = await http.json<{ id: string | number }>('confluence', 'POST', '/wiki/api/v2/pages', body);
+  const id = String(page.id);
+  st.pages[spec.key] = id;
+  if (spec.labels?.length) await http.json('confluence', 'POST', p`/wiki/rest/api/content/${id}/label`, spec.labels.map((name) => ({ prefix: 'global', name })));
+  if (spec.restrict) {
+    const ops = spec.restrict === 'read' ? ['read', 'update'] : ['update'];
+    await http.json('confluence', 'PUT', p`/wiki/rest/api/content/${id}/restriction`, ops.map((operation) => ({ operation, restrictions: { user: [{ type: 'known', accountId: me }], group: [] } })));
+  }
+  made({ kind: 'page', id, title: spec.title }, ...spec.expect.map((e) => ({ ...e, id })));
+  st.step++;
 }

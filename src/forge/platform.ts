@@ -2,6 +2,7 @@
 import api, { assumeTrustedRoute } from '@forge/api';
 import { migrationRunner, sql } from '@forge/sql';
 import { createHttp, type Transport } from './http';
+import { graphClient } from './twg/client';
 import { type Db, sqlRepo } from './store/sql';
 
 // Paths are built with the encoding `p` tag in http.ts, which plays the role of `route` (DECISIONS D-029).
@@ -37,4 +38,13 @@ const db: Db = {
 };
 
 export const http = createHttp(transport);
+
+// Teamwork Graph only answers asUser (S1).
+export const graph = graphClient(async (query, variables) => {
+  const res = await api.asUser().requestTeamworkGraph(query, variables);
+  const text = await res.text();
+  let body: unknown;
+  try { body = text ? JSON.parse(text) : undefined; } catch { body = text; }
+  return { status: res.status, body };
+});
 export const repo = sqlRepo(db);

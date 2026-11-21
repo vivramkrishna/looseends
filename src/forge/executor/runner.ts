@@ -13,6 +13,8 @@ export interface Adapter {
   apply(item: PlanItem): Promise<void>;
   verify(item: PlanItem): Promise<boolean>;
   undo?(item: PlanItem): Promise<void>;
+  /** Shown when the read-back does not show the change yet (assist actions done by hand). */
+  pendingMessage?: string;
 }
 
 export type Phase = 'precheck' | 'apply' | 'verify' | 'undo';
@@ -61,7 +63,7 @@ export async function executeItem(
     // Idempotency (I-6): never apply twice; finish the verify that may have been interrupted.
     const v = await verifyWithRetry(adapter, item, opts);
     await store.record(item.id, 'verify', v.ok, v.error);
-    return v.ok ? { ...item, state: 'VERIFIED', error: undefined } : { ...item, state: 'FAILED', error: `Applied earlier but a fresh read does not show it${v.error ? ` (${v.error})` : ''}` };
+    return v.ok ? { ...item, state: 'VERIFIED', error: undefined } : { ...item, state: 'FAILED', error: adapter.pendingMessage ?? `Applied earlier but a fresh read does not show it${v.error ? ` (${v.error})` : ''}` };
   }
 
   let pre: PrecheckResult;
@@ -82,7 +84,7 @@ export async function executeItem(
   await store.record(item.id, 'verify', v.ok, v.error);
   const next: PlanItem = { ...item, state: v.ok ? 'VERIFIED' : 'FAILED' };
   if (pre.before !== undefined) next.before = pre.before;
-  if (!v.ok) next.error = `The write went through but a fresh read does not show it yet${v.error ? ` (${v.error})` : ''}`;
+  if (!v.ok) next.error = adapter.pendingMessage ?? `The write went through but a fresh read does not show it yet${v.error ? ` (${v.error})` : ''}`;
   return next;
 }
 

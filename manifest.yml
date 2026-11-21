@@ -1,4 +1,4 @@
-# Phase 2 manifest: console (Jira slice) + the S11 validator. The full target is docs/manifest.target.yml;
+# Phase 3 manifest: console (Jira + Confluence + graph) + the S11 validator. The full target is docs/manifest.target.yml;
 # modules move over from there as each is built. Run `forge lint` after every change.
 # Zero egress: never add permissions.external. No llm module.
 app:
@@ -66,6 +66,9 @@ permissions:
     - write:space.permission:confluence   # v1 space permission add (spike S6)
     - search:confluence
     - read:task:confluence
+    - read:label:confluence                # C1 labels (v2)
+    - read:hierarchical-content:confluence # C1 child pages (v2)
+    - delete:page:confluence               # demo removal: pages to the trash (v2)
     - read:graph:user:atlassian
     - read:graph:team:atlassian
     - read:graph:issue:jira

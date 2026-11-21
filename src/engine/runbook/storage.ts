@@ -54,7 +54,7 @@ export function buildRunbook(input: RunbookInput): string {
   const objTitle = (p: PlanItem) => {
     const row = analysis.rows.find((r) => r.key === refKey(p.ref));
     const obj = snapshot.objects.find((o) => refKey(o.ref) === refKey(p.ref));
-    return { title: row?.title ?? obj?.title ?? p.ref.id, url: row?.url ?? obj?.url };
+    return { title: row?.title ?? obj?.title ?? p.title ?? p.ref.id, url: row?.url ?? obj?.url ?? p.url };
   };
   const parts: string[] = [];
 

@@ -2,14 +2,19 @@
 // at most 12 s and saves progress, so a closed tab resumes where it stopped.
 import type { AccessFacts, Activity, Coverage, OrgSnapshot, Person } from '../shared/types';
 import { collectBoards, collectComponents, collectDashboards, collectFilters, collectIssues, collectProjects, collectRoles } from './collectors/jira';
+import { collectGraph, collectPageCandidates, collectPages, collectSpaces, collectTasks } from './collectors/confluence';
 import { collectActivity, collectLeaver, collectPeople } from './collectors/people';
 import { type Collector, type CollectCtx, mergeCoverage } from './collectors/types';
 import { HttpError } from './http';
 import type { JobRow, Repo } from './store/repo';
 
-/** Order matters: J5 reads J1, J11 reads J7/J8/J9, people reads everything, activity reads people. */
+/**
+ * Order matters: graph and Confluence jobs read the leaver job's `confluence` flag, J5 reads J1, J11 reads
+ * J7/J8/J9, C1 reads its candidates and the graph, C4 reads C1, people reads everything, activity reads people.
+ */
 export const SCAN_JOBS: ReadonlyArray<readonly [string, Collector, string]> = [
   ['leaver', collectLeaver, 'person and site'],
+  ['graph', collectGraph, 'Teamwork Graph'],
   ['J1', collectFilters, 'filters'],
   ['J3', collectDashboards, 'dashboards'],
   ['J7', collectProjects, 'project leads'],
@@ -17,6 +22,10 @@ export const SCAN_JOBS: ReadonlyArray<readonly [string, Collector, string]> = [
   ['J9', collectIssues, 'open work items'],
   ['J5', collectBoards, 'boards'],
   ['J11', collectRoles, 'project roles'],
+  ['C1cand', collectPageCandidates, 'pages to check'],
+  ['C1', collectPages, 'pages: owners, restrictions, authors'],
+  ['C4', collectSpaces, 'space administrators'],
+  ['C7', collectTasks, 'Confluence tasks'],
   ['people', collectPeople, 'people'],
   ['activity', collectActivity, 'recent activity'],
 ];
@@ -42,8 +51,8 @@ async function applyOutput(repo: Repo, caseId: string, out: Awaited<ReturnType<C
 }
 
 function failureCoverage(kind: string, e: unknown): Coverage | undefined {
-  if (!/^[JC]\d+$/.test(kind)) return undefined;
-  const surface = kind as Coverage['surface'];
+  const surface = (kind === 'C1cand' ? 'C1' : kind) as Coverage['surface'];
+  if (!/^[JC]\d+$/.test(surface)) return undefined;
   if (e instanceof HttpError && e.denied) return { surface, status: 'denied', found: 0, scanned: 0, source: 'REST', reason: `you don't have permission to read this (${e.status})` };
   return { surface, status: 'failed', found: 0, scanned: 0, source: 'REST', reason: e instanceof HttpError ? `Jira answered ${e.status}` : 'unexpected error' };
 }
@@ -67,6 +76,7 @@ export async function runScanStep(
   const budget = opts.budgetMs ?? STEP_BUDGET_MS;
   const collectors = new Map(SCAN_JOBS.map(([k, c]) => [k, c]));
   const { repo, caseId } = ctx;
+  ctx = { ...ctx };
 
   for (;;) {
     const jobs = await repo.listJobs(caseId);
@@ -77,6 +87,8 @@ export async function runScanStep(
     if (!job) return { done: true, progress: await progressOf(repo, caseId) };
     if (now() - start > budget) return { done: false, progress: await progressOf(repo, caseId) };
 
+    const siteUrl = await repo.getMeta<string>(caseId, 'siteUrl'); // from serverInfo; the resolver context may not have it
+    if (siteUrl) ctx = { ...ctx, siteUrl };
     const collector = collectors.get(job.kind);
     if (!collector) {
       await repo.updateJob({ ...job, state: 'failed', updatedAt: new Date(now()).toISOString() });

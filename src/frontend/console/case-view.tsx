@@ -2,7 +2,7 @@
 // real counts, never "fixed" unless verified.
 import React, { useCallback, useEffect, useState } from 'react';
 import {
-  Box, Button, ButtonGroup, DonutChart, DynamicTable, Heading, Inline, Link, Lozenge, ProgressBar, ProgressTracker,
+  Box, Button, ButtonGroup, CodeBlock, DonutChart, DynamicTable, Heading, Inline, Link, Lozenge, ProgressBar, ProgressTracker,
   SectionMessage, Select, Spinner, Stack, Text, Textfield, User, UserPicker,
 } from '@forge/react';
 import { headlineSentence, rowSentence, verdictSentence } from '../../engine/explain';
@@ -10,10 +10,11 @@ import { SURFACE_NAMES } from '../../engine/util';
 import type { ActionType, BreakMode, Coverage, Finding, OrgSnapshot, PlanItem, Row, RowDecision, SurfaceId, Tier } from '../../shared/types';
 import { api, type CaseView, loop } from './api';
 
-type Step = 'scan' | 'impact' | 'successors' | 'approve' | 'dryrun' | 'execute' | 'verdict';
+type Step = 'scan' | 'impact' | 'successors' | 'approve' | 'dryrun' | 'execute' | 'handover' | 'verdict';
 const STEPS: Array<{ id: Step; label: string }> = [
   { id: 'scan', label: 'Scan' }, { id: 'impact', label: 'Impact' }, { id: 'successors', label: 'Successors' },
-  { id: 'approve', label: 'Approve' }, { id: 'dryrun', label: 'Dry run' }, { id: 'execute', label: 'Execute' }, { id: 'verdict', label: 'Verdict' },
+  { id: 'approve', label: 'Approve' }, { id: 'dryrun', label: 'Dry run' }, { id: 'execute', label: 'Execute' },
+  { id: 'handover', label: 'Handover' }, { id: 'verdict', label: 'Verdict' },
 ];
 
 type Appearance = 'default' | 'inprogress' | 'moved' | 'new' | 'removed' | 'success';
@@ -103,6 +104,7 @@ export function CaseViewPage({ caseId, onBack }: { caseId: string; onBack: () =>
       {current === 'approve' && <ApproveStep {...props} />}
       {current === 'dryrun' && <DryRunStep {...props} />}
       {current === 'execute' && <ExecuteStep {...props} />}
+      {current === 'handover' && <HandoverStep {...props} />}
       {current === 'verdict' && <VerdictStep {...props} />}
     </Stack>
   );
@@ -185,7 +187,7 @@ function FindingsTable({ v, findings }: { v: CaseView; findings: Finding[] }) {
   const snap = asSnapshot(v);
   return (
     <DynamicTable
-      head={{ cells: [{ key: 't', content: 'Object' }, { key: 's', content: 'Where' }, { key: 'm', content: 'What happens' }, { key: 'v', content: 'Severity' }, { key: 'r', content: 'Why' }] }}
+      head={{ cells: [{ key: 't', content: 'Object' }, { key: 's', content: 'Where' }, { key: 'm', content: 'What happens' }, { key: 'v', content: 'Severity' }, { key: 'r', content: 'Why' }, { key: 'src', content: 'Source' }] }}
       emptyView={<Text>Nothing found.</Text>}
       rowsPerPage={25}
       rows={[...findings].sort((a, b) => b.severity - a.severity).map((f) => ({
@@ -196,6 +198,7 @@ function FindingsTable({ v, findings }: { v: CaseView; findings: Finding[] }) {
           { key: 'm', content: <Lozenge appearance={MODE_LOZENGE[f.mode]}>{f.mode}</Lozenge> },
           { key: 'v', content: <Inline space="space.050"><Text>{String(f.severity)}</Text><Lozenge appearance={TIER_LOZENGE[f.tier]}>{f.tier}</Lozenge></Inline> },
           { key: 'r', content: <Text>{rowSentence(f, snap, v.case.lastDay)}</Text> },
+          { key: 'src', content: <Inline space="space.050">{f.sources.map((x) => <Lozenge key={x} appearance={x === 'GRAPH' ? 'new' : 'default'}>{x.toLowerCase()}</Lozenge>)}</Inline> },
         ],
       }))}
     />
@@ -218,6 +221,9 @@ function ImpactStep(props: StepProps) {
       </Inline>
       {tiers.length > 0 && <DonutChart data={tiers.map((t) => [t.tier, t.n])} labelAccessor={0} valueAccessor={1} colorAccessor={0} title="Findings by severity" />}
       <FindingsTable v={v} findings={mode ? a.findings.filter((f) => f.mode === mode) : a.findings} />
+      {v.graph && (v.graph.ok
+        ? <SectionMessage appearance="success"><Text>{`Teamwork Graph: used for co-authors and teams${v.graph.reason ? ` (${v.graph.reason})` : ''}. Items it contributed show a "graph" chip.`}</Text></SectionMessage>
+        : <SectionMessage appearance="warning"><Text>{v.graph.reason ?? 'Graph unavailable: suggestions use Jira and Confluence history only.'}</Text></SectionMessage>)}
       <Heading size="small">{`Coverage (${a.headline.unknownSurfaces} not fully checked)`}</Heading>
       <CoverageTable {...props} />
       {v.activityNote && <SectionMessage appearance="warning"><Text>{v.activityNote}</Text></SectionMessage>}
@@ -382,8 +388,12 @@ function ExecuteStep({ v, act, busy, setStep }: StepProps) {
       <Text>Each change is checked again right before it is written, then read back. Items someone changed since the scan are skipped, never overwritten.</Text>
       <ButtonGroup>
         <Button appearance="primary" isDisabled={!!busy || !fresh} onClick={() => act('Executing', () => loop(() => api.execute(v.case.id), (r) => r.done, () => undefined))}>Execute</Button>
+        <Button isDisabled={!!busy || !v.plan.some((i) => i.state === 'FAILED')} onClick={() => act('Retrying failed items', async () => {
+          await api.retry(v.case.id);
+          await loop(() => api.execute(v.case.id), (r) => r.done, () => undefined);
+        })}>Retry failed</Button>
         <Button appearance="warning" isDisabled={!!busy || verified === 0} onClick={() => act('Undoing all', () => api.undo(v.case.id))}>Undo all</Button>
-        <Button onClick={() => setStep('verdict')}>Verdict →</Button>
+        <Button onClick={() => setStep('handover')}>Handover →</Button>
       </ButtonGroup>
       {!fresh && <Text>Run a dry run after the last plan change first.</Text>}
       {writes.length > 0 && <ProgressBar value={settled / writes.length} ariaLabel={`${settled} of ${writes.length} changes done`} />}
@@ -445,6 +455,35 @@ function VerdictStep({ v, act, busy }: StepProps) {
           <Button isDisabled={!!busy || !notes.J15?.trim()} onClick={() => act('Recording your check', () => api.attest(v.case.id, 'J15' as SurfaceId, notes.J15 ?? ''))}>I checked automation</Button>
         </Inline>
       )}
+    </Stack>
+  );
+}
+
+function HandoverStep({ v, act, busy, setStep }: StepProps) {
+  const [space, setSpace] = useState<string>();
+  const [csv, setCsv] = useState<{ caseCsv: string; auditCsv: string }>();
+  const key = space ?? v.runbook?.spaceKey ?? '';
+  return (
+    <Stack space="space.200">
+      <Text>Publish a handover page in Confluence: what moved, what was kept, who to ask now, what only the person knew, and what could not be checked. Publishing again updates the same page.</Text>
+      <Inline space="space.100" alignBlock="end">
+        <Box xcss={{ width: '220px' }}>
+          <Textfield placeholder={v.runbook?.spaceKey ?? 'Space key, e.g. OPS'} onChange={(e) => { const t = e.target.value; setSpace(t.trim().toUpperCase()); }} />
+        </Box>
+        <Button appearance="primary" isDisabled={!!busy || !key} onClick={() => act('Publishing the runbook', () => api.publishRunbook(v.case.id, key))}>{v.runbook ? 'Update runbook' : 'Publish runbook'}</Button>
+      </Inline>
+      {v.runbook?.url && <Inline space="space.050"><Text>Runbook:</Text><Link href={v.runbook.url} openNewTab>{`open the page in ${v.runbook.spaceKey}`}</Link></Inline>}
+      <Heading size="small">CSV export</Heading>
+      <Button isDisabled={!!busy} onClick={() => act('Building CSV', async () => setCsv(await api.csv(v.case.id)))}>Show case.csv and audit.csv</Button>
+      {csv && (
+        <Stack space="space.100">
+          <Text>case.csv (one row per plan item; copy with the button on the block)</Text>
+          <CodeBlock language="text" text={csv.caseCsv} />
+          <Text>audit.csv (the hash-chained log for this case)</Text>
+          <CodeBlock language="text" text={csv.auditCsv} />
+        </Stack>
+      )}
+      <Button onClick={() => setStep('verdict')}>Verdict →</Button>
     </Stack>
   );
 }

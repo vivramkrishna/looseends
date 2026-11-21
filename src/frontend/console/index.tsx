@@ -58,7 +58,7 @@ function Demo({ init, reload, open }: { init: InitData; reload: () => Promise<vo
   return (
     <Stack space="space.100">
       <Heading size="small">Demo data</Heading>
-      <Text>Creates a demo project (LEOPS) with components, filters, a board, a dashboard and 8 work items, all owned by you. You become the demo leaver: nothing of anyone else's is touched.</Text>
+      <Text>Creates a demo project (LEOPS) with components, filters, a board, a dashboard and 8 work items, and a demo space (LEDEMO) with a runbook, a locked page, a hidden page and a checklist with a task, all owned by you. You become the demo leaver: nothing of anyone else's is touched.</Text>
       <ButtonGroup>
         <Button appearance="primary" isDisabled={!!busy || (loaded && !!init.seed?.done)} onClick={() => run('Loading demo data', async () => {
           for (let i = 0; i < 30; i++) {
@@ -198,8 +198,8 @@ function About() {
   return (
     <Stack space="space.100">
       <Text>{`${PRODUCT_NAME} finds what breaks, locks, goes dark or still routes to someone when they leave, moves it to the right person after your approval, and checks every change by reading it back.`}</Text>
-      <Text>What we read, as you: filters, dashboards, boards, projects, components, project roles and open work items in Jira, plus account names. We never store email addresses or page bodies.</Text>
-      <Text>What we change, only after you approve a plan and run a dry run: filter and dashboard owners, project and component leads, work item assignees, project role members.</Text>
+      <Text>What we read, as you: filters, dashboards, boards, projects, components, project roles and open work items in Jira; page owners, restrictions, labels, authors, space administrators and tasks in Confluence; co-authors and teammates from the Teamwork Graph; plus account names. We never store email addresses or page bodies.</Text>
+      <Text>What we change, only after you approve a plan and run a dry run: filter and dashboard owners, project and component leads, work item assignees, project role members, page owners and page restrictions (you stay in a restriction you change: Confluence requires it). Space administrators are added by you from a link; we check it afterwards.</Text>
       <Text>What we can't see: anything your own permissions hide, board administrators (no API), API tokens and integrations. Those show as "not checked" or as checklist items, never as "nothing found".</Text>
       <Text>Data stays in this app's Forge storage on your site. The app calls no outside service and uses no AI.</Text>
     </Stack>

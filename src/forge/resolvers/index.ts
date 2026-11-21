@@ -2,10 +2,11 @@
 import api, { route } from '@forge/api';
 import Resolver from '@forge/resolver';
 import type { RowDecision, Settings, SurfaceId } from '../../shared/types';
+import { confluenceAdapters } from '../executor/confluence';
 import { jiraAdapters } from '../executor/jira';
 import { adminOnly, cachedChecker, type ResolverRequest } from '../guard';
-import { http, repo } from '../platform';
-import { removeStep, SEED_KEY, type SeedState, seedStep } from '../seed/jira';
+import { graph, http, repo } from '../platform';
+import { removeStep, SEED_KEY, type SeedState, seedStep } from '../seed';
 import { caseService, UserError } from '../service';
 
 const isAdmin = cachedChecker(async () => {
@@ -20,7 +21,8 @@ const resolver = new Resolver();
 
 function service(ctx: Ctx) {
   return caseService({
-    repo, http, actor: ctx.accountId ?? 'unknown', siteUrl: ctx.siteUrl ?? '', adapters: jiraAdapters(http),
+    repo, http, graph, actor: ctx.accountId ?? 'unknown', siteUrl: ctx.siteUrl ?? '',
+    adapters: { ...jiraAdapters(http), ...confluenceAdapters(http, ctx.accountId ?? '') },
     log: (m) => console.warn(m),
   });
 }
@@ -68,6 +70,9 @@ def<{ caseId: string }>('plan.dryRun', async (p, svc) => svc.dryRunStep(p.caseId
 def<{ caseId: string }>('plan.execute', async (p, svc) => svc.execStep(p.caseId));
 def<{ caseId: string; itemId?: string }>('plan.undo', async (p, svc) => svc.undo(p.caseId, p.itemId));
 
+def<{ caseId: string }>('plan.retry', async (p, svc) => ({ retried: await svc.retryFailed(p.caseId) }));
+def<{ caseId: string; spaceKey: string }>('runbook.publish', async (p, svc) => svc.publishRunbook(p.caseId, p.spaceKey ?? ''));
+def<{ caseId: string }>('case.csv', async (p, svc) => svc.exportCsv(p.caseId));
 def<{ caseId: string; key: string; state: 'done' | 'na' | null; note?: string }>('checklist.tick', async (p, svc) => ({ checklist: await svc.tick(p.caseId, p.key, p.state, p.note) }));
 def<{ caseId: string; surface: SurfaceId; note: string | null }>('coverage.attest', async (p, svc) => ({ attestations: await svc.attest(p.caseId, p.surface, p.note) }));
 def<{ caseId: string }>('verdict.refresh', async (p, svc) => ({ verdict: await svc.refreshVerdict(p.caseId) }));

@@ -6,7 +6,12 @@ import { VERDICT_PROPERTY_KEY } from '../shared/brand';
 import type {
   AccessFacts, Analysis, Attestation, CaseState, ChecklistTick, OrgSnapshot, Person, PlanItem, RowDecision, Settings, SurfaceId,
 } from '../shared/types';
-import { personOf } from './collectors/people';
+import { canViewSpace, personOf } from './collectors/people';
+import type { GraphClient } from './twg/client';
+import { buildRunbook, runbookTitle } from '../engine/runbook/storage';
+import { auditCsv, type ExecutionMeta, planCsv } from '../engine/runbook/csv';
+import { HANDOVER_LABEL } from '../shared/brand';
+import { nameOf } from '../engine/util';
 import { executeStep, undoItem, UNDO_NEEDS_ACTIVE_LEAVER, type Adapter, type ExecStore, type PrecheckResult } from './executor/runner';
 import { type Http, HttpError, p } from './http';
 import { type CaseRow, type Repo, SeqConflict } from './store/repo';
@@ -18,6 +23,7 @@ export interface ServiceDeps {
   actor: string;
   siteUrl: string;
   adapters: Partial<Record<PlanItem['action'], Adapter>>;
+  graph?: GraphClient;
   now?: () => number;
   newId?: () => string;
   log?: (m: string) => void;
@@ -122,13 +128,14 @@ export function caseService(deps: ServiceDeps) {
   }
 
   /**
-   * Before planning, check that each chosen successor can be assigned in the projects involved, so the
-   * engine can plan a role grant first instead of failing at execute time (§9.6.4).
+   * Before planning, check that each chosen successor can be assigned in the projects involved and can view
+   * the spaces involved, so the engine plans a grant (or a manual step) instead of failing at execute time (§9.6.4).
    */
   async function ensureAccess(caseId: string) {
     const chosen = [...new Set(Object.values(await decisions(caseId)).map((d) => ('to' in d ? d.to : undefined)).filter((x): x is string => !!x))].slice(0, 10);
     const objects = await repo.listObjects(caseId);
     const keys = [...new Set(objects.filter((o) => ['J7', 'J8', 'J9'].includes(o.ref.surface)).map((o) => o.projectKey).filter((k): k is string => !!k))].slice(0, 10);
+    const spaceKeys = [...new Set(objects.filter((o) => o.ref.surface === 'C1' && !o.personalSpaceOf).map((o) => o.spaceKey).filter((k): k is string => !!k))].slice(0, 10);
     let calls = 0;
     for (const id of chosen) {
       const access = (await repo.getMeta<AccessFacts>(caseId, `access:${id}`)) ?? {};
@@ -143,7 +150,16 @@ export function caseService(deps: ServiceDeps) {
           changed = true;
         } catch (e) { deps.log?.(`assignable check ${pk} failed: ${String(e)}`); }
       }
-      if (changed) await repo.putMeta(caseId, `access:${id}`, { ...access, assignable });
+      const spaceView = { ...(access.spaceView ?? {}) };
+      for (const sk of spaceKeys) {
+        if (spaceView[sk] !== undefined || calls >= 40) continue;
+        calls++;
+        try {
+          const view = await canViewSpace(http, repo, caseId, sk, id);
+          if (view !== undefined) { spaceView[sk] = view; changed = true; }
+        } catch (e) { deps.log?.(`space view check ${sk} failed: ${String(e)}`); }
+      }
+      if (changed) await repo.putMeta(caseId, `access:${id}`, { ...access, assignable, spaceView });
     }
   }
 
@@ -209,7 +225,7 @@ export function caseService(deps: ServiceDeps) {
       return withLock(caseId, async () => {
         const wasDone = (await repo.listJobs(caseId)).every((j) => j.state === 'done' || j.state === 'failed');
         const res = await runScanStep(
-          { http, repo, caseId, leaverId: c.leaverId, siteUrl: deps.siteUrl },
+          { http, repo, caseId, leaverId: c.leaverId, siteUrl: deps.siteUrl, actorId: actor, ...(deps.graph ? { graph: deps.graph } : {}) },
           { now, ...(deps.budgetMs !== undefined ? { budgetMs: deps.budgetMs } : {}), ...(deps.log ? { log: deps.log } : {}) },
         );
         if (res.done && !wasDone) {
@@ -247,6 +263,8 @@ export function caseService(deps: ServiceDeps) {
         plan: items,
         planBlocked: (await repo.getKv<Array<{ rowKey: string; reason: string }>>(`planBlocked:${caseId}`)) ?? [],
         dryRun: await repo.getKv<DryRun>(`dryrun:${caseId}`),
+        runbook: await repo.getKv<{ pageId: string; spaceKey: string; url?: string }>(`runbook:${caseId}`),
+        graph: await repo.getMeta<{ ok: boolean; reason?: string }>(caseId, 'graph:status'),
         checklist: (await repo.getKv<Record<string, ChecklistTick>>(`checklist:${caseId}`)) ?? {},
         attestations: (await repo.getKv<Partial<Record<SurfaceId, Attestation>>>(`attest:${caseId}`)) ?? {},
         activityNote: a ? await repo.getMeta<string>(caseId, 'activity:note') : undefined,
@@ -288,7 +306,10 @@ export function caseService(deps: ServiceDeps) {
         const k = `${i.ref.surface}:${i.ref.id}`;
         const title = rowsByKey.get(k)?.title ?? objByKey.get(k)?.title;
         const url = rowsByKey.get(k)?.url ?? objByKey.get(k)?.url;
-        return { ...i, ...(title ? { title } : {}), ...(url ? { url } : {}) };
+        const warnings = i.action === 'PAGE_RESTRICTION_ADD' && actor !== c.leaverId
+          ? [...(i.warnings ?? []), 'also adds you: Confluence keeps the person who changes a restriction in it']
+          : i.warnings;
+        return { ...i, ...(title ? { title } : {}), ...(url ? { url } : {}), ...(warnings ? { warnings } : {}) };
       });
       // Keep the history of items already acted on, even if a re-scan no longer finds their object.
       const kept = existing.filter((e) => !items.some((i) => i.id === e.id) && e.state !== 'PLANNED' && e.state !== 'APPROVED');
@@ -422,6 +443,76 @@ export function caseService(deps: ServiceDeps) {
       if (!a) throw new UserError('Run the scan first.');
       await publishVerdict(c, a.analysis.verdict.value);
       return a.analysis.verdict;
+    },
+
+    /** FAILED -> APPROVED, e.g. after doing an assist step by hand. Already-applied items only re-verify. */
+    async retryFailed(caseId: string) {
+      await mustCase(caseId);
+      const failed = (await repo.listPlan(caseId)).filter((i) => i.state === 'FAILED');
+      for (const i of failed) {
+        const { error: _e, ...rest } = i;
+        await repo.updatePlanItem(caseId, { ...rest, state: 'APPROVED' });
+      }
+      await audit('exec.retry', caseId, { items: failed.length });
+      return failed.length;
+    },
+
+    /** Publish (or update) the handover runbook page as the admin (plan §12.6). */
+    async publishRunbook(caseId: string, spaceKey: string) {
+      const c = await mustCase(caseId);
+      const a = await analysed(c);
+      if (!a) throw new UserError('Run the scan first.');
+      if (!spaceKey.trim()) throw new UserError('Pick a space to publish in.');
+      const st = await caseState(c);
+      const today = iso().slice(0, 10);
+      const input: Parameters<typeof buildRunbook>[0] = {
+        snapshot: a.snapshot, analysis: a.analysis, items: st.planItems ?? [], date: today,
+        caseOwnerName: nameOf(a.snapshot, actor), checklist: a.analysis.checklist, ticks: st.checklist ?? {}, attestations: st.attestations ?? {},
+      };
+      if (c.lastDay) input.lastDay = c.lastDay;
+      const body = buildRunbook(input);
+      const title = runbookTitle(c.leaverName, today);
+      const prev = await repo.getKv<{ pageId: string; spaceKey: string; url?: string }>(`runbook:${caseId}`);
+      let pageId: string;
+      let webui: string | undefined;
+      if (prev && prev.spaceKey === spaceKey) {
+        const page = await http.json<{ version?: { number?: number }; status?: string }>('confluence', 'GET', p`/wiki/api/v2/pages/${prev.pageId}`);
+        const r = await http.json<{ _links?: { webui?: string } }>('confluence', 'PUT', p`/wiki/api/v2/pages/${prev.pageId}`, {
+          id: prev.pageId, status: 'current', title, body: { representation: 'storage', value: body },
+          version: { number: (page.version?.number ?? 0) + 1, message: 'Updated by Loose Ends' },
+        });
+        pageId = prev.pageId;
+        webui = r._links?.webui;
+      } else {
+        const found = await http.json<{ results?: Array<{ id: string }> }>('confluence', 'GET', p`/wiki/api/v2/spaces?keys=${spaceKey.trim()}`);
+        const spaceId = found.results?.[0]?.id;
+        if (!spaceId) throw new UserError(`No space with key ${spaceKey} that you can see.`);
+        const r = await http.json<{ id: string; _links?: { webui?: string } }>('confluence', 'POST', '/wiki/api/v2/pages', {
+          spaceId, status: 'current', title, body: { representation: 'storage', value: body },
+        });
+        pageId = String(r.id);
+        webui = r._links?.webui;
+        await http.json('confluence', 'POST', p`/wiki/rest/api/content/${pageId}/label`, [{ prefix: 'global', name: HANDOVER_LABEL }]);
+      }
+      const siteUrl = (await repo.getMeta<string>(caseId, 'siteUrl')) ?? deps.siteUrl;
+      const url = webui ? `${siteUrl.replace(/\/$/, '')}/wiki${webui}` : `${siteUrl.replace(/\/$/, '')}/wiki/pages/viewpage.action?pageId=${pageId}`;
+      await repo.setKv(`runbook:${caseId}`, { pageId, spaceKey, url });
+      await audit('runbook.publish', caseId, { pageId, spaceKey, updated: !!prev && prev.spaceKey === spaceKey });
+      return { pageId, url };
+    },
+
+    /** case.csv and audit.csv (plan §12.7), built server-side and shown for copying. */
+    async exportCsv(caseId: string) {
+      const c = await mustCase(caseId);
+      const a = await analysed(c);
+      if (!a) throw new UserError('Run the scan first.');
+      const entries = await repo.listAudit(caseId);
+      const meta: Record<string, ExecutionMeta> = {};
+      for (const e of entries) {
+        const pl = e.payload as { item?: string; state?: string } | undefined;
+        if (e.type === 'exec.item' && pl?.item && pl.state === 'VERIFIED') meta[pl.item] = { verifiedAt: e.at, executedBy: nameOf(a.snapshot, e.actor) };
+      }
+      return { caseCsv: planCsv(await repo.listPlan(caseId), a.analysis, a.snapshot, meta), auditCsv: auditCsv(entries) };
     },
 
     async auditLog(caseId?: string) {

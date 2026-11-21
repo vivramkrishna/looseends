@@ -7,7 +7,7 @@ import type {
 import type { CaseRow } from '../../forge/store/repo';
 import type { CaseFlow, DryRun } from '../../forge/service';
 import type { JobProgress, StepResult } from '../../forge/steps';
-import type { Expected, SeedState } from '../../forge/seed/jira';
+import type { Expected, SeedState } from '../../forge/seed';
 
 export async function call<T>(key: string, payload?: Record<string, unknown>): Promise<T> {
   const r = (await invoke(key, payload)) as T & { error?: string };
@@ -31,6 +31,8 @@ export interface CaseView {
   checklist: Record<string, ChecklistTick>;
   attestations: Partial<Record<SurfaceId, Attestation>>;
   activityNote?: string;
+  runbook?: { pageId: string; spaceKey: string; url?: string };
+  graph?: { ok: boolean; reason?: string };
 }
 
 export interface InitData { me: string; settings: Settings; seed?: SeedState; seedCaseId?: string }
@@ -51,6 +53,9 @@ export const api = {
   dryRun: (caseId: string) => call<DryRun | Busy>('plan.dryRun', { caseId }),
   execute: (caseId: string) => call<{ done: boolean; items: PlanItem[] } | Busy>('plan.execute', { caseId }),
   undo: (caseId: string, itemId?: string) => call<PlanItem[] | Busy>('plan.undo', itemId ? { caseId, itemId } : { caseId }),
+  retry: (caseId: string) => call<{ retried: number }>('plan.retry', { caseId }),
+  publishRunbook: (caseId: string, spaceKey: string) => call<{ pageId: string; url: string }>('runbook.publish', { caseId, spaceKey }),
+  csv: (caseId: string) => call<{ caseCsv: string; auditCsv: string }>('case.csv', { caseId }),
   tick: (caseId: string, key: string, state: 'done' | 'na' | null, note?: string) => call<{ checklist: Record<string, ChecklistTick> }>('checklist.tick', { caseId, key, state, ...(note ? { note } : {}) }),
   attest: (caseId: string, surface: SurfaceId, note: string | null) => call<{ attestations: Record<string, Attestation> }>('coverage.attest', { caseId, surface, note }),
   refreshVerdict: (caseId: string) => call<{ verdict: { value: string; reasons: Reason[] } }>('verdict.refresh', { caseId }),

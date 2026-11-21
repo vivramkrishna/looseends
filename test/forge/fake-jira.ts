@@ -9,6 +9,13 @@ export interface FakeProject { key: string; name: string; lead: string; assignee
 export interface FakeComponent { id: string; name: string; project: string; lead?: string; assigneeType: string }
 export interface FakeIssue { key: string; summary: string; project: string; assignee?: string; status: 'new' | 'indeterminate' | 'done'; priority: string; components: string[]; comments: string[] }
 export interface FakeBoard { id: number; name: string; filterId: string; projectKey: string }
+export interface FakePage {
+  id: string; title: string; spaceId: string; ownerId: string; authorId: string; body: string; version: number;
+  labels: string[]; parentId?: string; editors: string[]; read: string[]; update: string[]; history: string[];
+}
+export interface FakeSpace { id: string; key: string; name: string; type: 'global' | 'personal'; ownerId?: string; homepageId: string; admins: string[]; adminGroups: string[]; viewers: string[] }
+export interface FakeTask { id: string; pageId: string; assignee: string; status: 'incomplete' | 'complete'; text: string }
+export interface FakeConfluence { pages: FakePage[]; spaces: FakeSpace[]; tasks: FakeTask[]; caller: string }
 
 export interface FakeSite {
   users: FakeUser[];
@@ -20,6 +27,7 @@ export interface FakeSite {
   boards: FakeBoard[];
   properties: Record<string, unknown>;
   confluence: boolean;
+  wiki?: FakeConfluence;
   calls: string[];
   /** Force a status for paths matching this regex (e.g. 403 on dashboards). */
   failures: Array<{ match: RegExp; status: number; times?: number }>;
@@ -57,7 +65,11 @@ export function fakeTransport(s: FakeSite): Transport {
     const num = (k: string, d: number) => Number(q.get(k) ?? d);
     const b = body as Record<string, unknown> | undefined;
 
-    if (product === 'confluence') return s.confluence ? res(200, { results: [] }) : res(404);
+    if (product === 'confluence') {
+      if (!s.confluence) return res(404);
+      if (!s.wiki) return res(200, { results: [] });
+      return confluenceRoute(s.wiki, method, url, q, b ?? body);
+    }
     const p = seg.slice(3).join('/'); // after rest/api/3 (or rest/agile/1.0)
 
     if (seg[1] === 'agile') {
@@ -214,4 +226,142 @@ export function demoSite(): FakeSite {
       { key: 'LEOPS-5', summary: 'Offboard: Lee Leaver', project: 'LEOPS', assignee: 'acc-admin', status: 'new', priority: 'Medium', components: [], comments: [] },
     ],
   });
+}
+
+/** Confluence: v2 pages/spaces/tasks, v1 search (CQL subset), restrictions, labels, permission check. */
+function confluenceRoute(w: FakeConfluence, method: string, url: URL, q: URLSearchParams, b: unknown): RawResponse {
+  const path = url.pathname.replace(/^\/wiki/, '');
+  const pageById = (id: string) => w.pages.find((x) => x.id === id);
+  const visible = (pg: FakePage) => pg.read.length === 0 || pg.read.includes(w.caller);
+  let m: RegExpExecArray | null;
+  if (path === '/rest/api/search') {
+    const cql = q.get('cql') ?? '';
+    const who = /"([^"]+)"/.exec(cql)?.[1] ?? '';
+    const hits = w.pages.filter(visible).filter((pg) => (cql.startsWith('mention')
+      ? pg.body.includes(`ri:account-id="${who}"`)
+      : cql.includes('lastmodified') ? pg.editors.includes(who) && w.spaces.find((x) => x.id === pg.spaceId)?.key === /space = "([^"]+)"/.exec(cql)?.[1]
+      : pg.authorId === who || pg.editors.includes(who)));
+    const start = Number(q.get('start') ?? 0);
+    const limit = Number(q.get('limit') ?? 25);
+    const slice = hits.slice(start, start + limit);
+    return res(200, { results: slice.map((pg) => ({ content: { id: pg.id, type: 'page', title: pg.title } })), size: slice.length, totalSize: hits.length, _links: start + limit < hits.length ? { next: '/rest/api/search?next' } : {} });
+  }
+  if (path === '/api/v2/pages' && method === 'POST') {
+    const body = b as { spaceId: string; title: string; body: { value: string }; parentId?: string };
+    const pg: FakePage = { id: String(9000 + w.pages.length), title: body.title, spaceId: body.spaceId, ownerId: w.caller, authorId: w.caller, body: body.body.value, version: 1, labels: [], editors: [w.caller], read: [], update: [], history: [w.caller], ...(body.parentId ? { parentId: body.parentId } : {}) };
+    w.pages.push(pg);
+    return res(200, { id: pg.id, _links: { webui: `/spaces/x/pages/${pg.id}` } });
+  }
+  if ((m = /^\/api\/v2\/pages\/(\d+)$/.exec(path))) {
+    const pg = pageById(m[1]!);
+    if (!pg || !visible(pg)) return res(404);
+    if (method === 'PUT') {
+      const body = b as { ownerId?: string; title: string; body: { value: string }; version: { number: number } };
+      if (body.version.number !== pg.version + 1) return res(409, { message: 'version conflict' });
+      pg.version = body.version.number; pg.title = body.title; pg.body = body.body.value; pg.history.push(w.caller);
+      if (body.ownerId) pg.ownerId = body.ownerId;
+      return res(200, { id: pg.id, _links: { webui: `/spaces/x/pages/${pg.id}` } });
+    }
+    return res(200, { id: pg.id, title: pg.title, status: 'current', ownerId: pg.ownerId, authorId: pg.authorId, spaceId: pg.spaceId, parentId: pg.parentId ?? null,
+      version: { number: pg.version }, body: q.get('body-format') === 'storage' ? { storage: { value: pg.body } } : {}, _links: { webui: `/spaces/x/pages/${pg.id}`, base: 'https://fake.atlassian.net/wiki' } });
+  }
+  if ((m = /^\/api\/v2\/pages\/(\d+)\/(labels|children|versions)$/.exec(path))) {
+    const pg = pageById(m[1]!);
+    if (!pg) return res(404);
+    if (m[2] === 'labels') return res(200, { results: pg.labels.map((name) => ({ name })) });
+    if (m[2] === 'children') return res(200, { results: w.pages.filter((x) => x.parentId === pg.id).map((x) => ({ id: x.id })) });
+    return res(200, { results: pg.history.map((a, i) => ({ number: i + 1, authorId: a })) });
+  }
+  if ((m = /^\/rest\/api\/content\/(\d+)\/restriction(\/byOperation)?$/.exec(path))) {
+    const pg = pageById(m[1]!);
+    if (!pg) return res(404);
+    const shape = (users: string[]) => ({ restrictions: { user: { results: users.map((accountId) => ({ accountId })) }, group: { results: [] } } });
+    if (m[2]) return res(200, { read: shape(pg.read), update: shape(pg.update) });
+    if (method === 'PUT') {
+      const ops = b as Array<{ operation: 'read' | 'update'; restrictions: { user: Array<{ accountId: string }> } }>;
+      const next: Record<'read' | 'update', string[]> = { read: [], update: [] };
+      for (const o of ops) next[o.operation] = o.restrictions.user.map((u) => u.accountId);
+      for (const op of ['read', 'update'] as const) {
+        if (next[op].length > 0 && !next[op].includes(w.caller)) return res(400, { message: 'Provided ContentRestrictions evicts current user (you)' });
+      }
+      pg.read = next.read; pg.update = next.update;
+      return res(200, {});
+    }
+  }
+  if ((m = /^\/rest\/api\/content\/(\d+)\/label$/.exec(path))) {
+    const pg = pageById(m[1]!);
+    if (pg) for (const l of b as Array<{ name: string }>) pg.labels.push(l.name);
+    return res(200, {});
+  }
+  if ((m = /^\/rest\/api\/content\/(\d+)\/permission\/check$/.exec(path))) {
+    const sp = w.spaces.find((x) => x.homepageId === m![1]);
+    const who = (b as { subject: { identifier: string } }).subject.identifier;
+    return res(200, { hasPermission: !!sp && sp.viewers.includes(who) });
+  }
+  if (path === '/api/v2/spaces') {
+    const keys = q.get('keys');
+    const list = keys ? w.spaces.filter((x) => x.key === keys) : w.spaces;
+    return res(200, { results: list.map((x) => ({ id: x.id, key: x.key, name: x.name, type: x.type, spaceOwnerId: x.ownerId ?? null, homepageId: x.homepageId })) });
+  }
+  if ((m = /^\/api\/v2\/spaces\/(\d+)$/.exec(path))) {
+    const x = w.spaces.find((y) => y.id === m![1]);
+    return x ? res(200, { id: x.id, key: x.key, name: x.name, type: x.type, spaceOwnerId: x.ownerId ?? null, homepageId: x.homepageId }) : res(404);
+  }
+  if ((m = /^\/api\/v2\/spaces\/(\d+)\/permissions$/.exec(path))) {
+    const x = w.spaces.find((y) => y.id === m![1]);
+    if (!x) return res(404);
+    return res(200, { results: [
+      { principal: { type: 'access-class', id: 'ALL_PRODUCT_ADMINS' }, operation: { key: 'administer', targetType: 'space' } },
+      ...x.admins.map((id) => ({ principal: { type: 'user', id }, operation: { key: 'administer', targetType: 'space' } })),
+      ...x.adminGroups.map((id) => ({ principal: { type: 'group', id }, operation: { key: 'administer', targetType: 'space' } })),
+      ...x.viewers.map((id) => ({ principal: { type: 'user', id }, operation: { key: 'read', targetType: 'space' } })),
+    ], _links: {} });
+  }
+  if (path === '/api/v2/tasks') {
+    const who = q.get('assigned-to');
+    return res(200, { results: w.tasks.filter((t) => (!who || t.assignee === who) && t.status === (q.get('status') ?? t.status)).map((t) => ({ id: t.id, pageId: t.pageId, body: { storage: { value: `<p>${t.text}</p>` } } })) });
+  }
+  return res(404, { message: `fake: no route ${method} ${path}` });
+}
+
+/** Adds the Confluence part of the demo layout (plan §18.2 items 9–15) to a fake site. */
+export function withConfluence(s: FakeSite, caller = 'acc-admin'): FakeSite {
+  const L = 'acc-leaver';
+  const page = (id: string, title: string, extra: Partial<FakePage> = {}): FakePage => ({ id, title, spaceId: '1', ownerId: L, authorId: L, body: '<p>x</p>', version: 1, labels: [], editors: [L], read: [], update: [], history: [L], ...extra });
+  s.confluence = true;
+  s.wiki = {
+    caller,
+    spaces: [
+      { id: '1', key: 'LEDEMO', name: 'Loose Ends Demo', type: 'global', homepageId: '100', admins: [L], adminGroups: [], viewers: [L, 'acc-maya', 'acc-admin'] },
+      { id: '2', key: 'TEAM', name: 'Team', type: 'global', homepageId: '200', admins: [L, 'acc-priya'], adminGroups: [], viewers: [L, 'acc-maya', 'acc-priya', 'acc-admin'] },
+    ],
+    pages: [
+      page('101', 'Payments incident runbook', { labels: ['runbook'] }),
+      page('102', 'On-call rota', { update: [L] }),
+      page('103', 'Vendor contracts', { read: [L], update: [L] }),
+      page('104', 'Release checklist'),
+      page('105', 'Release checklist: web', { parentId: '104' }),
+      page('106', 'Release checklist: mobile', { parentId: '104' }),
+      page('107', 'Team handbook', { history: [L, 'acc-maya'], editors: [L, 'acc-maya'], labels: ['runbook'] }), // co-authored
+      page('201', 'Maya page mentioning Lee', { ownerId: 'acc-maya', authorId: 'acc-maya', editors: ['acc-maya'], history: ['acc-maya'], body: `<p><ac:link><ri:user ri:account-id="${L}" /></ac:link></p>`, spaceId: '2' }),
+    ],
+    tasks: [{ id: '5001', pageId: '104', assignee: L, status: 'incomplete', text: 'Update this checklist' }],
+  };
+  return s;
+}
+
+/** A fake Teamwork Graph answering the three persisted queries. */
+export function fakeGraph(rows: { pages?: Array<[string, string?]>; teams?: Array<[string, string]> } = {}, fail?: string) {
+  return async (_query: string, variables: Record<string, unknown>) => {
+    if (fail) return { status: 200, body: { errors: [{ message: fail }] } };
+    const k = String(variables.k);
+    const pageAri = (id: string) => `ari:cloud:confluence:cloud:page/${id}`;
+    const userAri = (id: string) => `ari:cloud:identity::user/${id}`;
+    const edge = (cols: Record<string, string>) => ({ node: { columns: Object.entries(cols).map(([key, id]) => ({ key, value: { __typename: 'CypherQueryResultNode', id } })) } });
+    let edges: unknown[] = [];
+    if (k === '8e0779d0-8e3f-46bf-a6f9-292c95749990') edges = [...new Set((rows.pages ?? []).map(([p]) => p))].map((p) => edge({ p: pageAri(p) }));
+    if (k === '26bcfa85-510b-4231-8207-874160f5e0cc') edges = (rows.pages ?? []).filter(([, c]) => c).map(([p, c]) => edge({ p: pageAri(p), c: userAri(c!) }));
+    if (k === '131aac59-2690-4e90-89bc-10510e277c9c') edges = (rows.teams ?? []).map(([t, m]) => edge({ t, m: userAri(m) }));
+    return { status: 200, body: { data: { customQuery: { edges, pageInfo: { hasNextPage: false } } } } };
+  };
 }

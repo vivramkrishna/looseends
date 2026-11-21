@@ -24,7 +24,7 @@ export function planCsv(items: PlanItem[], analysis: Analysis, snapshot: OrgSnap
     const row = analysis.rows.find((r) => r.key === refKey(p.ref));
     const obj = snapshot.objects.find((o) => refKey(o.ref) === refKey(p.ref));
     const m = meta[p.id] ?? {};
-    return [p.ref.surface, p.ref.id, row?.title ?? obj?.title ?? '', row?.url ?? obj?.url ?? '', p.detail ? `${p.action}:${p.detail}` : p.action,
+    return [p.ref.surface, p.ref.id, row?.title ?? obj?.title ?? p.title ?? '', row?.url ?? obj?.url ?? p.url ?? '', p.detail ? `${p.action}:${p.detail}` : p.action,
       p.from ? nameOf(snapshot, p.from) : '', p.to ? nameOf(snapshot, p.to) : '', p.state, m.verifiedAt ?? '', m.executedBy ?? '', p.reason ?? p.error ?? ''];
   });
   return toCsv(header, rows);

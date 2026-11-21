@@ -1,7 +1,8 @@
 // The leaver, everyone the snapshot mentions, and recent activity for successor ranking (plan §11.3).
 // Only accountId, displayName, active and accountType are kept: never email.
 import type { AccessFacts, Activity, AccountType, OwnedObject, Person, SurfaceId } from '../../shared/types';
-import { HttpError, p } from '../http';
+import { type Http, HttpError, p } from '../http';
+import type { Repo } from '../store/repo';
 import type { Collector, CoverageDelta } from './types';
 
 interface ApiUser { accountId: string; displayName?: string; active?: boolean; accountType?: string }
@@ -12,7 +13,7 @@ export function personOf(u: ApiUser): Person {
   return { accountId: u.accountId, displayName: u.displayName ?? 'Unknown user', active: u.active === true, accountType };
 }
 
-const CONFLUENCE_P0: SurfaceId[] = ['C1', 'C2', 'C3', 'C6'];
+const CONFLUENCE_SURFACES: SurfaceId[] = ['C1', 'C2', 'C3', 'C4', 'C6', 'C7', 'C8'];
 
 /** First job: the leaver, the site URL, the app's own account (never a successor) and whether Confluence exists. */
 export const collectLeaver: Collector = async (ctx) => {
@@ -26,9 +27,8 @@ export const collectLeaver: Collector = async (ctx) => {
   try {
     confluence = (await ctx.http.request('confluence', 'GET', '/wiki/api/v2/spaces?limit=1')).status === 200;
   } catch { confluence = false; }
-  const coverage: CoverageDelta[] = CONFLUENCE_P0.map((surface) => confluence
-    ? { surface, found: 0, scanned: 0, status: 'skipped', reason: 'Confluence checks are not in this version yet' }
-    : { surface, found: 0, scanned: 0, status: 'skipped', reason: 'Confluence isn\'t on this site', notApplicable: true });
+  // With Confluence present, the Confluence jobs report their own coverage.
+  const coverage: CoverageDelta[] = confluence ? [] : CONFLUENCE_SURFACES.map((surface) => ({ surface, found: 0, scanned: 0, status: 'skipped', reason: 'Confluence isn\'t on this site', notApplicable: true }));
   return {
     meta: { leaver, siteUrl: info.baseUrl ?? ctx.siteUrl, confluence, ...(appAccountId ? { appAccountId } : {}) },
     coverage,
@@ -50,8 +50,25 @@ export function mentionedIds(objects: OwnedObject[], members: string[][], leaver
   return [...n.entries()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map(([id]) => id);
 }
 
+/** Project role members, plus graph teammates (they are successor candidates too). */
 async function membersOf(ctx: Parameters<Collector>[0]): Promise<string[][]> {
-  return (await ctx.repo.listMeta(ctx.caseId, 'members:')).map((m) => m.value as string[]);
+  const roles = (await ctx.repo.listMeta(ctx.caseId, 'members:')).map((m) => m.value as string[]);
+  const teams = (await ctx.repo.getMeta<Record<string, string[]>>(ctx.caseId, 'graph:teams')) ?? {};
+  return [...roles, Object.keys(teams)];
+}
+
+/** Can this person view the space? Checked on the space home page (Confluence has no per-space check). */
+export async function canViewSpace(http: Http, repo: Repo, caseId: string, spaceKey: string, accountId: string): Promise<boolean | undefined> {
+  const k = `spacekey:${spaceKey}`;
+  let home = await repo.getMeta<string | null>(caseId, k);
+  if (home === undefined) {
+    const found = await http.json<{ results?: Array<{ homepageId?: string | null }> }>('confluence', 'GET', p`/wiki/api/v2/spaces?keys=${spaceKey}`);
+    home = found.results?.[0]?.homepageId ? String(found.results[0].homepageId) : null;
+    await repo.putMeta(caseId, k, home);
+  }
+  if (!home) return undefined;
+  const r = await http.json<{ hasPermission?: boolean }>('confluence', 'POST', p`/wiki/rest/api/content/${home}/permission/check`, { subject: { type: 'user', identifier: accountId }, operation: 'read' });
+  return r.hasPermission === true;
 }
 
 /** Resolve everyone mentioned, 50 per call. */
@@ -69,7 +86,7 @@ export const collectPeople: Collector = async (ctx, cursor) => {
   return { meta: { people }, next: nextI < ids.length ? { i: nextI } : undefined };
 };
 
-export const ACTIVITY_CAPS = { candidates: 15, projects: 5, components: 5 } as const;
+export const ACTIVITY_CAPS = { candidates: 15, projects: 5, components: 5, spaces: 3 } as const;
 
 const q = (id: string) => `"${id.replace(/"/g, '')}"`;
 
@@ -93,12 +110,17 @@ export const collectActivity: Collector = async (ctx, cursor) => {
     .slice(0, ACTIVITY_CAPS.candidates);
   const projects = topKeys(objects.map((o) => o.projectKey), ACTIVITY_CAPS.projects);
   const components = topKeys(objects.map((o) => o.componentId), ACTIVITY_CAPS.components);
+  const spaces = topKeys(objects.filter((o) => o.ref.product === 'confluence' && !o.personalSpaceOf).map((o) => o.spaceKey), ACTIVITY_CAPS.spaces);
+  const teams = (await ctx.repo.getMeta<Record<string, string[]>>(ctx.caseId, 'graph:teams')) ?? {};
+  const cql = async (query: string) => (await ctx.http.json<{ totalSize?: number }>('confluence', 'GET', `/wiki/rest/api/search?cql=${encodeURIComponent(query)}&limit=1`)).totalSize ?? 0;
   const count = async (jql: string) => (await ctx.http.json<{ count?: number }>('jira', 'POST', '/rest/api/3/search/approximate-count', { jql })).count ?? 0;
 
   const meta: Record<string, unknown> = {};
+  // The engine compares candidates' teams with the leaver's (S_SAME_TEAM).
+  if (c.i === 0) meta[`act:${ctx.leaverId}`] = { accountId: ctx.leaverId, projectIssues90d: {}, componentIssues90d: {}, spacesEdited90d: {}, teams: teams[ctx.leaverId] ?? [], openLoad: 0 } satisfies Activity;
   for (const id of candidates.slice(c.i, c.i + 2)) {
-    const act: Activity = { accountId: id, projectIssues90d: {}, componentIssues90d: {}, spacesEdited90d: {}, teams: [], openLoad: 0 };
-    const access: AccessFacts = { assignable: {} };
+    const act: Activity = { accountId: id, projectIssues90d: {}, componentIssues90d: {}, spacesEdited90d: {}, teams: teams[id] ?? [], openLoad: 0 };
+    const access: AccessFacts = { assignable: {}, spaceView: {} };
     try {
       act.openLoad = await count(`assignee = ${q(id)} AND statusCategory != Done`);
       for (const pk of projects) {
@@ -110,6 +132,12 @@ export const collectActivity: Collector = async (ctx, cursor) => {
       for (const comp of components) {
         const nItems = await count(`assignee = ${q(id)} AND component = ${comp} AND updated >= -90d`);
         if (nItems > 0) act.componentIssues90d[comp] = nItems;
+      }
+      for (const sk of spaces) {
+        const edits = await cql(`contributor = ${q(id)} AND space = ${q(sk)} AND lastmodified >= now("-90d")`);
+        if (edits > 0) act.spacesEdited90d[sk] = edits;
+        const view = await canViewSpace(ctx.http, ctx.repo, ctx.caseId, sk, id);
+        if (view !== undefined) access.spaceView![sk] = view;
       }
     } catch (e) {
       // Activity is evidence, not coverage: keep what we have and say so on the case.
