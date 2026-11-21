@@ -179,12 +179,17 @@ def('seed.check', async (_p, svc) => {
   const v = await svc.view(caseId);
   if (!v.analysis) throw new UserError('Scan the demo case first.');
   const found = new Set(v.analysis.findings.map((f) => `${f.surface}:${f.ref.id}`));
-  const rows = st.expected.map((e) => ({ ...e, found: found.has(`${e.surface}:${e.id}`) }));
+  // An object this case already moved (and read back) no longer belongs to the person: that's not a miss.
+  const moved = new Set(v.plan.filter((i) => i.state === 'VERIFIED').map((i) => i.ref.id));
+  // Boards are fixed through their filter; seeds older than `via` count a board as moved when every seeded filter was.
+  const filtersMoved = st.expected.filter((e) => e.surface === 'J1').every((e) => moved.has(e.id));
+  const isMoved = (e: (typeof st.expected)[number]) => moved.has(e.id) || (e.surface === 'J5' && (e.via ? moved.has(e.via) : filtersMoved));
+  const rows = st.expected.map((e) => ({ ...e, found: found.has(`${e.surface}:${e.id}`), moved: !found.has(`${e.surface}:${e.id}`) && isMoved(e) }));
   const expectedKeys = new Set(st.expected.map((e) => `${e.surface}:${e.id}`));
   const extra = v.analysis.findings
     .filter((f) => !expectedKeys.has(`${f.surface}:${f.ref.id}`))
     .map((f) => ({ surface: f.surface, id: f.ref.id, title: f.title, mode: f.mode }));
-  return { rows, extra, foundCount: rows.filter((r) => r.found).length, expectedCount: rows.length, coverage: v.snapshot?.coverage ?? [] };
+  return { rows, extra, foundCount: rows.filter((r) => r.found).length, movedCount: rows.filter((r) => r.moved).length, expectedCount: rows.length, coverage: v.snapshot?.coverage ?? [] };
 });
 
 export const handler = resolver.getDefinitions();

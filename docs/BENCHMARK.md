@@ -8,11 +8,27 @@ The holdout split (15 orgs) was generated once and frozen before the first bench
 
 Rates show the count; intervals are Wilson 95%. Release gates (`bench/thresholds.json`, holdout): blocking-item recall ≥ 0.95, decoys flagged as blocking ≤ 0.03, successor top-3 ≥ 0.80 (REST + GRAPH), verdict safety = 1.00.
 
-**Limits of this benchmark.** The generator and the engine were written by the same team, so detection recall mostly shows that the engine implements its own rules on realistic data; the interesting numbers are the baselines' recall, decoy handling, successor ranking under noise, and verdict safety under injected coverage failures. Verdict scenarios model attestations as honest (an admin who attests "automation checked by hand" handled the rules); the engine cannot detect a false attestation, which is why every attestation is audited. Live timings and the manual stopwatch baseline need the dev site and are not measured yet (see docs/HUMAN-TODO.md).
+**Limits of this benchmark.** The generator and the engine were written by the same team, so detection recall mostly shows that the engine implements its own rules on realistic data; the interesting numbers are the baselines' recall, decoy handling, successor ranking under noise, and verdict safety under injected coverage failures. Verdict scenarios model attestations as honest (an admin who attests "automation checked by hand" handled the rules); the engine cannot detect a false attestation, which is why every attestation is audited. The manual stopwatch baseline needs a human and is not measured yet (see docs/HUMAN-TODO.md).
+
+## Live timings
+
+Measured on our dev site (temp-now.atlassian.net, Standard trial, about 10 projects and spaces) on 21 Nov 2026, from the audit log's timestamps (client-driven steps of at most 12 s each, so wall time includes the browser round trips).
+
+| Operation | Size | Wall time |
+|---|---|---|
+| Full scan: Jira + Confluence + Teamwork Graph, about 20 jobs | 38 objects, 45 findings | 23–26 s |
+| Jira-only scan (before the Confluence collectors) | 20 objects | 8 s |
+| Dry run (prechecks only) | 28 writes | ≤ 15 s |
+| Execute: precheck, write and read-back per item | 28 writes (filters, dashboard, leads, work items, page owners, restrictions, space admin) | about 30 s |
+| Undo with read-back | 16 Jira writes | 10 s |
+| Orphan sweep | 6 filters, 2 dashboards, 2 projects, 3 components | 2 s |
+
+Audit chain after these runs: intact, 112 entries.
+
 
 ## Dev
 
-30 orgs, 60 leavers, 4856 planted items. Engine time per leaver (p50): 2.2 ms.
+30 orgs, 60 leavers, 4856 planted items. Engine time per leaver (p50): 2.0 ms.
 
 ### Strategies
 

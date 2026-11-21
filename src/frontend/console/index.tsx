@@ -89,12 +89,12 @@ function Demo({ init, reload, open }: { init: InitData; reload: () => Promise<vo
       {log.length > 0 && <Box>{log.map((l, i) => <Text key={i}>{l}</Text>)}</Box>}
       {check && (
         <Stack space="space.050">
-          <Text>{`Found ${check.foundCount} of ${check.expectedCount} expected demo objects.`}</Text>
+          <Text>{`Found ${check.foundCount} of ${check.expectedCount} expected demo objects${check.movedCount ? `; ${check.movedCount} more were already moved by this case (verified)` : ''}.`}</Text>
           <DynamicTable
             head={{ cells: [{ key: 's', content: 'Surface' }, { key: 't', content: 'Expected object' }, { key: 'f', content: 'Found' }] }}
             rows={check.rows.map((r) => ({ key: `${r.surface}:${r.id}`, cells: [
               { key: 's', content: r.surface }, { key: 't', content: r.title },
-              { key: 'f', content: <Lozenge appearance={r.found ? 'success' : 'removed'}>{r.found ? 'found' : 'missed'}</Lozenge> },
+              { key: 'f', content: <Lozenge appearance={r.found ? 'success' : r.moved ? 'inprogress' : 'removed'}>{r.found ? 'found' : r.moved ? 'moved by this case' : 'missed'}</Lozenge> },
             ] }))}
           />
           {check.extra.length > 0 && <Text>{`Also found (not seeded): ${check.extra.map((x) => `${x.surface} ${x.title}`).join('; ')}`}</Text>}
@@ -250,8 +250,8 @@ function BenchmarkTab({ init }: { init: InitData }) {
       {error && <SectionMessage appearance="error"><Text>{error}</Text></SectionMessage>}
       {check && (
         <Stack space="space.050">
-          <Text>{`Found ${check.foundCount} of ${check.expectedCount} expected demo objects.`}</Text>
-          {check.rows.filter((r) => !r.found).map((r) => <Text key={`${r.surface}:${r.id}`}>{`Missed: ${r.surface} ${r.title}`}</Text>)}
+          <Text>{`Found ${check.foundCount} of ${check.expectedCount} expected demo objects${check.movedCount ? `; ${check.movedCount} more were already moved by this case (verified), so they no longer belong to the person` : ''}.`}</Text>
+          {check.rows.filter((r) => !r.found && !r.moved).map((r) => <Text key={`${r.surface}:${r.id}`}>{`Missed: ${r.surface} ${r.title}`}</Text>)}
           {check.coverage.filter((c) => c.status !== 'complete').map((c) => <Text key={c.surface}>{`${c.surface}: ${c.notApplicable ? 'not on this site' : c.status}${c.reason ? ` (${c.reason})` : ''}`}</Text>)}
         </Stack>
       )}

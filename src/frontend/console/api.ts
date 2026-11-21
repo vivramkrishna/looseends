@@ -40,7 +40,7 @@ export interface CaseView {
 }
 
 export interface InitData { me: string; settings: Settings; seed?: SeedState; seedComplete: boolean; seedCaseId?: string }
-export interface LiveCheck { rows: Array<Expected & { found: boolean }>; extra: Array<{ surface: SurfaceId; id: string; title: string; mode: string }>; foundCount: number; expectedCount: number; coverage: Coverage[] }
+export interface LiveCheck { rows: Array<Expected & { found: boolean; moved: boolean }>; extra: Array<{ surface: SurfaceId; id: string; title: string; mode: string }>; foundCount: number; movedCount: number; expectedCount: number; coverage: Coverage[] }
 
 export const api = {
   init: () => call<InitData>('app.init'),

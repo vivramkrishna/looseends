@@ -7,7 +7,7 @@ import { type Http, HttpError, p } from '../http';
 import type { Repo } from '../store/repo';
 
 export interface SeedObject { kind: 'project' | 'component' | 'issue' | 'filter' | 'board' | 'dashboard' | 'space' | 'page'; id: string; title: string }
-export interface Expected { surface: SurfaceId; id: string; mode?: BreakMode; title: string }
+export interface Expected { surface: SurfaceId; id: string; mode?: BreakMode; title: string; /** boards: the filter whose owner change fixes them */ via?: string }
 export interface SeedState {
   step: number;
   issuesMade: number;
@@ -83,7 +83,7 @@ export async function seedStep(http: Http, repo: Repo, me: string, now: () => nu
         for (const b of boards.values ?? []) {
           const cfg = await http.json<{ filter?: { id?: string | number; name?: string } }>('jira', 'GET', p`/rest/agile/1.0/board/${b.id}/configuration`);
           if (cfg.filter?.id !== undefined) made({ kind: 'filter', id: String(cfg.filter.id), title: cfg.filter.name ?? 'Board filter' }, { surface: 'J1', id: String(cfg.filter.id) });
-          made({ kind: 'board', id: String(b.id), title: b.name }, { surface: 'J5', id: String(b.id) });
+          made({ kind: 'board', id: String(b.id), title: b.name }, { surface: 'J5', id: String(b.id), ...(cfg.filter?.id !== undefined ? { via: String(cfg.filter.id) } : {}) });
         }
         // Administrators role: the creator is its only user unless the site adds groups (J11 LOCKS when sole).
         st.step++;
@@ -141,7 +141,7 @@ export async function seedStep(http: Http, repo: Repo, me: string, now: () => nu
         const b = await http.json<{ id: number; name: string }>('jira', 'POST', '/rest/agile/1.0/board', {
           name: 'LEOPS Kanban', type: 'kanban', filterId: Number(st.filters['LEOPS open payments']), location: { type: 'project', projectKeyOrId: DEMO_PROJECT_KEY },
         });
-        made({ kind: 'board', id: String(b.id), title: b.name }, { surface: 'J5', id: String(b.id) });
+        made({ kind: 'board', id: String(b.id), title: b.name }, { surface: 'J5', id: String(b.id), via: st.filters['LEOPS open payments']! });
         st.step++;
         break;
       }

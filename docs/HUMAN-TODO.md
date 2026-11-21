@@ -20,5 +20,9 @@ Things only a person can do. The builder can't log in, create accounts, publish 
 | Phase 4 | Add the validator to the demo offboarding workflow on the dev site (for the video). | done 21 Nov for LESP and LEOPS (builder) |
 | Phase 4 | Answer Jira's "What kind of work do you do?" survey once on temp-now (it blocks every work item page), then open LEOPS-9 and check the Loose Ends panel renders (status, counts, buttons). | open |
 | Phase 5 | Stopwatch the manual baseline once (plan §19.3). | open |
-| Phase 6 | Two install swaps; Marketplace listing (listed app id; register persisted queries for it too); re-scan rivals. | open |
+| Phase 5 | Turn on Rovo for the temp-now org (admin.atlassian.com → Rovo, if the plan allows), then ask the *Loose Ends* agent "What breaks if I leave on Friday?" and "Is the offboarding for LEOPS-9 ready?". | open |
+| Phase 5 | "Done when" check: someone who has never seen the app follows docs/JUDGES.md on a clean site with Confluence and reaches the headline + the locked page unlocked in under 3 minutes. (looseends-clean has no Confluence.) | open |
+| Before the video | Reset the demo on temp-now: **Remove demo data** (pages and the LEOPS project go to the trash, the LEDEMO space is deleted), then **Load demo data**, so everything starts owned by you again. Re-add the validator to the new LEOPS workflow. | open |
+| Phase 6 | Two install swaps; re-scan rivals. | open |
+| **Very last** | Marketplace listing (listed app id; register the persisted graph queries for it too). **Only after the video is recorded and you have verified everything.** | on hold by decision |
 | Phase 7 | Record and upload the video; submit on Devpost by 19 Dec 2026. | open |

@@ -116,3 +116,11 @@ Site `looseends-clean.atlassian.net` (cloudId 6e49417b-8330-4596-9ac7-0f26831cb5
 - **Gate lets it through**: property `{verdict: READY, open: 0, unchecked: 0}` → transition **204**, LEOPS-9 Done. Then: LEOPS-9 back to Backlog, checklist requirement back on, property re-published as NOT_READY.
 - **New collectors**: J12 177 grants scanned, J13 6 filters, J14 0 (JSM present, accepted), J10 partial only because of JSM's "Approvers" field (D-046, fixed after the run).
 - **Not checked live**: the issue panel's rendering. Jira redirects every work item page to a "What kind of work do you do?" onboarding survey for this account, which only the human should answer.
+
+## Phase 5 run on temp-now (21 Nov 2026)
+
+- **Migration v010** (`ALTER TABLE cases ADD COLUMN mode`) applied on first call after deploy.
+- **Orphan sweep** from the tab: 6 filters, 2 dashboards, 2 projects, 3 components checked in 2 s; 0 deactivated owners (the site has none; the deactivated-owner path is covered by `test/forge/sweep.test.ts`). The weekly scheduled run has not fired yet.
+- **Benchmark tab** renders the bundled holdout results; **live check** reads "Found 2 of 30 expected demo objects; 28 more were already moved by this case (verified)" after D-052.
+- **Audit chain**: intact, 112 entries. Timings in docs/BENCHMARK.md (Live timings).
+- **Rovo**: the agent and actions deploy (lint clean), but Rovo is not enabled on temp-now (no Rovo or chat entry in Jira or Confluence), so the agent was not tried in chat. Enabling Rovo is an org admin setting.
