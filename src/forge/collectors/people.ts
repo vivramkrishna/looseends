@@ -13,7 +13,7 @@ export function personOf(u: ApiUser): Person {
   return { accountId: u.accountId, displayName: u.displayName ?? 'Unknown user', active: u.active === true, accountType };
 }
 
-const CONFLUENCE_SURFACES: SurfaceId[] = ['C1', 'C2', 'C3', 'C4', 'C6', 'C7', 'C8'];
+const CONFLUENCE_SURFACES: SurfaceId[] = ['C1', 'C2', 'C3', 'C4', 'C6', 'C7', 'C8', 'C9'];
 
 /** First job: the leaver, the site URL, the app's own account (never a successor) and whether Confluence exists. */
 export const collectLeaver: Collector = async (ctx) => {

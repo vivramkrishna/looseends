@@ -533,6 +533,67 @@ export function subscriptionsOf(f: { id: string; name: string; viewUrl?: string;
   }));
 }
 
+interface NotificationScheme { id: number | string; name: string; notificationSchemeEvents?: Array<{ event?: { id?: number; name?: string }; notifications?: Array<{ notificationType?: string; parameter?: string; user?: { accountId?: string } }> }> }
+
+/**
+ * J16: notification scheme events that email the leaver by name, and issue security levels that list them
+ * (the level goes dark if they are its only holder). Report only; changing schemes is an admin's call.
+ */
+export const collectSchemes: Collector = async (ctx, cursor) => {
+  const c = (cursor as { startAt: number } | undefined) ?? { startAt: 0 };
+  const page = await ctx.http.json<Paged<NotificationScheme>>('jira', 'GET', p`/rest/api/3/notificationscheme?expand=all&maxResults=25&startAt=${c.startAt}`);
+  const objects: OwnedObject[] = [];
+  for (const sc of page.values ?? []) {
+    for (const ev of sc.notificationSchemeEvents ?? []) {
+      const named = (ev.notifications ?? []).some((n) => n.notificationType === 'User' && (n.user?.accountId ?? n.parameter) === ctx.leaverId);
+      if (!named) continue;
+      objects.push({
+        ref: { surface: 'J16', product: 'jira', id: `ns:${sc.id}:${ev.event?.id ?? '?'}` },
+        title: `"${ev.event?.name ?? 'event'}" emails in "${sc.name}"`,
+        url: `${site(ctx)}/secure/admin/EditNotifications!default.jspa?schemeId=${sc.id}`,
+        admins: [{ kind: 'user', id: ctx.leaverId }],
+        sources: ['REST'],
+      });
+    }
+  }
+  const coverage: CoverageDelta[] = [{ surface: 'J16', found: objects.length, scanned: page.values?.length ?? 0 }];
+  const n = next(page, c.startAt);
+  if (n) return { objects, coverage, next: n };
+  // Last page of notification schemes: security levels in one pass (few per site).
+  const members = await ctx.http.json<Paged<{ issueSecurityLevelId?: string | number; issueSecuritySchemeId?: string | number; holder?: { type?: string; parameter?: string; value?: string } }>>(
+    'jira', 'GET', '/rest/api/3/issuesecurityschemes/level/member?maxResults=1000');
+  const byLevel = new Map<string, { scheme: string; holders: Principal[] }>();
+  for (const m of members.values ?? []) {
+    const lvl = String(m.issueSecurityLevelId ?? '?');
+    const t = m.holder?.type ?? '';
+    const v = m.holder?.parameter ?? m.holder?.value ?? '';
+    const pr: Principal = t === 'user' ? { kind: 'user', id: v } : t === 'group' ? { kind: 'group', id: v || 'group' } : { kind: 'role', id: `${t}:${v}` };
+    const e = byLevel.get(lvl) ?? { scheme: String(m.issueSecuritySchemeId ?? ''), holders: [] };
+    e.holders.push(pr);
+    byLevel.set(lvl, e);
+  }
+  const mine = [...byLevel].filter(([, e]) => e.holders.some((h) => h.kind === 'user' && h.id === ctx.leaverId));
+  const names = new Map<string, string>();
+  if (mine.length > 0) {
+    try {
+      const lv = await ctx.http.json<Paged<{ id: string | number; name?: string }>>('jira', 'GET', '/rest/api/3/issuesecurityschemes/level?maxResults=1000');
+      for (const l of lv.values ?? []) if (l.name) names.set(String(l.id), l.name);
+    } catch { /* names are cosmetic */ }
+  }
+  for (const [lvl, e] of mine) {
+    objects.push({
+      ref: { surface: 'J16', product: 'jira', id: `isl:${lvl}` },
+      title: `Security level "${names.get(lvl) ?? lvl}"${e.scheme ? ` (scheme ${e.scheme})` : ''}`,
+      url: `${site(ctx)}/secure/admin/ViewIssueSecuritySchemes.jspa`,
+      admins: e.holders,
+      sources: ['REST'],
+    });
+  }
+  coverage[0]!.found = objects.length;
+  if (members.isLast === false) coverage.push({ surface: 'J16', found: 0, scanned: 0, status: 'partial', reason: 'checked the first 1000 security level members' });
+  return { objects, coverage };
+};
+
 interface PermissionScheme { id: number | string; name: string; permissions?: Array<{ permission: string; holder?: { type?: string; parameter?: string; value?: string } }> }
 
 /** J12: permission grants made to the leaver as a person (no group or role behind them). */

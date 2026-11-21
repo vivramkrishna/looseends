@@ -146,3 +146,21 @@ describe('Confluence writes', () => {
     expect(item.state).toBe('VERIFIED');
   });
 });
+
+describe('whiteboards and databases (C9)', () => {
+  it('reports the ones the leaver owns, skips others\' and notes the ones it could not read', async () => {
+    const site = withConfluence(demoSite(), 'acc-admin');
+    site.wiki!.boards = [
+      { id: '7001', type: 'whiteboard', title: 'Payments architecture', ownerId: L, contributors: [L] },
+      { id: '7002', type: 'database', title: 'Vendor tracker', ownerId: L, contributors: [L, 'acc-maya'] },
+      { id: '7003', type: 'whiteboard', title: 'Maya retro', ownerId: 'acc-maya', contributors: [L, 'acc-maya'] },
+      { id: '7004', type: 'whiteboard', title: 'Secret', ownerId: L, contributors: [L], restricted: true },
+    ];
+    const { svc } = setup({ site });
+    const c = await svc.createCase({ leaverId: L });
+    await scan(svc, c.id);
+    const v = await svc.view(c.id);
+    expect(v.analysis!.findings.filter((f) => f.surface === 'C9').map((f) => `${f.ref.id}:${f.mode}`).sort()).toEqual(['7001:ORPHANS', '7002:ORPHANS']);
+    expect(v.snapshot!.coverage.find((x) => x.surface === 'C9')).toMatchObject({ status: 'partial', found: 2 });
+  });
+});

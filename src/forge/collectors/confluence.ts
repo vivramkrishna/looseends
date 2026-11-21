@@ -8,7 +8,7 @@ import { PERSISTED_QUERIES } from '../twg/queries';
 import { accountIdOf, GraphError, pageIdOf, userAri } from '../twg/client';
 import type { Collector, CollectCtx, CoverageDelta, JobOutput } from './types';
 
-export const CONFLUENCE_CAPS = { candidates: 2000, contributorPages: 300, spaces: 50, tasks: 100, pagesPerStep: 5 } as const;
+export const CONFLUENCE_CAPS = { candidates: 2000, contributorPages: 300, spaces: 50, tasks: 100, pagesPerStep: 5, boards: 200 } as const;
 /** Pages with at least this many children get their contributors checked (C6), as do runbook-like pages. */
 export const C6_MIN_CHILDREN = 2;
 
@@ -264,5 +264,46 @@ export const collectTasks: Collector = async (ctx) => {
   });
   const coverage: CoverageDelta[] = [{ surface: 'C7', found: objects.length, scanned: objects.length }];
   if (res._links?.next) coverage.push({ surface: 'C7', found: 0, scanned: 0, status: 'partial', reason: `first ${CONFLUENCE_CAPS.tasks} tasks only` });
+  return { objects, coverage };
+};
+
+/**
+ * C9 (P2): whiteboards and databases the leaver owns. Search finds what they contributed to (`type` and
+ * `contributor` work in CQL, VERIFY-LOG C9); the v2 item gives the owner. Report only: there is no owner API.
+ */
+export const collectBoardsAndDatabases: Collector = async (ctx, cursor) => {
+  if (!(await hasConfluence(ctx))) return {};
+  const c = (cursor as { start: number } | undefined) ?? { start: 0 };
+  const cql = `type in (whiteboard, database) AND contributor = "${ctx.leaverId.replace(/"/g, '')}"`;
+  const res = await ctx.http.json<{ results?: Array<{ content?: { id?: string; type?: string } }>; size?: number; _links?: { next?: string } }>(
+    'confluence', 'GET', `/wiki/rest/api/search?limit=25&start=${c.start}&cql=${encodeURIComponent(cql)}`);
+  const objects: OwnedObject[] = [];
+  let restricted = 0;
+  for (const r of res.results ?? []) {
+    const id = r.content?.id;
+    const kind = r.content?.type === 'database' ? 'databases' : r.content?.type === 'whiteboard' ? 'whiteboards' : undefined;
+    if (!id || !kind) continue;
+    let item: { id: string; title?: string; ownerId?: string; spaceId?: string };
+    try {
+      item = await ctx.http.json('confluence', 'GET', `/wiki/api/v2/${kind}/${encodeURIComponent(id)}`);
+    } catch (e) {
+      if (e instanceof HttpError && (e.denied || e.missing)) { restricted++; continue; }
+      throw e;
+    }
+    if (item.ownerId !== ctx.leaverId) continue;
+    objects.push({
+      ref: { surface: 'C9', product: 'confluence', id: String(id) },
+      title: `${item.title ?? id} (${kind === 'databases' ? 'database' : 'whiteboard'})`,
+      url: `${wiki(ctx)}/${kind === 'databases' ? 'database' : 'whiteboard'}/${encodeURIComponent(String(id))}`,
+      ownerId: ctx.leaverId,
+      sources: ['REST'],
+    });
+  }
+  const scanned = res.results?.length ?? 0;
+  const coverage: CoverageDelta[] = [{ surface: 'C9', found: objects.length, scanned }];
+  if (restricted > 0) coverage.push({ surface: 'C9', found: 0, scanned: 0, status: 'partial', reason: `${restricted} item(s) could not be read` });
+  const nextStart = c.start + scanned;
+  if (res._links?.next && scanned > 0 && nextStart < CONFLUENCE_CAPS.boards) return { objects, coverage, next: { start: nextStart } };
+  if (res._links?.next) coverage.push({ surface: 'C9', found: 0, scanned: 0, status: 'partial', reason: `checked the first ${CONFLUENCE_CAPS.boards} whiteboards and databases` });
   return { objects, coverage };
 };

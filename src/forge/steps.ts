@@ -3,10 +3,10 @@
 import type { AccessFacts, Activity, Coverage, OrgSnapshot, Person } from '../shared/types';
 import {
   collectApprovals, collectBoards, collectComponents, collectDashboards, collectFilters, collectGadgets, collectIssues, collectJqlRefs,
-  collectPermissionGrants, collectProjects, collectRoles, collectUserFields,
+  collectPermissionGrants, collectProjects, collectSchemes, collectRoles, collectUserFields,
 } from './collectors/jira';
 import { collectAssets } from './collectors/assets';
-import { collectGraph, collectPageCandidates, collectPages, collectSpaces, collectTasks } from './collectors/confluence';
+import { collectBoardsAndDatabases, collectGraph, collectPageCandidates, collectPages, collectSpaces, collectTasks } from './collectors/confluence';
 import { collectActivity, collectLeaver, collectPeople } from './collectors/people';
 import { type Collector, type CollectCtx, mergeCoverage } from './collectors/types';
 import { HttpError } from './http';
@@ -31,10 +31,12 @@ export const SCAN_JOBS: ReadonlyArray<readonly [string, Collector, string]> = [
   ['J14', collectApprovals, 'pending approvals'],
   ['J13', collectJqlRefs, 'filters naming the person, subscriptions'],
   ['J12', collectPermissionGrants, 'permission grants'],
+  ['J16', collectSchemes, 'notification and security schemes'],
   ['C1cand', collectPageCandidates, 'pages to check'],
   ['C1', collectPages, 'pages: owners, restrictions, authors'],
   ['C4', collectSpaces, 'space administrators'],
   ['C7', collectTasks, 'Confluence tasks'],
+  ['C9', collectBoardsAndDatabases, 'whiteboards and databases'],
   ['X3', collectAssets, 'Assets objects'],
   ['people', collectPeople, 'people'],
   ['activity', collectActivity, 'recent activity'],

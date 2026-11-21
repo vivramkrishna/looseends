@@ -21,7 +21,7 @@ export interface FakePage {
 }
 export interface FakeSpace { id: string; key: string; name: string; type: 'global' | 'personal'; ownerId?: string; homepageId: string; admins: string[]; adminGroups: string[]; viewers: string[] }
 export interface FakeTask { id: string; pageId: string; assignee: string; status: 'incomplete' | 'complete'; text: string }
-export interface FakeConfluence { pages: FakePage[]; spaces: FakeSpace[]; tasks: FakeTask[]; caller: string }
+export interface FakeConfluence { pages: FakePage[]; spaces: FakeSpace[]; tasks: FakeTask[]; caller: string; boards?: Array<{ id: string; type: 'whiteboard' | 'database'; title: string; ownerId: string; contributors: string[]; restricted?: boolean }> }
 
 export interface FakeSite {
   users: FakeUser[];
@@ -35,6 +35,9 @@ export interface FakeSite {
   fields?: FakeField[];
   schemes?: FakeScheme[];
   comments?: Array<{ key: string; body: unknown }>;
+  /** J16: notification schemes ({event -> notified account ids}) and security level members. */
+  notificationSchemes?: Array<{ id: number; name: string; events: Record<string, string[]> }>;
+  securityMembers?: Array<{ level: string; scheme: string; type: string; value: string }>;
   /** JSM Assets: User-type attribute names and the objects whose attribute holds a person. */
   assets?: { attrs: string[]; objects: Array<{ id: string; label: string; type: string; attr: string; user: string }> };
   /** No Jira Service Management: approvals JQL is a 400, like Jira answers. */
@@ -227,6 +230,11 @@ export function fakeTransport(s: FakeSite): Transport {
       return res(200, { permissions: sc.grants.map((g, i) => ({ id: g.id ?? 40000 + i, permission: g.permission, holder: { type: g.type, parameter: g.value, value: g.value } })) });
     }
 
+    if (p === 'notificationscheme') {
+      return res(200, page((s.notificationSchemes ?? []).map((sc) => ({ id: sc.id, name: sc.name, notificationSchemeEvents: Object.entries(sc.events).map(([name, ids], i) => ({ event: { id: i + 1, name }, notifications: [{ notificationType: 'Reporter' }, ...ids.map((id) => ({ notificationType: 'User', parameter: id, user: { accountId: id } }))] })) })), num('startAt', 0), num('maxResults', 50)));
+    }
+    if (p === 'issuesecurityschemes/level/member') return res(200, { isLast: true, values: (s.securityMembers ?? []).map((m) => ({ issueSecurityLevelId: m.level, issueSecuritySchemeId: m.scheme, holder: { type: m.type, parameter: m.value } })) });
+    if (p === 'issuesecurityschemes/level') return res(200, { isLast: true, values: [...new Set((s.securityMembers ?? []).map((m) => m.level))].map((id) => ({ id, name: `Level ${id}` })) });
     if (p === 'permissionscheme') {
       return res(200, { permissionSchemes: (s.schemes ?? []).map((sc) => ({ id: sc.id, name: sc.name, permissions: sc.grants.map((g) => ({ permission: g.permission, holder: { type: g.type, parameter: g.value, value: g.value } })) })) });
     }
@@ -334,6 +342,20 @@ function confluenceRoute(w: FakeConfluence, method: string, url: URL, q: URLSear
   const pageById = (id: string) => w.pages.find((x) => x.id === id);
   const visible = (pg: FakePage) => pg.read.length === 0 || pg.read.includes(w.caller);
   let m: RegExpExecArray | null;
+  if (path === '/rest/api/search' && (q.get('cql') ?? '').startsWith('type in (whiteboard, database)')) {
+    const who = /contributor = "([^"]+)"/.exec(q.get('cql') ?? '')?.[1] ?? '';
+    const hits = (w.boards ?? []).filter((x) => x.contributors.includes(who));
+    const start = Number(q.get('start') ?? 0);
+    const limit = Number(q.get('limit') ?? 25);
+    const slice = hits.slice(start, start + limit);
+    return res(200, { results: slice.map((x) => ({ content: { id: x.id, type: x.type } })), size: slice.length, _links: start + limit < hits.length ? { next: 'n' } : {} });
+  }
+  const bd = /^\/api\/v2\/(whiteboards|databases)\/(\d+)$/.exec(path);
+  if (bd) {
+    const x = (w.boards ?? []).find((y) => y.id === bd[2] && `${y.type}s` === bd[1]);
+    if (!x) return res(404);
+    return x.restricted ? res(403) : res(200, { id: x.id, title: x.title, ownerId: x.ownerId });
+  }
   if (path === '/rest/api/search') {
     const cql = q.get('cql') ?? '';
     const who = /"([^"]+)"/.exec(cql)?.[1] ?? '';

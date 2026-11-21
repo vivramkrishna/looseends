@@ -171,6 +171,19 @@ function grantRules(obj: OwnedObject, ctx: RuleCtx): RawFinding[] {
   return [finding(obj, 'J12', 'LOCKS', 30, { code: 'R_SOLE_GRANT', text: 'permission granted to the leaver alone, no group or role', factRef: `obj:${key}.admins` }, 'AUTO', [self(obj, 'PERMISSION_GRANT_ADD')])];
 }
 
+/** J16: `isl:` security levels (holders in `admins`), `ns:` notification scheme events that email the leaver by name. */
+function schemeRules(obj: OwnedObject, ctx: RuleCtx): RawFinding[] {
+  const L = ctx.leaverId;
+  const key = refKey(obj.ref);
+  if (!(obj.admins ?? []).some((p) => p.kind === 'user' && p.id === L)) return [];
+  if (obj.ref.id.startsWith('isl:')) {
+    return soleLeaver(obj.admins, L, isApp(ctx))
+      ? [finding(obj, 'J16', 'DARK', 30, { code: 'R_SOLE_SECURITY_LEVEL', text: 'only the leaver can see work items at this security level', factRef: `obj:${key}.admins` }, 'REPORT', [])]
+      : [finding(obj, 'J16', 'STALE', 5, { code: 'R_SECURITY_LEVEL_NAMES', text: 'security level still lists the leaver by name', factRef: `obj:${key}.admins` }, 'REPORT', [])];
+  }
+  return [finding(obj, 'J16', 'STALE', 5, { code: 'R_NOTIFIES_BY_NAME', text: 'notification scheme emails the leaver by name', factRef: `obj:${key}.admins` }, 'REPORT', [])];
+}
+
 function pageRules(obj: OwnedObject, ctx: RuleCtx): RawFinding[] {
   const L = ctx.leaverId;
   const key = refKey(obj.ref);
@@ -218,6 +231,8 @@ function simpleRules(obj: OwnedObject, ctx: RuleCtx): RawFinding[] {
       const m = obj.members ?? [];
       return m.length > 0 && m.every((x) => x === L) ? [finding(obj, 'X1', 'ORPHANS', 10, { code: 'R_SOLE_TEAM_MEMBER', text: 'the leaver is the only team member', factRef: `obj:${key}.members` }, 'REPORT', [])] : [];
     }
+    case 'C9':
+      return obj.ownerId === L ? [finding(obj, 'C9', 'ORPHANS', 15, { code: 'R_OWNED_BOARD', text: 'whiteboard or database owned by the leaver', factRef: `obj:${key}.ownerId` }, 'REPORT', [])] : [];
     case 'X3':
       return obj.ownerId === L ? [finding(obj, 'X3', 'STALE', 10, { code: 'R_ASSET_NAMES', text: 'Assets object still names the leaver as its person', factRef: `obj:${key}.ownerId` }, 'REPORT', [])] : [];
     case 'X2':
@@ -237,6 +252,7 @@ export function objectRules(obj: OwnedObject, ctx: RuleCtx): RawFinding[] {
     case 'J9': return issueRules(obj, ctx);
     case 'J11': return roleRules(obj, ctx);
     case 'J12': return grantRules(obj, ctx);
+    case 'J16': return schemeRules(obj, ctx);
     case 'C1': return pageRules(obj, ctx);
     case 'C4': return spaceRules(obj, ctx);
     default: return simpleRules(obj, ctx);

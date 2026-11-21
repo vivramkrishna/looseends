@@ -209,6 +209,8 @@ permissions:
     - write:space.permission:confluence   # v1 space permission add (spike S6)
     - search:confluence
     - read:task:confluence
+    - read:whiteboard:confluence           # C9 (P2)
+    - read:database:confluence             # C9 (P2)
     - read:label:confluence                # C1 labels (v2)
     - read:hierarchical-content:confluence # C1 child pages (v2)
     - delete:page:confluence               # demo removal: pages to the trash (v2)

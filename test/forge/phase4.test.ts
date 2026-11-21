@@ -190,3 +190,23 @@ describe('permission grant (J12, P2 AUTO)', () => {
     expect(grants()).toEqual(['acc-leaver']);
   });
 });
+
+describe('notification and security schemes (J16)', () => {
+  it('flags events that email the leaver by name, and security levels only they hold as dark', async () => {
+    const s = site();
+    s.notificationSchemes = [{ id: 7, name: 'Ops notifications', events: { 'Issue Created': [L], 'Issue Resolved': ['acc-priya'] } }];
+    s.securityMembers = [
+      { level: '100', scheme: '1', type: 'user', value: L },
+      { level: '101', scheme: '1', type: 'user', value: L }, { level: '101', scheme: '1', type: 'group', value: 'hr' },
+      { level: '102', scheme: '1', type: 'user', value: 'acc-priya' },
+    ];
+    const { svc } = setup(s);
+    const c = await svc.createCase({ leaverId: L });
+    await scan(svc, c.id);
+    const v = await svc.view(c.id);
+    const j16 = v.analysis!.findings.filter((f) => f.surface === 'J16').map((f) => `${f.ref.id}:${f.mode}`).sort();
+    expect(j16).toEqual(['isl:100:DARK', 'isl:101:STALE', 'ns:7:1:STALE']);
+    expect(v.analysis!.findings.find((f) => f.ref.id === 'isl:100')!.title).toContain('Level 100');
+    expect(v.snapshot!.coverage.find((x) => x.surface === 'J16')).toMatchObject({ status: 'complete', found: 3 });
+  });
+});
