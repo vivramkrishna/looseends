@@ -64,7 +64,8 @@ export async function runProbe(probe: Probe, principal: Principal, paramsIn: Rec
     if (probe.id === 'w-page-owner') return await pageOwner(probe, principal, params, t0);
     if (probe.product === 'twg') {
       const userAri = `ari:cloud:identity::user/${params.who}`;
-      const vars = probe.id === 'twg-custom' ? { k: params.queryKey, p: { userId: userAri } } : { u: userAri, p: params.pageAri };
+      const vars = probe.id === 'twg-custom' ? { k: params.queryKey, p: { userId: userAri } }
+        : probe.id === 'twg-type' ? { t: params.typeName } : { u: userAri, p: params.pageAri };
       const res = await api.asUser().requestTeamworkGraph(probe.query ?? '', vars);
       return done(probe, principal, t0, res.status, await readBody(res));
     }

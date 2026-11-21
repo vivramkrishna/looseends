@@ -9,6 +9,18 @@ const sample = () => readFileSync(new URL('../../static/samples/automation-sampl
 const opts = { uploadedAt: '2026-12-01T00:00:00Z' };
 
 describe('automation export parser (§13.3)', () => {
+  it('real rule from the dev site (S12): actor, owner, assign and user condition at the recorded paths', () => {
+    const raw = readFileSync(new URL('../fixtures/api/automation-rule-real.json', import.meta.url), 'utf8').replaceAll('{{LEAVER_ACCOUNT_ID}}', L);
+    const scan = parseAutomationExport(raw, L, opts);
+    expect(scan.rules.map((r) => r.hits.map((h) => `${h.kind}@${h.path}`))).toEqual([[
+      'actor@actor.value',
+      'owner@authorAccountId',
+      'assigns@components[0].value.assignee.value',
+      'condition@components[1].value.conditions[0].criteria[0].value',
+    ]]);
+    expect(scan.rules[0]?.state).toBe('DISABLED');
+  });
+
   it('sample export: 2 actor rules, 1 assigns, 1 notifies; decoy rule ignored', () => {
     const scan = parseAutomationExport(sample(), L, { ...opts, source: 'DEMO' });
     expect(scan.ruleCount).toBe(5);
@@ -63,8 +75,8 @@ describe('automation export parser (§13.3)', () => {
     const scan = parseAutomationExport(sample(), L, opts);
     const steps = manualSteps(scan.rules[0]!, 'actor', 'https://x.atlassian.net', 'Maya', 'Leo');
     expect(steps).toEqual([
-      'Open rule "Auto-triage new payment incidents" (https://x.atlassian.net/jira/settings/automation#/rule/910001).',
-      'Go to Rule details → Actor.', 'Change the actor from Maya to Leo.', 'Publish the rule.',
+      'Open flow "Auto-triage new payment incidents" (https://x.atlassian.net/jira/settings/automation#/rule/910001).',
+      'Open ••• → Settings → Actor.', 'Change the actor from Maya to Leo.', 'Save.',
     ]);
   });
 });

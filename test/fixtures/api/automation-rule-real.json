@@ -1,0 +1,44 @@
+{
+ "_spike": "S12",
+ "_recorded": "2026-11-21",
+ "_source": "GET /gateway/api/automation/internal-api/jira/{cloudId}/pro/rest/GLOBAL/rule/{id} (the object the UI exports); site ids replaced; ruleHome and tags dropped. The file from Export flows itself was not captured (it downloads via a data: URL).",
+ "rules": [
+  {
+   "id": 469798526073094,
+   "clientKey": "01a1e71a-7452-73ee-b651-f45f9cb33269",
+   "name": "LE spike: assign to Maya",
+   "state": "DISABLED",
+   "description": "",
+   "authorAccountId": "{{LEAVER_ACCOUNT_ID}}",
+   "actor": { "type": "ACCOUNT_ID", "value": "{{LEAVER_ACCOUNT_ID}}" },
+   "created": 1795227774464,
+   "updated": 1795227774464,
+   "trigger": {
+    "id": "b5f9d247-8e6f-42fa-8016-368340f010fe", "parentId": null, "conditionParentId": null,
+    "component": "TRIGGER", "type": "jira.issue.event.trigger:created",
+    "value": { "eventKey": "jira:issue_created", "issueEvent": "issue_created", "eventFilters": ["ari:cloud:jira::site/cloud-dev"] },
+    "conditions": [], "children": [], "schemaVersion": 1, "connectionId": null, "checksum": null
+   },
+   "components": [
+    {
+     "id": "b6b7c6f6-1d34-45b7-a7a1-fe62e4cfc98c", "parentId": null, "conditionParentId": null,
+     "component": "ACTION", "type": "jira.issue.assign",
+     "value": { "assignType": "SPECIFY_USER", "smartValue": null, "itsmOpsOncall": null, "jql": null, "issueToCopy": null, "fieldToCopy": null, "listAssignMethod": null,
+       "assignee": { "type": "ID", "value": "{{LEAVER_ACCOUNT_ID}}" }, "restrictedToGroup": null, "group": null, "role": null, "excludedUsers": [], "userList": [], "peopleTeamsCustomFieldId": null },
+     "conditions": [], "children": [], "schemaVersion": 5, "connectionId": null, "checksum": null
+    },
+    {
+     "id": "692a6dfa-3e7e-4a4d-89eb-78bb948f2c5d", "parentId": null, "conditionParentId": null,
+     "component": "CONDITION", "type": "jira.user.condition",
+     "value": { "conditions": [ { "field": "reporter", "check": "USER_IS", "criteria": [ { "type": "ID", "value": "{{LEAVER_ACCOUNT_ID}}" } ] } ], "operator": "OR" },
+     "conditions": [], "children": [], "schemaVersion": 6, "connectionId": null, "checksum": null
+    }
+   ],
+   "canOtherRuleTrigger": false,
+   "notifyOnError": "FIRSTERROR",
+   "projects": [],
+   "labels": [],
+   "ruleScope": { "resources": ["ari:cloud:jira::site/cloud-dev"] }
+  }
+ ]
+}
