@@ -5,7 +5,7 @@ import type {
   Analysis, Attestation, AutomationScan, ChecklistTick, Coverage, Person, PlanItem, Reason, RowDecision, Settings, SurfaceId,
 } from '../../shared/types';
 import type { CaseRow } from '../../forge/store/repo';
-import type { CaseFlow, DryRun, GateOverride } from '../../forge/service';
+import type { Acceptance, CaseFlow, DryRun, GateOverride } from '../../forge/service';
 import type { JobProgress, StepResult } from '../../forge/steps';
 import type { Expected, SeedState } from '../../forge/seed';
 import type { SweepState } from '../../forge/sweep';
@@ -34,6 +34,7 @@ export interface CaseView {
   activityNote?: string;
   runbook?: { pageId: string; spaceKey: string; url?: string };
   runbookSpaceDefault?: string;
+  acceptances?: Record<string, Acceptance>;
   automation?: AutomationScan;
   automationCompare?: { resolved: Array<{ ruleId: string; kind: string }>; remaining: Array<{ ruleId: string; kind: string }>; at: string };
   override?: GateOverride;

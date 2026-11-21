@@ -40,6 +40,13 @@ export interface DryRun { startedAt: string; done: boolean; results: Record<stri
 export class UserError extends Error {}
 
 export interface GateOverride { by: string; at: string; reason: string }
+/** A successor's answer on the Incoming handovers page, keyed by row; it counts only while `to` is still the row's successor. */
+export interface Acceptance { to: string; state: 'accepted' | 'declined'; reason?: string; at: string }
+const HELD_NOTE = /^(Declined by the successor|Waiting for the successor)/;
+export interface IncomingCase {
+  caseId: string; leaverName: string; lastDay?: string;
+  items: Array<{ rowKey: string; title: string; url: string; why: string[]; kind: 'TRANSFER' | 'WALKTHROUGH'; answer?: Acceptance }>;
+}
 /** Issue property `looseends.verdict` on the offboarding ticket; the validator reads it. */
 export interface VerdictProperty { verdict: string; caseId: string; at: string; name: string; open: number; unchecked: number; checklist?: number; override?: GateOverride }
 
@@ -101,6 +108,29 @@ export function caseService(deps: ServiceDeps) {
 
   async function decisions(caseId: string) {
     return (await repo.getKv<Record<string, RowDecision>>(`decisions:${caseId}`)) ?? {};
+  }
+
+  async function acceptances(caseId: string) {
+    return (await repo.getKv<Record<string, Acceptance>>(`accept:${caseId}`)) ?? {};
+  }
+
+  /**
+   * Items a successor's answer holds back: anything they declined, and (with requireAcceptance) anything they
+   * have not accepted. A role grant waits until its person has accepted something in the case.
+   */
+  async function heldBack(caseId: string, items: PlanItem[]): Promise<Map<string, string>> {
+    const s = await settings();
+    const acc = await acceptances(caseId);
+    const answer = (i: PlanItem) => { const a = acc[`${i.ref.surface}:${i.ref.id}`]; return a && a.to === i.to ? a : undefined; };
+    const acceptedBy = new Set(Object.values(acc).filter((a) => a.state === 'accepted').map((a) => a.to));
+    const out = new Map<string, string>();
+    for (const i of items) {
+      if (!i.to || i.to === SIMULATED_SUCCESSOR) continue;
+      const a = answer(i);
+      if (a?.state === 'declined') out.set(i.id, `Declined by the successor${a.reason ? `: ${a.reason}` : ''}. Pick someone else and re-plan.`);
+      else if (s.requireAcceptance && (i.action === 'ROLE_ACTOR_ADD' ? !acceptedBy.has(i.to) : a?.state !== 'accepted')) out.set(i.id, 'Waiting for the successor to accept on the Incoming handovers page.');
+    }
+    return out;
   }
 
   async function analysed(c: CaseRow): Promise<{ snapshot: OrgSnapshot; analysis: Analysis; settings: Settings } | undefined> {
@@ -255,7 +285,7 @@ export function caseService(deps: ServiceDeps) {
       await repo.replacePlan(caseId, []);
       await repo.clearSnapshot(caseId);
       await repo.replaceJobs(caseId, []);
-      for (const k of ['decisions', 'checklist', 'attest', 'flow', 'dryrun', 'planBlocked', 'runbook', 'automation', 'automation:cmp', 'override', 'announce']) await repo.deleteKv(`${k}:${caseId}`);
+      for (const k of ['decisions', 'checklist', 'attest', 'flow', 'dryrun', 'planBlocked', 'runbook', 'automation', 'automation:cmp', 'override', 'announce', 'accept']) await repo.deleteKv(`${k}:${caseId}`);
       await repo.purgeAudit(caseId);
       await repo.updateCase(caseId, { deletedAt: iso(), leaverName: 'Deleted case', leaverId: 'deleted', managerId: undefined, ticketKey: undefined });
       await audit('case.delete', caseId, { purged: true });
@@ -344,6 +374,7 @@ export function caseService(deps: ServiceDeps) {
         dryRun: await repo.getKv<DryRun>(`dryrun:${caseId}`),
         runbook: await repo.getKv<{ pageId: string; spaceKey: string; url?: string }>(`runbook:${caseId}`),
         runbookSpaceDefault: (await settings()).runbookSpaceKey,
+        acceptances: await acceptances(caseId),
         graph: await repo.getMeta<{ ok: boolean; reason?: string }>(caseId, 'graph:status'),
         automation: await repo.getKv<AutomationScan>(`automation:${caseId}`),
         automationCompare: await repo.getKv<{ resolved: Array<{ ruleId: string; kind: string }>; remaining: Array<{ ruleId: string; kind: string }>; at: string }>(`automation:cmp:${caseId}`),
@@ -470,7 +501,15 @@ export function caseService(deps: ServiceDeps) {
           await repo.updatePlanItem(caseId, skipped);
           Object.assign(i, skipped);
         }
-        const runnable = all.filter((i) => adapters[i.action] || i.action === 'KEEP' || i.action === 'NOT_NEEDED' || i.action === 'MANUAL');
+        const held = await heldBack(caseId, all.filter((i) => i.state === 'APPROVED'));
+        // Note why an item waits; clear the note once the successor has answered.
+        for (const i of all.filter((x) => x.state === 'APPROVED')) {
+          const want = held.get(i.id);
+          if (want === i.error || (!want && !HELD_NOTE.test(i.error ?? ''))) continue;
+          if (want) i.error = want; else delete i.error;
+          await repo.updatePlanItem(caseId, i);
+        }
+        const runnable = all.filter((i) => !held.has(i.id) && (adapters[i.action] || i.action === 'KEEP' || i.action === 'NOT_NEEDED' || i.action === 'MANUAL'));
         const before = new Map(runnable.map((i) => [i.id, i]));
         const res = await executeStep(runnable, adapters, execStore(), { now, ...(deps.budgetMs !== undefined ? { budgetMs: deps.budgetMs } : {}) });
         for (const it of res.items) {
@@ -479,6 +518,7 @@ export function caseService(deps: ServiceDeps) {
           await repo.updatePlanItem(caseId, it);
           await audit('exec.item', caseId, { item: it.id, ref: `${it.ref.surface}:${it.ref.id}`, action: it.action, to: it.to ?? null, state: it.state, error: it.error ?? null });
         }
+        if (res.done && held.size > 0) await audit('exec.held', caseId, { held: held.size });
         if (res.done) {
           await setFlow(caseId, { executedAt: iso() });
           await repo.updateCase(caseId, { step: 'verdict' });
@@ -702,6 +742,43 @@ export function caseService(deps: ServiceDeps) {
 
     async verifyAudit() {
       return verifyChain(await repo.listAudit());
+    },
+
+    /** Incoming handovers (plan §16.3): rows decided for `me` in announced cases. Anyone may call it for themselves. */
+    async incoming(me: string): Promise<IncomingCase[]> {
+      const out: IncomingCase[] = [];
+      for (const c of await repo.listCases()) {
+        if (c.deletedAt || !(await announced(c))) continue;
+        const mine = Object.entries(await decisions(c.id)).filter(([, d]) => (d.kind === 'TRANSFER' || d.kind === 'WALKTHROUGH') && d.to === me);
+        if (mine.length === 0) continue;
+        const a = await analysed(c);
+        const rows = new Map((a?.analysis.rows ?? []).map((r) => [r.key, r]));
+        const acc = await acceptances(c.id);
+        const items: IncomingCase['items'] = [];
+        for (const [rowKey, d] of mine) {
+          const row = rows.get(rowKey);
+          if (!row) continue;
+          const why = row.suggestions.find((x) => x.accountId === me)?.reasons.map((r) => r.text) ?? [];
+          const answer = acc[rowKey]?.to === me ? acc[rowKey] : undefined;
+          items.push({ rowKey, title: row.title, url: row.url, why, kind: d.kind as 'TRANSFER' | 'WALKTHROUGH', ...(answer ? { answer } : {}) });
+        }
+        if (items.length > 0) out.push({ caseId: c.id, leaverName: c.leaverName, ...(c.lastDay ? { lastDay: c.lastDay } : {}), items });
+      }
+      return out;
+    },
+
+    /** The successor (the caller) accepts or declines one row; a decline needs a reason and goes back to the admin. */
+    async respond(caseId: string, rowKey: string, state: 'accepted' | 'declined', reason?: string) {
+      const c = await mustCase(caseId);
+      if (c.deletedAt || !(await announced(c))) throw new UserError('This handover is not open.');
+      const d = (await decisions(caseId))[rowKey];
+      if (!d || !('to' in d) || d.to !== actor) throw new UserError('This item is not planned for you.');
+      if (state === 'declined' && !reason?.trim()) throw new UserError('Say why you are declining.');
+      const acc = await acceptances(caseId);
+      acc[rowKey] = { to: actor, state, at: iso(), ...(reason?.trim() ? { reason: reason.trim().slice(0, 500) } : {}) };
+      await repo.setKv(`accept:${caseId}`, acc);
+      await audit(state === 'accepted' ? 'handover.accept' : 'handover.decline', caseId, { rowKey, ...(reason?.trim() ? { reason: reason.trim().slice(0, 500) } : {}) });
+      return acc[rowKey]!;
     },
 
     async saveSettings(patch: Partial<Settings>) {

@@ -135,6 +135,16 @@ def<{ leaverId: string; lastDay?: string }>('panel.start', async (p, svc, ctx) =
   if (await svc.caseForTicket(issueKey)) throw new UserError('This ticket already has a case.');
   return { case: await svc.createCase({ leaverId: p.leaverId, ticketKey: issueKey, ...(p.lastDay ? { lastDay: p.lastDay } : {}) }) };
 });
+/** Incoming handovers: any signed-in person, only their own items in announced cases (plan §21.3). */
+def('incoming.view', async (_p, svc, ctx) => {
+  if (!ctx.accountId) throw new UserError('Sign in first.');
+  return { cases: await svc.incoming(ctx.accountId), consolePath: consolePath(ctx) };
+}, { open: true });
+def<{ caseId: string; rowKey: string; state: 'accepted' | 'declined'; reason?: string }>('incoming.respond', async (p, svc, ctx) => {
+  if (!ctx.accountId) throw new UserError('Sign in first.');
+  if (p.state !== 'accepted' && p.state !== 'declined') throw new UserError('Accept or decline.');
+  return { answer: await svc.respond(p.caseId, p.rowKey, p.state, p.reason) };
+}, { open: true });
 def<{ caseId: string }>('panel.comment', async (p, svc) => svc.postSummary(p.caseId));
 def<{ caseId: string }>('plan.retry', async (p, svc) => ({ retried: await svc.retryFailed(p.caseId) }));
 def<{ caseId: string; spaceKey: string }>('runbook.publish', async (p, svc) => svc.publishRunbook(p.caseId, p.spaceKey ?? ''));

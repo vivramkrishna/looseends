@@ -299,6 +299,16 @@ function BulkBar({ v, act, busy, rows }: StepProps & { rows: Row[] }) {
   );
 }
 
+/** The successor's answer from the Incoming handovers page, while they are still the row's successor. */
+function Answer({ v, rowKey }: { v: CaseView; rowKey: string }) {
+  const a = v.acceptances?.[rowKey];
+  const d = v.decisions[rowKey];
+  if (!a || !d || !('to' in d) || d.to !== a.to) return null;
+  return a.state === 'accepted'
+    ? <Lozenge appearance="success">accepted</Lozenge>
+    : <Inline space="space.050" alignBlock="center"><Lozenge appearance="removed" isBold>declined</Lozenge><Text>{a.reason ?? ''}</Text></Inline>;
+}
+
 function SuccessorsStep(props: StepProps) {
   const { v, act, busy } = props;
   const a = v.analysis;
@@ -330,7 +340,7 @@ function SuccessorsStep(props: StepProps) {
               { key: 'a', content: r.actions.map((x) => ACTION_TEXT[x.action]).join(', ') || 'Report only' },
               { key: 's', content: s ? <Inline space="space.050" alignBlock="center"><User accountId={s.accountId} /><Lozenge appearance={s.confidence === 'HIGH' ? 'success' : s.confidence === 'MEDIUM' ? 'inprogress' : 'default'}>{`${s.confidence} · ${s.points}`}</Lozenge></Inline> : <Text>Pick someone</Text> },
               { key: 'w', content: <Text>{s ? s.reasons.map((x) => `${x.text} (${x.points ?? 0})`).join('; ') + (s.needs?.length ? ` · needs: ${s.needs.map((n) => `${n.detail} in ${n.target}`).join(', ')}` : '') : 'No evidence for anyone yet.'}</Text> },
-              { key: 'd', content: <DecisionEditor {...props} row={r} /> },
+              { key: 'd', content: <Stack space="space.050"><DecisionEditor {...props} row={r} /><Answer v={v} rowKey={r.key} /></Stack> },
             ],
           };
         })}

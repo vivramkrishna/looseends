@@ -20,6 +20,15 @@ modules:
       resolver:
         function: ui-resolver
 
+  jira:globalPage:
+    - key: looseends-incoming
+      title: Incoming handovers
+      icon: resource:assets;icon.svg
+      resource: incoming-ui
+      render: native
+      resolver:
+        function: ui-resolver
+
   jira:issuePanel:
     - key: looseends-panel
       title: Loose Ends
@@ -152,6 +161,8 @@ resources:
     path: src/frontend/console/index.tsx
   - key: panel-ui
     path: src/frontend/panel/index.tsx
+  - key: incoming-ui
+    path: src/frontend/incoming/index.tsx
   - key: assets
     path: static/assets
 
