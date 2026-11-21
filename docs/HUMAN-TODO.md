@@ -26,6 +26,6 @@ Things only a person can do. The builder can't log in, create accounts, publish 
 | Phase 6 | ~~`forge deploy -e production`~~ (done 21 Nov: version 3.0.0, looseends-clean upgraded, console loads with all tabs). Install the production app on **two fresh demo sites with Confluence** (1 of 2 done 21 Nov by the builder: looseends-judge1, live check 30/30; still needed: a second site, ideally run by someone new to the app) (e.g. `forge site provision` or new free sites) and follow docs/JUDGES.md exactly; tell the builder every snag. (The builder ran it on looseends-clean, Jira only, development install: passes after fixes.) | open |
 | Phase 6 | Two install swaps on the Codegeist developer forum thread. | open |
 | Phase 6 | Clean up the load-check data on temp-now when no longer needed: project LELOAD (200 items), filters "Load check filter 1–70", dashboards "Load check dashboard 1–30" (all owned by Maya). | open |
-| Phase 6 | Re-scan rivals. | done 21 Nov (builder): no rival covers Confluence, automation, successor suggestions or a gate; note in the planning folder |
+| Phase 6 | Re-scan rivals. | done 21 Nov (builder); notes kept outside this repo |
 | **Very last** | Marketplace listing (listed app id; register the persisted graph queries for it too). **Only after the video is recorded and you have verified everything.** | on hold by decision |
 | Phase 7 | Record and upload the video; submit on Devpost by 19 Dec 2026. | open |
