@@ -1,0 +1,17 @@
+{
+ "_spike": "S5",
+ "_probe": "ancestors",
+ "_principal": "user",
+ "_status": 410,
+ "_recorded": "2026-11-21",
+ "body": {
+  "statusCode": 410,
+  "data": {
+   "authorized": true,
+   "valid": true,
+   "errors": [],
+   "successful": true
+  },
+  "message": "com.atlassian.confluence.api.service.exceptions.pagesmodes.GoneException: This deprecated endpoint has been removed."
+ }
+}

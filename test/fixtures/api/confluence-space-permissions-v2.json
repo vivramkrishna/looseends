@@ -1,0 +1,565 @@
+{
+ "_spike": "S6",
+ "_probe": "space-perms",
+ "_principal": "user",
+ "_status": 200,
+ "_recorded": "2026-11-21",
+ "body": {
+  "results": [
+   {
+    "id": "327707",
+    "principal": {
+     "type": "access-class",
+     "id": "ALL_PRODUCT_ADMINS"
+    },
+    "operation": {
+     "key": "delete",
+     "targetType": "comment"
+    }
+   },
+   {
+    "id": "327708",
+    "principal": {
+     "type": "access-class",
+     "id": "ALL_PRODUCT_ADMINS"
+    },
+    "operation": {
+     "key": "create",
+     "targetType": "comment"
+    }
+   },
+   {
+    "id": "327709",
+    "principal": {
+     "type": "access-class",
+     "id": "ALL_PRODUCT_ADMINS"
+    },
+    "operation": {
+     "key": "archive",
+     "targetType": "page"
+    }
+   },
+   {
+    "id": "327710",
+    "principal": {
+     "type": "user",
+     "id": "acc-admin"
+    },
+    "operation": {
+     "key": "export_content",
+     "targetType": "space"
+    }
+   },
+   {
+    "id": "327711",
+    "principal": {
+     "type": "user",
+     "id": "acc-admin"
+    },
+    "operation": {
+     "key": "manage_templates",
+     "targetType": "space"
+    }
+   },
+   {
+    "id": "327712",
+    "principal": {
+     "type": "access-class",
+     "id": "ALL_PRODUCT_ADMINS"
+    },
+    "operation": {
+     "key": "manage_content",
+     "targetType": "space"
+    }
+   },
+   {
+    "id": "327713",
+    "principal": {
+     "type": "access-class",
+     "id": "ALL_PRODUCT_ADMINS"
+    },
+    "operation": {
+     "key": "read",
+     "targetType": "space"
+    }
+   },
+   {
+    "id": "327714",
+    "principal": {
+     "type": "access-class",
+     "id": "ALL_LICENSED_USERS"
+    },
+    "operation": {
+     "key": "create",
+     "targetType": "attachment"
+    }
+   },
+   {
+    "id": "327715",
+    "principal": {
+     "type": "user",
+     "id": "acc-admin"
+    },
+    "operation": {
+     "key": "archive",
+     "targetType": "page"
+    }
+   },
+   {
+    "id": "327716",
+    "principal": {
+     "type": "access-class",
+     "id": "ALL_PRODUCT_ADMINS"
+    },
+    "operation": {
+     "key": "delete",
+     "targetType": "page"
+    }
+   },
+   {
+    "id": "327717",
+    "principal": {
+     "type": "user",
+     "id": "acc-admin"
+    },
+    "operation": {
+     "key": "update",
+     "targetType": "page"
+    }
+   },
+   {
+    "id": "327718",
+    "principal": {
+     "type": "access-class",
+     "id": "ALL_PRODUCT_ADMINS"
+    },
+    "operation": {
+     "key": "manage_guest_users",
+     "targetType": "space"
+    }
+   },
+   {
+    "id": "327719",
+    "principal": {
+     "type": "access-class",
+     "id": "ALL_PRODUCT_ADMINS"
+    },
+    "operation": {
+     "key": "export_content",
+     "targetType": "space"
+    }
+   },
+   {
+    "id": "327720",
+    "principal": {
+     "type": "access-class",
+     "id": "ALL_PRODUCT_ADMINS"
+    },
+    "operation": {
+     "key": "manage_users",
+     "targetType": "space"
+    }
+   },
+   {
+    "id": "327721",
+    "principal": {
+     "type": "access-class",
+     "id": "ALL_LICENSED_USERS"
+    },
+    "operation": {
+     "key": "update",
+     "targetType": "blogpost"
+    }
+   },
+   {
+    "id": "327722",
+    "principal": {
+     "type": "access-class",
+     "id": "ALL_LICENSED_USERS"
+    },
+    "operation": {
+     "key": "update",
+     "targetType": "page"
+    }
+   },
+   {
+    "id": "327723",
+    "principal": {
+     "type": "user",
+     "id": "acc-admin"
+    },
+    "operation": {
+     "key": "manage_public_links",
+     "targetType": "space"
+    }
+   },
+   {
+    "id": "327724",
+    "principal": {
+     "type": "access-class",
+     "id": "ALL_PRODUCT_ADMINS"
+    },
+    "operation": {
+     "key": "delete",
+     "targetType": "space"
+    }
+   },
+   {
+    "id": "327725",
+    "principal": {
+     "type": "access-class",
+     "id": "ALL_LICENSED_USERS"
+    },
+    "operation": {
+     "key": "delete",
+     "targetType": "comment"
+    }
+   },
+   {
+    "id": "327726",
+    "principal": {
+     "type": "user",
+     "id": "acc-admin"
+    },
+    "operation": {
+     "key": "manage_nonlicensed_users",
+     "targetType": "space"
+    }
+   },
+   {
+    "id": "327727",
+    "principal": {
+     "type": "access-class",
+     "id": "ALL_PRODUCT_ADMINS"
+    },
+    "operation": {
+     "key": "create",
+     "targetType": "attachment"
+    }
+   },
+   {
+    "id": "327728",
+    "principal": {
+     "type": "access-class",
+     "id": "ALL_LICENSED_USERS"
+    },
+    "operation": {
+     "key": "delete",
+     "targetType": "space"
+    }
+   },
+   {
+    "id": "327729",
+    "principal": {
+     "type": "user",
+     "id": "acc-admin"
+    },
+    "operation": {
+     "key": "update",
+     "targetType": "blogpost"
+    }
+   },
+   {
+    "id": "327730",
+    "principal": {
+     "type": "user",
+     "id": "acc-admin"
+    },
+    "operation": {
+     "key": "delete",
+     "targetType": "attachment"
+    }
+   },
+   {
+    "id": "327731",
+    "principal": {
+     "type": "access-class",
+     "id": "ALL_PRODUCT_ADMINS"
+    },
+    "operation": {
+     "key": "manage_look_and_feel",
+     "targetType": "space"
+    }
+   },
+   {
+    "id": "327732",
+    "principal": {
+     "type": "access-class",
+     "id": "ALL_PRODUCT_ADMINS"
+    },
+    "operation": {
+     "key": "update",
+     "targetType": "page"
+    }
+   },
+   {
+    "id": "327733",
+    "principal": {
+     "type": "user",
+     "id": "acc-admin"
+    },
+    "operation": {
+     "key": "administer",
+     "targetType": "space"
+    }
+   },
+   {
+    "id": "327734",
+    "principal": {
+     "type": "access-class",
+     "id": "ALL_PRODUCT_ADMINS"
+    },
+    "operation": {
+     "key": "update",
+     "targetType": "blogpost"
+    }
+   },
+   {
+    "id": "327735",
+    "principal": {
+     "type": "access-class",
+     "id": "ALL_PRODUCT_ADMINS"
+    },
+    "operation": {
+     "key": "manage_nonlicensed_users",
+     "targetType": "space"
+    }
+   },
+   {
+    "id": "327736",
+    "principal": {
+     "type": "user",
+     "id": "acc-admin"
+    },
+    "operation": {
+     "key": "restrict_content",
+     "targetType": "space"
+    }
+   },
+   {
+    "id": "327737",
+    "principal": {
+     "type": "access-class",
+     "id": "ALL_PRODUCT_ADMINS"
+    },
+    "operation": {
+     "key": "create",
+     "targetType": "page"
+    }
+   },
+   {
+    "id": "327738",
+    "principal": {
+     "type": "user",
+     "id": "acc-admin"
+    },
+    "operation": {
+     "key": "archive_space",
+     "targetType": "space"
+    }
+   },
+   {
+    "id": "327739",
+    "principal": {
+     "type": "user",
+     "id": "acc-admin"
+    },
+    "operation": {
+     "key": "delete_space",
+     "targetType": "space"
+    }
+   },
+   {
+    "id": "327740",
+    "principal": {
+     "type": "user",
+     "id": "acc-admin"
+    },
+    "operation": {
+     "key": "manage_users",
+     "targetType": "space"
+    }
+   },
+   {
+    "id": "327741",
+    "principal": {
+     "type": "user",
+     "id": "acc-admin"
+    },
+    "operation": {
+     "key": "delete",
+     "targetType": "comment"
+    }
+   },
+   {
+    "id": "327742",
+    "principal": {
+     "type": "access-class",
+     "id": "ALL_LICENSED_USERS"
+    },
+    "operation": {
+     "key": "restrict_content",
+     "targetType": "space"
+    }
+   },
+   {
+    "id": "327743",
+    "principal": {
+     "type": "access-class",
+     "id": "ALL_PRODUCT_ADMINS"
+    },
+    "operation": {
+     "key": "delete",
+     "targetType": "comment"
+    }
+   },
+   {
+    "id": "327744",
+    "principal": {
+     "type": "access-class",
+     "id": "ALL_PRODUCT_ADMINS"
+    },
+    "operation": {
+     "key": "create",
+     "targetType": "blogpost"
+    }
+   },
+   {
+    "id": "327745",
+    "principal": {
+     "type": "access-class",
+     "id": "ALL_PRODUCT_ADMINS"
+    },
+    "operation": {
+     "key": "delete_space",
+     "targetType": "space"
+    }
+   },
+   {
+    "id": "327746",
+    "principal": {
+     "type": "user",
+     "id": "acc-admin"
+    },
+    "operation": {
+     "key": "export",
+     "targetType": "space"
+    }
+   },
+   {
+    "id": "327747",
+    "principal": {
+     "type": "user",
+     "id": "acc-admin"
+    },
+    "operation": {
+     "key": "delete",
+     "targetType": "space"
+    }
+   },
+   {
+    "id": "327748",
+    "principal": {
+     "type": "user",
+     "id": "acc-admin"
+    },
+    "operation": {
+     "key": "create",
+     "targetType": "page"
+    }
+   },
+   {
+    "id": "327749",
+    "principal": {
+     "type": "access-class",
+     "id": "ALL_LICENSED_USERS"
+    },
+    "operation": {
+     "key": "archive",
+     "targetType": "page"
+    }
+   },
+   {
+    "id": "327750",
+    "principal": {
+     "type": "access-class",
+     "id": "ALL_PRODUCT_ADMINS"
+    },
+    "operation": {
+     "key": "administer",
+     "targetType": "space"
+    }
+   },
+   {
+    "id": "327751",
+    "principal": {
+     "type": "user",
+     "id": "acc-admin"
+    },
+    "operation": {
+     "key": "manage_content",
+     "targetType": "space"
+    }
+   },
+   {
+    "id": "327752",
+    "principal": {
+     "type": "user",
+     "id": "acc-admin"
+    },
+    "operation": {
+     "key": "delete",
+     "targetType": "page"
+    }
+   },
+   {
+    "id": "327753",
+    "principal": {
+     "type": "access-class",
+     "id": "ALL_PRODUCT_ADMINS"
+    },
+    "operation": {
+     "key": "export",
+     "targetType": "space"
+    }
+   },
+   {
+    "id": "327754",
+    "principal": {
+     "type": "access-class",
+     "id": "ALL_PRODUCT_ADMINS"
+    },
+    "operation": {
+     "key": "archive_space",
+     "targetType": "space"
+    }
+   },
+   {
+    "id": "327755",
+    "principal": {
+     "type": "access-class",
+     "id": "ALL_LICENSED_USERS"
+    },
+    "operation": {
+     "key": "create",
+     "targetType": "page"
+    }
+   },
+   {
+    "id": "327756",
+    "principal": {
+     "type": "user",
+     "id": "acc-admin"
+    },
+    "operation": {
+     "key": "delete",
+     "targetType": "blogpost"
+    }
+   }
+  ],
+  "_links": {
+   "next": "/wiki/api/v2/spaces/327684/permissions?limit=50&cursor=eyJpZCI6MzI3NzU2LCJzcGFjZVBlcm1pc3Npb25Bc3NpZ25tZW50U29ydE9yZGVyIjp7ImZpZWxkIjoiSUQiLCJkaXJlY3Rpb24iOiJBU0NFTkRJTkcifSwic3BhY2VQZXJtaXNzaW9uQXNzaWdubWVudFNvcnRPcmRlclZhbHVlIjozMjc3NTZ9",
+   "base": "https://dev.example.atlassian.net/wiki"
+  }
+ }
+}

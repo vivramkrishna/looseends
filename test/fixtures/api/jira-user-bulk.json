@@ -1,0 +1,23 @@
+{
+ "_spike": "S0",
+ "_probe": "users-bulk",
+ "_principal": "user",
+ "_status": 200,
+ "_recorded": "2026-11-21",
+ "body": {
+  "self": "https://api.atlassian.com/ex/jira/cloud-dev/rest/api/3/user/bulk?accountId=acc-admin&startAt=0&maxResults=50",
+  "maxResults": 50,
+  "startAt": 0,
+  "total": 1,
+  "isLast": true,
+  "values": [
+   {
+    "self": "https://api.atlassian.com/ex/jira/cloud-dev/rest/api/3/user?accountId=acc-admin",
+    "accountId": "acc-admin",
+    "accountType": "atlassian",
+    "displayName": "Admin User",
+    "active": true
+   }
+  ]
+ }
+}

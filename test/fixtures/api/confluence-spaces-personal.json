@@ -1,0 +1,31 @@
+{
+ "_spike": "C5",
+ "_probe": "personal-spaces",
+ "_principal": "user",
+ "_status": 200,
+ "_recorded": "2026-11-21",
+ "body": {
+  "results": [
+   {
+    "spaceOwnerId": "acc-admin",
+    "authorId": "acc-admin",
+    "homepageId": "262243",
+    "createdAt": "2026-11-17T01:25:05.447Z",
+    "icon": null,
+    "name": "Admin User",
+    "key": "~accadmin",
+    "id": "262146",
+    "type": "personal",
+    "description": null,
+    "status": "current",
+    "_links": {
+     "webui": "/spaces/~accadmin"
+    },
+    "currentActiveAlias": "~accadmin"
+   }
+  ],
+  "_links": {
+   "base": "https://dev.example.atlassian.net/wiki"
+  }
+ }
+}

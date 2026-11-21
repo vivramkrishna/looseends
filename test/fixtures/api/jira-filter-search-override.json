@@ -1,0 +1,15 @@
+{
+ "_spike": "S3",
+ "_probe": "filters-override",
+ "_principal": "user",
+ "_status": 200,
+ "_recorded": "2026-11-21",
+ "body": {
+  "self": "https://api.atlassian.com/ex/jira/cloud-dev/rest/api/3/filter/search?overrideSharePermissions=true&accountId=acc-admin&expand=owner%2Cjql%2CsharePermissions%2Csubscriptions&maxResults=50&startAt=0",
+  "maxResults": 50,
+  "startAt": 0,
+  "total": 0,
+  "isLast": true,
+  "values": []
+ }
+}

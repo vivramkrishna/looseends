@@ -1,0 +1,47 @@
+{
+ "_spike": "S1",
+ "_probe": "twg-content",
+ "_principal": "user",
+ "_status": 200,
+ "_recorded": "2026-11-21",
+ "body": {
+  "data": {
+   "atlassianUserContent": {
+    "edges": [
+     {
+      "node": {
+       "__typename": "ConfluencePage"
+      }
+     },
+     {
+      "node": {
+       "__typename": "ConfluencePage"
+      }
+     },
+     {
+      "node": {
+       "__typename": "ConfluencePage"
+      }
+     },
+     {
+      "node": {
+       "__typename": "ConfluencePage"
+      }
+     },
+     {
+      "node": {
+       "__typename": "ConfluencePage"
+      }
+     }
+    ],
+    "pageInfo": {
+     "hasNextPage": true
+    }
+   }
+  },
+  "extensions": {
+   "request_id": "2c8a537c-61af-483a-8ab7-15ea9d3c890b",
+   "tId": "8183f8d8925e48998adddb7546819b87"
+  }
+ }
+}

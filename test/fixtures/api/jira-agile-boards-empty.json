@@ -1,0 +1,14 @@
+{
+ "_spike": "J5",
+ "_probe": "boards",
+ "_principal": "app",
+ "_status": 200,
+ "_recorded": "2026-11-21",
+ "body": {
+  "maxResults": 50,
+  "startAt": 0,
+  "total": 0,
+  "isLast": true,
+  "values": []
+ }
+}

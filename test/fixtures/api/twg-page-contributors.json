@@ -1,0 +1,24 @@
+{
+ "_spike": "S1",
+ "_probe": "twg-page-contrib",
+ "_principal": "user",
+ "_status": 200,
+ "_recorded": "2026-11-21",
+ "body": {
+  "data": {
+   "confluencePageContributors": {
+    "edges": [
+     {
+      "node": {
+       "__typename": "AtlassianUser"
+      }
+     }
+    ]
+   }
+  },
+  "extensions": {
+   "request_id": "37b89d43-c309-40b9-9426-8b2827f84d1c",
+   "tId": "90df6e2b1b3c42169a4ad3470c9560db"
+  }
+ }
+}

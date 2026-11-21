@@ -6,32 +6,44 @@ Every `⚠ VERIFY` item from the build plan. None can be answered offline: each 
 |---|---|---|---|---|
 | V3 | S4 | `PUT /rest/api/3/dashboard/bulk/edit` needs `extendAdminPermissions: true`? | open | |
 | V4 | S5 | Page owner change: dedicated endpoint, or `PUT /wiki/api/v2/pages/{id}` with body? Does it create a version? | open | |
-| J3 | S4 | `GET /rest/api/3/dashboard/search` accepts `accountId`? | open | |
+| J3 | S4 | `GET /rest/api/3/dashboard/search` accepts `accountId`? | partly (21 Nov) | `accountId` (and `expand`) are dropped from the echoed `self` URL, so the owner filter is likely ignored. Plan for the fallback (page all dashboards with `expand=owner`, filter locally). Confirm once a non-admin owns a dashboard. |
 | J4 | S4 | Where a gadget's filter id lives (item properties) | open | |
 | J7 | S9 | Project default assignee field (`assigneeType: PROJECT_LEAD`) | open | |
 | J8 | S9 | `GET /rest/api/3/component?projectIdsOrKeys=` exists and pages | open | |
 | J10 | — | User-picker schema ids (`userpicker`, `multiuserpicker`, team-managed "people") | open | |
 | J10 | — | Multi-user field update syntax (`update` remove/add) | open | |
-| J12 | — | Permission holder `holder.value` vs `holder.parameter` | open | |
-| J14 | S10 | JSM JQL `approver = X AND approval = pending()` | open | |
+| J12 | — | Permission holder `holder.value` vs `holder.parameter` | answered (21 Nov) | Holder has both `parameter` and `value` (same value), e.g. `{type: projectRole, parameter: "10002", value: "10002"}`. Read `value ?? parameter`. |
+| J14 | S10 | JSM JQL `approver = X AND approval = pending()` | answered (21 Nov) | `approver = "<id>" AND approval = pending()` is accepted by `POST /search/jql` (200, empty on this site). |
 | J16 | — | Issue security scheme level members endpoint | open | |
-| C1 | S5 | v2 page `ownerId` field name | open | |
-| C2/C3 | S5 | `PUT/DELETE /wiki/rest/api/content/{id}/restriction/byOperation/{op}/user?accountId=`; read inheritance from ancestors | open | |
+| C1 | S5 | v2 page `ownerId` field name | answered (21 Nov) | v2 page has `ownerId`, `authorId` and `lastOwnerId`; same for asUser and asApp. Fixture `confluence-page-v2.json`. |
+| C2/C3 | S5 | `PUT/DELETE /wiki/rest/api/content/{id}/restriction/byOperation/{op}/user?accountId=`; read inheritance from ancestors | partly (21 Nov) | Read `byOperation` works asUser and asApp (fixture). **v1 `GET /wiki/rest/api/content/{id}?expand=ancestors` returns 410 Gone** ("deprecated endpoint has been removed"): use v2 `GET /wiki/api/v2/pages/{id}/ancestors`. Add/remove still needs a second user (S5 write). |
 | C4 | S6 | `POST /wiki/rest/api/space/{key}/permission` body; delete by permission id | open | |
-| C5 | — | Personal space key format (`~accountId`?) | open | |
-| C7 | — | `GET /wiki/api/v2/tasks?assigned-to=&status=incomplete` parameter names | open | |
+| C5 | — | Personal space key format (`~accountId`?) | answered (21 Nov) | Personal space key = `~` + accountId with `:` and `-` removed (`712020:6da3…` → `~7120206da3…`). Easier: `GET /wiki/api/v2/spaces?type=personal` and match `spaceOwnerId`. Spaces v2 also return `spaceOwnerId`. |
+| C7 | — | `GET /wiki/api/v2/tasks?assigned-to=&status=incomplete` parameter names | partly (21 Nov) | `assigned-to` + `status=incomplete` accepted (200, no tasks on site). Confirm the filter applies once a task exists. |
 | C9 | — | Whiteboard `ownerId` | open | |
-| Users | — | `GET /rest/api/3/user/bulk` max ids per call | open | |
+| Users | — | `GET /rest/api/3/user/bulk` max ids per call | partly (21 Nov) | `user/bulk` accepts `maxResults=50` and pages (`isLast`); max ids per call still untested. |
 | Eligibility | — | Confluence space permission check endpoint | open | |
-| Activity | — | Cost of `assignee was X DURING (-90d, now())` | open | |
+| Activity | — | Cost of `assignee was X DURING (-90d, now())` | answered (21 Nov) | `assignee was "<id>" DURING (-90d, now())` works with `search/approximate-count`: ~270 ms on an empty site. |
 | J15 | S12 | Real automation export keys for actor/owner/components; rule URL pattern; current Export menu path | open (parser works on a synthetic sample) | |
 | J6 | — | Board URL pattern (company- vs team-managed) | open | |
-| §10 | S7 | `app.compatibility` with Confluence optional; one install link | open | |
-| §10 | — | `forge lint` on the draft manifest; scope for each write; SQL module shape; issue panel icon and display conditions | open | |
+| §10 | S7 | `app.compatibility` with Confluence optional; one install link | answered (21 Nov) | `compatibility: jira required, confluence optional` deploys. CLI needs **two** `forge install` runs (`--product jira`, then `--product confluence`) but they land in **one installation**; `requestConfluence` works from the Jira admin page resolver (asUser and asApp). JUDGES.md: "install, then accept Confluence when asked". |
+| §10 | — | `forge lint` on the draft manifest; scope for each write; SQL module shape; issue panel icon and display conditions | partly (21 Nov) | `forge lint` accepts the full draft schema (sql, rovo:agent, action, workflowValidator, scheduledTrigger) once handler files exist; trigger keys must not equal function keys. `sql: [{key, engine: mysql}]` works. **Extra scopes needed**: `read:board-scope:jira-software`, `read:board-scope.admin:jira-software`, `read:project:jira` (agile API), `read:servicedesk-request` (JSM), `read:servicemanagement-insight-objects` (Assets), `read:confluence-content.summary`. Every scope change = major version (`forge deploy --approve MAJOR_VERSION_RULE`, then `forge install --upgrade`). Per-write scopes still open. |
 | §10 | S11 | Workflow validator return shape and time limit; `jira:workflowCondition` | open | |
-| §14 | — | Forge SQL limits (row size, MEDIUMTEXT, transactions, sequence generation) | open | |
-| §16 | S14 | UI Kit: UserPicker, DynamicTable, charts, file input | open | |
+| §14 | — | Forge SQL limits (row size, MEDIUMTEXT, transactions, sequence generation) | partly (21 Nov) | DDL via `sql.executeDDL`, parameterised insert via `sql.prepare(...).bindParams(...).execute()`, select via `executeRaw`: all work, ~3–95 ms. Limits still open. |
+| §16 | S14 | UI Kit: UserPicker, DynamicTable, charts, file input | answered (21 Nov) | UserPicker, DynamicTable, BarChart, Tabs, CodeBlock render. `FilePicker` gives the frontend `{name,size,type,data: base64}`; a 4.3 MB JSON arrived (5.8 M base64 chars). Sending that to a resolver is untested: parse in the frontend (engine is pure) or chunk. **Controlled `Textfield` (`value` prop) drops keystrokes when typing fast**: use uncontrolled fields + functional state updates. |
 | §16.2 | — | JSM internal comment property (`public: false`) | open | |
 | §17 | — | `POST /rest/api/3/issue/{key}/notify` | open | |
 | §18 | S13 | Demo site users; can an invited (pending) user own a filter / lead a component; `POST /rest/api/3/project` template keys; authenticated share allowed; `DELETE /rest/api/3/project` goes to trash | open | |
 | V12 | S2 | Persisted Cypher relationship names (`atlassian_user_owns_confluence_page`, …) before registering | open | |
+
+## Phase 0 run 1 (21 Nov 2026, dev site, app 2.x development)
+
+Other answers from the spike console (`src/forge/spikes/`), fixtures in `test/fixtures/api/` (account ids, cloud id and site name replaced):
+
+- **S0**: both the admin (asUser) and the app account (asApp) hold global `ADMINISTER`.
+- **S1 Teamwork Graph: works.** `requestTeamworkGraph` asUser returns 200 with data; the curated `Query` type has 36 fields (fixture `twg-query-fields.json`), including `atlassianUserContent` (returned `ConfluencePage` nodes for the admin), `confluencePageContributors` (returned `AtlassianUser`), `atlassianUserAssignedJiraWorkItems`, `atlassianUserInTeams`, `atlassianUserGoalsAndProjects`, `jiraWorkItemComments`, `confluencePageOwners`, `customQuery` and `cypherQuery`. Latency 85–1,300 ms. Teams/goals/assigned were empty because the site has none yet; "non-empty for teams and assigned work" still needs seeded data. Clean-site check still open.
+- **S3 read**: `filter/search` with `accountId` + `overrideSharePermissions=true` returns 200 asUser and asApp (site has 0 filters). Owner change untested: needs a second user.
+- **S8**: a resolver that sleeps 20 s returns (21.5 s wall); 27 s fails with "Task timed out after 25.00 seconds". A loop of 50 calls had 0 failures, 610–1,330 ms per call for a 200 ms task (≈650 ms overhead per step). Keep the 12 s step budget.
+- **S10**: JSM service desk list and Assets workspace id (`GET /rest/servicedeskapi/assets/workspace`) work asUser and asApp once the scopes above are added.
+- **S6 read**: v2 space permissions list principals of type `user` and **`access-class` (`ALL_PRODUCT_ADMINS`)** (no groups on this site yet): product admins always hold space permissions, so C4 "only administrator" must ignore access classes when counting, and the LOCKS wording should say "only *named* administrator".
+- **Site state**: 1 human user, 0 Jira projects/filters/dashboards/boards, 1 global space + 1 personal space with 6 pages. Owner-change spikes (S3, S4, S5, S6, S9 writes) need test accounts and test objects.

@@ -1,0 +1,60 @@
+{
+ "_spike": "S5",
+ "_probe": "restrictions",
+ "_principal": "user",
+ "_status": 200,
+ "_recorded": "2026-11-21",
+ "body": {
+  "read": {
+   "operation": "read",
+   "restrictions": {
+    "user": {
+     "results": [],
+     "start": 0,
+     "limit": 200,
+     "size": 0
+    },
+    "group": {
+     "results": [],
+     "start": 0,
+     "limit": 200,
+     "size": 0
+    }
+   },
+   "_expandable": {
+    "content": "/rest/api/content/327878"
+   },
+   "_links": {
+    "self": "https://dev.example.atlassian.net/wiki/rest/api/content/327878/restriction/byOperation/read"
+   }
+  },
+  "update": {
+   "operation": "update",
+   "restrictions": {
+    "user": {
+     "results": [],
+     "start": 0,
+     "limit": 200,
+     "size": 0
+    },
+    "group": {
+     "results": [],
+     "start": 0,
+     "limit": 200,
+     "size": 0
+    }
+   },
+   "_expandable": {
+    "content": "/rest/api/content/327878"
+   },
+   "_links": {
+    "self": "https://dev.example.atlassian.net/wiki/rest/api/content/327878/restriction/byOperation/update"
+   }
+  },
+  "_links": {
+   "self": "https://dev.example.atlassian.net/wiki/rest/api/content/327878/restriction/byOperation",
+   "base": "https://dev.example.atlassian.net/wiki",
+   "context": "/wiki"
+  }
+ }
+}

@@ -96,7 +96,7 @@ function App() {
         <Inline space="space.100" shouldWrap>
           {PARAMS.map((k) => (
             <Box key={k} xcss={{ width: '180px' }}>
-              <Textfield placeholder={k} value={params[k] ?? ''} onChange={(e) => setParams({ ...params, [k]: e.target.value })} />
+              <Textfield placeholder={k} onChange={(e) => { const v = e.target.value; setParams((ps) => ({ ...ps, [k]: v })); }} />
             </Box>
           ))}
         </Inline>

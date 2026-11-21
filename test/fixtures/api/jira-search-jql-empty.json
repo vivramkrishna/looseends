@@ -1,0 +1,11 @@
+{
+ "_spike": "J9",
+ "_probe": "jql-open",
+ "_principal": "user",
+ "_status": 200,
+ "_recorded": "2026-11-21",
+ "body": {
+  "issues": [],
+  "isLast": true
+ }
+}

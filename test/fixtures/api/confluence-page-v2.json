@@ -1,0 +1,37 @@
+{
+ "_spike": "S5",
+ "_probe": "page",
+ "_principal": "user",
+ "_status": 200,
+ "_recorded": "2026-11-21",
+ "body": {
+  "authorId": "acc-admin",
+  "parentType": "page",
+  "parentId": "327796",
+  "ownerId": "acc-admin",
+  "sourceTemplateEntityId": "com.atlassian.confluence.plugins.confluence-business-blueprints:eow-status-report-blueprint",
+  "lastOwnerId": null,
+  "createdAt": "2026-11-17T01:25:40.958Z",
+  "position": 724,
+  "version": {
+   "number": 1,
+   "message": "",
+   "minorEdit": false,
+   "authorId": "acc-admin",
+   "createdAt": "2026-11-17T01:25:40.958Z",
+   "ncsStepVersion": null
+  },
+  "id": "327878",
+  "spaceId": "327684",
+  "body": {},
+  "status": "current",
+  "title": "Template - Weekly status report",
+  "_links": {
+   "editui": "/pages/resumedraft.action?draftId=327878",
+   "webui": "/spaces/MFS/pages/327878/Template+-+Weekly+status+report",
+   "edituiv2": "/spaces/MFS/pages/edit-v2/327878",
+   "tinyui": "/x/xgAF",
+   "base": "https://dev.example.atlassian.net/wiki"
+  }
+ }
+}

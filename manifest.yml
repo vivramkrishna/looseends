@@ -48,10 +48,16 @@ permissions:
     - manage:jira-configuration
     - manage:jira-project
     - storage:app
+    - read:board-scope:jira-software       # J5 boards (spike: agile API refused without it)
+    - read:board-scope.admin:jira-software # J5 board configuration
+    - read:project:jira                    # agile API also needs this granular scope
+    - read:servicedesk-request             # S10 JSM
+    - read:servicemanagement-insight-objects # S10 Assets (P2)
     - read:page:confluence
     - write:page:confluence
     - read:space:confluence
     - read:confluence-content.all
+    - read:confluence-content.summary   # v1 content ?expand=ancestors
     - read:confluence-content.permission
     - read:confluence-space.summary
     - write:confluence-content

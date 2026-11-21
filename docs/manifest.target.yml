@@ -183,10 +183,16 @@ permissions:
     - manage:jira-configuration
     - manage:jira-project
     - storage:app
+    - read:board-scope:jira-software
+    - read:board-scope.admin:jira-software
+    - read:project:jira
+    - read:servicedesk-request
+    - read:servicemanagement-insight-objects
     - read:page:confluence
     - write:page:confluence
     - read:space:confluence
     - read:confluence-content.all
+    - read:confluence-content.summary
     - read:confluence-content.permission
     - read:confluence-space.summary
     - write:confluence-content

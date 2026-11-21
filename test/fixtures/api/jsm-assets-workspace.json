@@ -1,0 +1,23 @@
+{
+ "_spike": "S10",
+ "_probe": "assets-workspace",
+ "_principal": "user",
+ "_status": 200,
+ "_recorded": "2026-11-21",
+ "body": {
+  "size": 1,
+  "start": 0,
+  "limit": 50,
+  "isLastPage": true,
+  "_links": {
+   "self": "https://api.atlassian.com/ex/jira/cloud-dev/rest/servicedeskapi/assets/workspace",
+   "base": "https://dev.example.atlassian.net",
+   "context": ""
+  },
+  "values": [
+   {
+    "workspaceId": "workspace-dev"
+   }
+  ]
+ }
+}

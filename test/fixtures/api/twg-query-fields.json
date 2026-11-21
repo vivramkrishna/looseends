@@ -1,0 +1,556 @@
+{
+ "_spike": "S1",
+ "_probe": "twg-fields",
+ "_principal": "user",
+ "_status": 200,
+ "_recorded": "2026-11-21",
+ "body": {
+  "data": {
+   "__type": {
+    "fields": [
+     {
+      "name": "echo",
+      "args": [
+       {
+        "name": "myString"
+       }
+      ]
+     },
+     {
+      "name": "atlassianUserAssignedJiraWorkItems",
+      "args": [
+       {
+        "name": "userId"
+       },
+       {
+        "name": "first"
+       },
+       {
+        "name": "after"
+       }
+      ]
+     },
+     {
+      "name": "atlassianUserPullRequests",
+      "args": [
+       {
+        "name": "userId"
+       },
+       {
+        "name": "roles"
+       },
+       {
+        "name": "since"
+       },
+       {
+        "name": "first"
+       },
+       {
+        "name": "after"
+       }
+      ]
+     },
+     {
+      "name": "atlassianUserGoalsAndProjects",
+      "args": [
+       {
+        "name": "userId"
+       },
+       {
+        "name": "roles"
+       },
+       {
+        "name": "first"
+       },
+       {
+        "name": "after"
+       }
+      ]
+     },
+     {
+      "name": "atlassianUserInTeams",
+      "args": [
+       {
+        "name": "userId"
+       },
+       {
+        "name": "first"
+       },
+       {
+        "name": "after"
+       }
+      ]
+     },
+     {
+      "name": "atlassianTeamMembers",
+      "args": [
+       {
+        "name": "teamAri"
+       },
+       {
+        "name": "first"
+       },
+       {
+        "name": "after"
+       }
+      ]
+     },
+     {
+      "name": "spacesByAtlassianTeam",
+      "args": [
+       {
+        "name": "teamAri"
+       },
+       {
+        "name": "first"
+       },
+       {
+        "name": "after"
+       }
+      ]
+     },
+     {
+      "name": "atlassianTeamsBySpace",
+      "args": [
+       {
+        "name": "spaceAri"
+       },
+       {
+        "name": "first"
+       },
+       {
+        "name": "after"
+       }
+      ]
+     },
+     {
+      "name": "atlassianUserReportedJiraWorkItems",
+      "args": [
+       {
+        "name": "userId"
+       },
+       {
+        "name": "first"
+       },
+       {
+        "name": "after"
+       }
+      ]
+     },
+     {
+      "name": "atlassianUserWorkItems",
+      "args": [
+       {
+        "name": "userId"
+       },
+       {
+        "name": "roles"
+       },
+       {
+        "name": "since"
+       },
+       {
+        "name": "first"
+       },
+       {
+        "name": "after"
+       }
+      ]
+     },
+     {
+      "name": "jiraSpaceWorkItems",
+      "args": [
+       {
+        "name": "spaceAri"
+       },
+       {
+        "name": "first"
+       },
+       {
+        "name": "after"
+       }
+      ]
+     },
+     {
+      "name": "atlassianGoalUpdates",
+      "args": [
+       {
+        "name": "goalId"
+       },
+       {
+        "name": "first"
+       },
+       {
+        "name": "after"
+       }
+      ]
+     },
+     {
+      "name": "jiraWorkItemGoals",
+      "args": [
+       {
+        "name": "id"
+       },
+       {
+        "name": "first"
+       },
+       {
+        "name": "after"
+       }
+      ]
+     },
+     {
+      "name": "focusAreaChildren",
+      "args": [
+       {
+        "name": "id"
+       },
+       {
+        "name": "first"
+       },
+       {
+        "name": "after"
+       }
+      ]
+     },
+     {
+      "name": "jiraWorkItemComments",
+      "args": [
+       {
+        "name": "id"
+       },
+       {
+        "name": "since"
+       },
+       {
+        "name": "first"
+       },
+       {
+        "name": "after"
+       }
+      ]
+     },
+     {
+      "name": "jiraWorkItemHierarchy",
+      "args": [
+       {
+        "name": "id"
+       },
+       {
+        "name": "kinds"
+       },
+       {
+        "name": "first"
+       },
+       {
+        "name": "after"
+       }
+      ]
+     },
+     {
+      "name": "atlassianUserLinkedLoomVideos",
+      "args": [
+       {
+        "name": "userId"
+       },
+       {
+        "name": "since"
+       },
+       {
+        "name": "first"
+       },
+       {
+        "name": "after"
+       }
+      ]
+     },
+     {
+      "name": "atlassianUserCreatedLoomVideos",
+      "args": [
+       {
+        "name": "userId"
+       },
+       {
+        "name": "first"
+       },
+       {
+        "name": "after"
+       }
+      ]
+     },
+     {
+      "name": "confluencePageLinkedConfluencePages",
+      "args": [
+       {
+        "name": "id"
+       },
+       {
+        "name": "first"
+       },
+       {
+        "name": "after"
+       }
+      ]
+     },
+     {
+      "name": "confluencePageContributors",
+      "args": [
+       {
+        "name": "id"
+       },
+       {
+        "name": "first"
+       },
+       {
+        "name": "after"
+       }
+      ]
+     },
+     {
+      "name": "confluencePageCreator",
+      "args": [
+       {
+        "name": "id"
+       },
+       {
+        "name": "first"
+       },
+       {
+        "name": "after"
+       }
+      ]
+     },
+     {
+      "name": "confluencePageOwners",
+      "args": [
+       {
+        "name": "id"
+       },
+       {
+        "name": "first"
+       },
+       {
+        "name": "after"
+       }
+      ]
+     },
+     {
+      "name": "jiraWorkItemLinkedExternalDesigns",
+      "args": [
+       {
+        "name": "id"
+       },
+       {
+        "name": "first"
+       },
+       {
+        "name": "after"
+       }
+      ]
+     },
+     {
+      "name": "jiraWorkItemLinkedExternalDeployments",
+      "args": [
+       {
+        "name": "id"
+       },
+       {
+        "name": "first"
+       },
+       {
+        "name": "after"
+       }
+      ]
+     },
+     {
+      "name": "jiraWorkItemLinkedExternalPullRequests",
+      "args": [
+       {
+        "name": "id"
+       },
+       {
+        "name": "first"
+       },
+       {
+        "name": "after"
+       }
+      ]
+     },
+     {
+      "name": "jiraWorkItemDevelopmentArtifacts",
+      "args": [
+       {
+        "name": "id"
+       },
+       {
+        "name": "first"
+       },
+       {
+        "name": "after"
+       }
+      ]
+     },
+     {
+      "name": "atlassianUserRecentlyViewed",
+      "args": [
+       {
+        "name": "userId"
+       },
+       {
+        "name": "since"
+       },
+       {
+        "name": "first"
+       },
+       {
+        "name": "after"
+       }
+      ]
+     },
+     {
+      "name": "atlassianUserContent",
+      "args": [
+       {
+        "name": "userId"
+       },
+       {
+        "name": "roles"
+       },
+       {
+        "name": "since"
+       },
+       {
+        "name": "first"
+       },
+       {
+        "name": "after"
+       }
+      ]
+     },
+     {
+      "name": "atlassianUserLinkedExternalCalendarEvents",
+      "args": [
+       {
+        "name": "userId"
+       },
+       {
+        "name": "window"
+       },
+       {
+        "name": "first"
+       },
+       {
+        "name": "after"
+       }
+      ]
+     },
+     {
+      "name": "atlassianUserLinkedLoomMeetings",
+      "args": [
+       {
+        "name": "userId"
+       },
+       {
+        "name": "window"
+       },
+       {
+        "name": "first"
+       },
+       {
+        "name": "after"
+       }
+      ]
+     },
+     {
+      "name": "loomVideoMeetingInvitees",
+      "args": [
+       {
+        "name": "videoAri"
+       },
+       {
+        "name": "first"
+       },
+       {
+        "name": "after"
+       }
+      ]
+     },
+     {
+      "name": "atlassianUserWorkQuery",
+      "args": [
+       {
+        "name": "userId"
+       },
+       {
+        "name": "first"
+       },
+       {
+        "name": "after"
+       }
+      ]
+     },
+     {
+      "name": "cypherQuery",
+      "args": [
+       {
+        "name": "query"
+       },
+       {
+        "name": "params"
+       },
+       {
+        "name": "after"
+       },
+       {
+        "name": "first"
+       }
+      ]
+     },
+     {
+      "name": "atlassianGoalByAri",
+      "args": [
+       {
+        "name": "id"
+       },
+       {
+        "name": "first"
+       },
+       {
+        "name": "after"
+       }
+      ]
+     },
+     {
+      "name": "customQuery",
+      "args": [
+       {
+        "name": "queryKey"
+       },
+       {
+        "name": "queryParams"
+       },
+       {
+        "name": "after"
+       },
+       {
+        "name": "first"
+       }
+      ]
+     },
+     {
+      "name": "objects",
+      "args": [
+       {
+        "name": "ids"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "extensions": {
+   "request_id": "2b7391f2-01a7-4e2d-bb11-67335848b614",
+   "tId": "6775f0db3596403ab528a8e946f53f6f"
+  }
+ }
+}
