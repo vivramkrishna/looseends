@@ -90,6 +90,10 @@ export function fakeTransport(s: FakeSite): Transport {
       return res(404);
     }
     if (p === 'user' && method === 'GET') { const u = user(s, q.get('accountId') ?? ''); return u ? res(200, userBody(u)) : res(404); }
+    if (p === 'user/search') {
+      const qq = (q.get('query') ?? '').toLowerCase();
+      return res(200, s.users.filter((u) => u.displayName.toLowerCase().includes(qq)).map(userBody));
+    }
     if (p === 'user/bulk') return res(200, { values: q.getAll('accountId').map((id) => userBody(user(s, id))).filter(Boolean), isLast: true });
     if (p === 'serverInfo') return res(200, { baseUrl: 'https://fake.atlassian.net' });
     if (p === 'myself') return res(200, { accountId: principal === 'app' ? 'acc-app' : 'acc-admin' });

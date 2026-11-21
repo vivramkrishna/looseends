@@ -48,3 +48,11 @@ export const graph = graphClient(async (query, variables) => {
   return { status: res.status, body };
 });
 export const repo = sqlRepo(db);
+
+/** The caller holds the global ADMINISTER permission (asUser). */
+export async function isJiraAdmin(): Promise<boolean> {
+  try {
+    const r = await http.json<{ permissions?: { ADMINISTER?: { havePermission?: boolean } } }>('jira', 'GET', '/rest/api/3/mypermissions?permissions=ADMINISTER');
+    return r.permissions?.ADMINISTER?.havePermission === true;
+  } catch { return false; }
+}
