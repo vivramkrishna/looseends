@@ -82,3 +82,13 @@ Site `looseends-clean.atlassian.net` (cloudId 6e49417b-8330-4596-9ac7-0f26831cb5
 - **S0**: admin and app both have ADMINISTER.
 - **S1 passes**: schema introspection, `atlassianUserAssignedJiraWorkItems` and `atlassianUserContent` return 200 (empty, as expected on a new site).
 - **Persisted queries are app-wide**: the `teammates` key registered on temp-now returns 200 here; a made-up key returns `QUERY_NOT_FOUND`. No per-site registration step at install (D-028).
+
+## Phase 2 run: Jira vertical slice on temp-now (21 Nov 2026)
+
+- **Forge SQL**: the 9 migrations run on first call through `migrationRunner`; `MEDIUMTEXT`, `ON DUPLICATE KEY UPDATE … VALUES()`, multi-row inserts and `IF()` in the lock upsert all work.
+- **Seeding (§18.2 items 1–8, 18)**: `POST /rest/api/3/project` (simplified kanban) also creates a board + board filter owned by the creator; components, 8 issues with priority/due date/comments, 3 filters (`project`, private, `authenticated` shares), `POST /rest/agile/1.0/board` (needs `write:board-scope:jira-software`), dashboard shared with `authenticated` all succeed asUser. `delete:board-scope:jira-software` is **not a valid scope** (lint).
+- **Scan**: all 10 jobs complete; live check **18 of 18** expected demo objects found, plus 2 pre-existing objects the admin owns (reported as "not seeded").
+- **J11**: 0 of 6 roles sole-held: the LEOPS Administrators role also has a group, so seed item 16 does not produce a finding on this site.
+- **Execute** (successor Maya, invited user): 16 writes (4 filter owners, 1 dashboard owner, 1 project lead, 2 component leads, 8 assignees) all **VERIFIED** by read-back after F-007's fix; verify scan found none of them left; **Undo all** restored all 16 (UNDONE after a fresh read), and the live check found 18 of 18 again.
+- **Filter read-back**: `GET /rest/api/3/filter/{id}` of someone else's private filter is 404 for an admin unless `overrideSharePermissions=true` (F-007).
+- **Not done**: production deploy + install on the clean site (blocked: needs the human's go-ahead in the terminal), "Remove demo data" (left in place for Phase 3 and the video).

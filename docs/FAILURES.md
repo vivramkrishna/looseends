@@ -30,3 +30,15 @@ Append-only. Wrong behaviour → root cause → fix → measured effect.
 - **Root cause:** the scenario dropped the automation export, had the admin attest "checked by hand", but the truth still counted the planted rule as unfixed: a dishonest attestation.
 - **Fix:** scenarios model honest attestations (D-015); the limitation is stated in BENCHMARK.md. Engine unchanged.
 - **Effect:** 1.000 (1200/1200) with 492 READY scenarios.
+
+### F-006 (2026-11-21) Clicking a ProgressTracker stage froze the Jira page
+- **Behaviour:** on temp-now, clicking the "Execute" stage in the case stepper hung the page (renderer unresponsive for 30 s+; reload needed).
+- **Root cause:** not isolated. Stage `onClick` handlers were the only difference from step buttons, which worked.
+- **Fix:** stepper is display-only; a button group switches steps (D-034).
+- **Effect:** step switching worked on the next live run (Verdict → Execute → Undo all).
+
+### F-007 (2026-11-21) Read-back of a moved private filter aborted the execute step
+- **Behaviour:** first live Execute: "Something went wrong (404 on /rest/api/3/filter/10004)". The owner change had gone through; nothing else ran.
+- **Root cause:** after the move, the filter is someone else's private filter, invisible to an admin unless `overrideSharePermissions=true` is passed. The verify read threw, and the runner let a verify exception escape the batch.
+- **Fix:** FILTER_OWNER reads pass `overrideSharePermissions=true`; `verifyWithRetry` catches errors so a failing read-back fails that item only. The fake Jira now hides others' private filters like Jira does; a runner test covers a throwing verify.
+- **Effect:** the re-run verified item 1 through the idempotent path (no second write) and moved the other 15: 16/16 VERIFIED.

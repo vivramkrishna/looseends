@@ -16,6 +16,7 @@ Things only a person can do. The builder can't log in, create accounts, publish 
 | Phase 0 | S12: create 3 automation rules (actor / assign / notify a test user), export all rules, give the file to the builder. | mostly done 21 Nov: the builder made one flow covering actor/owner/assign/condition and read it via the rule API. Still useful: download one real "Export flows" file into the repo to confirm the wrapper shape. |
 | Phase 0 | Current vote counts for AX-1166, ACCESS-720, JRACLOUD-84848, JRACLOUD-47656 for the README and video. | open |
 | Phase 0 | Ask 2–3 Jira admins: "Would this have saved you time last time someone left? What did you miss?" | open |
+| Phase 2 | Run `forge deploy -e production` once, then `forge install --site looseends-clean.atlassian.net --product jira -e production` (early install-path check; the builder's sandbox refused the production deploy). | open |
 | Phase 4 | Add the validator to the demo offboarding workflow on the dev site (for the video). | done for LESP 21 Nov; redo on the demo project |
 | Phase 5 | Stopwatch the manual baseline once (plan §19.3). | open |
 | Phase 6 | Two install swaps; Marketplace listing (listed app id; register persisted queries for it too); re-scan rivals. | open |
