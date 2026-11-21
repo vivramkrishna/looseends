@@ -2,7 +2,7 @@
 // at most 12 s and saves progress, so a closed tab resumes where it stopped.
 import type { AccessFacts, Activity, Coverage, OrgSnapshot, Person } from '../shared/types';
 import {
-  collectApprovals, collectBoards, collectComponents, collectDashboards, collectFilters, collectIssues, collectJqlRefs,
+  collectApprovals, collectBoards, collectComponents, collectDashboards, collectFilters, collectGadgets, collectIssues, collectJqlRefs,
   collectPermissionGrants, collectProjects, collectRoles, collectUserFields,
 } from './collectors/jira';
 import { collectGraph, collectPageCandidates, collectPages, collectSpaces, collectTasks } from './collectors/confluence';
@@ -12,7 +12,7 @@ import { HttpError } from './http';
 import type { JobRow, Repo } from './store/repo';
 
 /**
- * Order matters: graph and Confluence jobs read the leaver job's `confluence` flag, J5 reads J1, J11 reads
+ * Order matters: graph and Confluence jobs read the leaver job's `confluence` flag, J4 and J5 read J1 (J4 also J3), J11 reads
  * J7/J8/J9, C1 reads its candidates and the graph, C4 reads C1, people reads everything, activity reads people.
  */
 export const SCAN_JOBS: ReadonlyArray<readonly [string, Collector, string]> = [
@@ -20,6 +20,7 @@ export const SCAN_JOBS: ReadonlyArray<readonly [string, Collector, string]> = [
   ['graph', collectGraph, 'Teamwork Graph'],
   ['J1', collectFilters, 'filters'],
   ['J3', collectDashboards, 'dashboards'],
+  ['J4', collectGadgets, 'dashboard gadgets'],
   ['J7', collectProjects, 'project leads'],
   ['J8', collectComponents, 'component leads'],
   ['J9', collectIssues, 'open work items'],
@@ -27,7 +28,7 @@ export const SCAN_JOBS: ReadonlyArray<readonly [string, Collector, string]> = [
   ['J11', collectRoles, 'project roles'],
   ['J10', collectUserFields, 'user fields on open work'],
   ['J14', collectApprovals, 'pending approvals'],
-  ['J13', collectJqlRefs, 'filters naming the person'],
+  ['J13', collectJqlRefs, 'filters naming the person, subscriptions'],
   ['J12', collectPermissionGrants, 'permission grants'],
   ['C1cand', collectPageCandidates, 'pages to check'],
   ['C1', collectPages, 'pages: owners, restrictions, authors'],

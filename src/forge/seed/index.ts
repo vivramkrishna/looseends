@@ -20,13 +20,13 @@ export interface SeedState {
   expected: Expected[];
   log: string[];
   done: boolean;
-  /** 1 = Jira only (Phase 2), 2 = + Confluence. A done v1 seed resumes at the Confluence steps. */
+  /** 1 = Jira only (Phase 2), 2 = + Confluence, 3 = + dashboard gadget (J4). A done v1 seed resumes at the Confluence steps. */
   version?: number;
   spaceId?: string;
   pages?: Record<string, string>;
 }
 
-export const SEED_VERSION = 2;
+export const SEED_VERSION = 3;
 const CONFLUENCE_STEP = 8;
 
 export const SEED_KEY = 'seed:state';
@@ -69,13 +69,35 @@ async function createIssue(http: Http, fields: Record<string, unknown>, extras: 
 const adf = (text: string) => ({ type: 'doc', version: 1, content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] });
 const plusDays = (now: number, d: number) => new Date(now + d * 86_400_000).toISOString().slice(0, 10);
 
+const FILTER_RESULTS_GADGET = 'rest/gadgets/1.0/g/com.atlassian.jira.gadgets:filter-results-gadget/gadgets/filter-results-gadget.xml';
+
+/** A "Filter results" gadget on the private filter; Jira keeps its filter in the item property `config` (VERIFY-LOG J4). */
+async function addDemoGadget(http: Http, st: SeedState) {
+  const dash = st.created.find((o) => o.kind === 'dashboard');
+  const filterId = st.filters['My triage (private)'];
+  if (!dash || !filterId) return;
+  const g = await http.json<{ id: number }>('jira', 'POST', p`/rest/api/3/dashboard/${dash.id}/gadget`, { uri: FILTER_RESULTS_GADGET, title: 'My triage' });
+  await http.json('jira', 'PUT', p`/rest/api/3/dashboard/${dash.id}/items/${g.id}/properties/config`, {
+    filterId: `filter-${filterId}`, isConfigured: 'true', num: '10', columnNames: '--Default--', isPopup: 'false', refresh: 'false',
+  });
+  const row = st.expected.find((e) => e.surface === 'J1' && e.id === filterId);
+  if (row) row.mode = 'DARK';
+  st.log.push('Added a "Filter results" gadget on the private filter to "Exec overview"');
+}
+
 export async function seedStep(http: Http, repo: Repo, me: string, now: () => number = Date.now): Promise<SeedState> {
   const st: SeedState = (await repo.getKv<SeedState>(SEED_KEY)) ?? {
     step: 0, issuesMade: 0, me, components: {}, filters: {}, created: [], expected: [], log: [], done: false,
   };
   if (st.done && (st.version ?? 1) >= SEED_VERSION) return st;
-  if (st.done) { st.done = false; st.step = CONFLUENCE_STEP; st.log.push('Adding the Confluence demo data.'); }
   if (st.me !== me) throw new Error('Demo data was loaded by another admin. Remove it first (as them), or ask them to.');
+  if (st.done && st.version === 2) { // only the gadget is new
+    await addDemoGadget(http, st);
+    st.version = SEED_VERSION;
+    await repo.setKv(SEED_KEY, st);
+    return st;
+  }
+  if (st.done) { st.done = false; st.step = CONFLUENCE_STEP; st.log.push('Adding the Confluence demo data.'); }
   const made = (o: SeedObject, ...exp: Array<Omit<Expected, 'title'>>) => {
     st.created.push(o);
     for (const e of exp) st.expected.push({ ...e, title: o.title });
@@ -167,11 +189,13 @@ export async function seedStep(http: Http, repo: Repo, me: string, now: () => nu
         st.step++;
         break;
       }
-      case 6: { // 8. dashboard shared with logged-in users (gadgets: J4, later phase)
+      case 6: { // 8. dashboard shared with logged-in users, with a gadget on the private filter (J4: makes #5 DARK)
         const d = await http.json<{ id: string; name: string }>('jira', 'POST', '/rest/api/3/dashboard', {
           name: 'Exec overview', description: DEMO_LABEL, sharePermissions: [{ type: 'authenticated' }], editPermissions: [],
         });
         made({ kind: 'dashboard', id: String(d.id), title: 'Exec overview' }, { surface: 'J3', id: String(d.id) });
+        await save();
+        await addDemoGadget(http, st);
         st.step++;
         break;
       }

@@ -1,10 +1,10 @@
-// Jira collectors (plan §11.3): J1 filters, J3 dashboards, J5 boards, J7 projects, J8 components,
-// J9 open work, J11 project roles. All run as the admin (asUser).
+// Jira collectors (plan §11.3): J1 filters, J2 subscriptions, J3 dashboards, J4 gadgets, J5 boards,
+// J7 projects, J8 components, J9 open work, J11 project roles. All run as the admin (asUser).
 import type { OwnedObject, Principal, Share } from '../../shared/types';
 import { HttpError, p } from '../http';
 import type { Collector, CollectCtx, CoverageDelta, JobOutput } from './types';
 
-export const CAPS = { dashboards: 1000, projects: 300, boards: 500, issues: 500, roleProjects: 50, userFields: 20, fieldIssues: 50, allFilters: 2000 } as const;
+export const CAPS = { dashboards: 1000, projects: 300, boards: 500, issues: 500, roleProjects: 50, userFields: 20, fieldIssues: 50, allFilters: 2000, gadgetDashboards: 300 } as const;
 
 interface Paged<T> { values?: T[]; isLast?: boolean; total?: number; startAt?: number }
 interface SharePermission {
@@ -94,6 +94,71 @@ export const collectDashboards: Collector = async (ctx, cursor) => {
     n = undefined;
   }
   if (!n) coverage.push({ surface: 'J3', found: 0, scanned: 0, reason: 'dashboards shared with nobody are not visible to admins; they affect only the person' });
+  return { objects, coverage, next: n };
+};
+
+/** A gadget's saved settings name its filter as "filter-<id>" (filterId, projectOrFilterId, ...; VERIFY-LOG J4). */
+export function gadgetFilterIds(config: unknown): string[] {
+  if (!config || typeof config !== 'object') return [];
+  return Object.values(config as Record<string, unknown>)
+    .map((v) => (typeof v === 'string' ? /^filter-(\d+)$/.exec(v)?.[1] : undefined))
+    .filter((v): v is string => !!v);
+}
+
+/**
+ * J4: dashboards whose gadgets read the leaver's filters. A gadget's filter lives in the public item
+ * property `config` (VERIFY-LOG J4). The dashboard is saved with `uses`; the engine decides what breaks.
+ */
+export const collectGadgets: Collector = async (ctx, cursor) => {
+  const filters = new Set((await ctx.repo.listObjects(ctx.caseId, 'J1')).filter((f) => f.ownerId === ctx.leaverId).map((f) => f.ref.id));
+  if (filters.size === 0) {
+    return { coverage: [{ surface: 'J4', found: 0, scanned: 0, reason: 'the person owns no filters, so no gadget depends on them' }] };
+  }
+  const known = new Map((await ctx.repo.listObjects(ctx.caseId, 'J3')).map((d) => [d.ref.id, d]));
+  const c = (cursor as { startAt: number } | undefined) ?? { startAt: 0 };
+  const page = await ctx.http.json<Paged<{ id: string; name: string; owner?: { accountId?: string }; view?: string; sharePermissions?: SharePermission[] }>>(
+    'jira', 'GET', p`/rest/api/3/dashboard/search?expand=owner,sharePermissions&maxResults=10&startAt=${c.startAt}`);
+  const objects: OwnedObject[] = [];
+  const coverage: CoverageDelta[] = [];
+  for (const d of page.values ?? []) {
+    const used = new Set<string>();
+    try {
+      const gadgets = await ctx.http.json<{ gadgets?: Array<{ id: number | string }> }>('jira', 'GET', p`/rest/api/3/dashboard/${d.id}/gadget`);
+      for (const g of gadgets.gadgets ?? []) {
+        let cfg: { value?: unknown };
+        try {
+          cfg = await ctx.http.json('jira', 'GET', p`/rest/api/3/dashboard/${d.id}/items/${g.id}/properties/config`);
+        } catch (e) {
+          if (e instanceof HttpError && e.missing) continue; // gadget never configured
+          throw e;
+        }
+        for (const fid of gadgetFilterIds(cfg.value)) if (filters.has(fid)) used.add(fid);
+      }
+    } catch (e) {
+      if (e instanceof HttpError && (e.denied || e.missing)) {
+        coverage.push({ surface: 'J4', found: 0, scanned: 0, status: 'partial', reason: 'some dashboards\' gadgets could not be read' });
+        continue;
+      }
+      throw e;
+    }
+    if (used.size === 0) continue;
+    const uses = [...used].sort().map((id) => ({ surface: 'J1' as const, product: 'jira' as const, id }));
+    const base: OwnedObject = known.get(String(d.id)) ?? {
+      ref: { surface: 'J3', product: 'jira', id: String(d.id) },
+      title: d.name,
+      url: d.view && d.view.startsWith('http') ? d.view : `${site(ctx)}/jira/dashboards/${d.id}`,
+      ...(d.owner?.accountId ? { ownerId: d.owner.accountId } : {}),
+      shares: shares(d.sharePermissions),
+      sources: ['REST'],
+    };
+    objects.push({ ...base, uses });
+  }
+  coverage.unshift({ surface: 'J4', found: objects.length, scanned: page.values?.length ?? 0 });
+  let n = next(page, c.startAt);
+  if (n && n.startAt >= CAPS.gadgetDashboards) {
+    coverage.push({ surface: 'J4', found: 0, scanned: 0, status: 'partial', reason: `checked gadgets on the first ${CAPS.gadgetDashboards} dashboards` });
+    n = undefined;
+  }
   return { objects, coverage, next: n };
 };
 
@@ -424,8 +489,8 @@ export const collectApprovals: Collector = async (ctx) => {
 /** J13: other people's filters whose JQL names the leaver (they silently return nothing once the account goes). */
 export const collectJqlRefs: Collector = async (ctx, cursor) => {
   const c = (cursor as { startAt: number } | undefined) ?? { startAt: 0 };
-  const page = await ctx.http.json<Paged<{ id: string; name: string; owner?: { accountId?: string }; jql?: string; viewUrl?: string }>>(
-    'jira', 'GET', p`/rest/api/3/filter/search?overrideSharePermissions=true&expand=owner,jql&maxResults=100&startAt=${c.startAt}`);
+  const page = await ctx.http.json<Paged<{ id: string; name: string; owner?: { accountId?: string }; jql?: string; viewUrl?: string; subscriptions?: Subscription[] }>>(
+    'jira', 'GET', p`/rest/api/3/filter/search?overrideSharePermissions=true&expand=owner,jql,subscriptions&maxResults=100&startAt=${c.startAt}`);
   const values = page.values ?? [];
   const objects: OwnedObject[] = values.filter((f) => f.owner?.accountId && f.owner.accountId !== ctx.leaverId && (f.jql ?? '').includes(ctx.leaverId)).map((f) => ({
     ref: { surface: 'J1', product: 'jira', id: String(f.id) },
@@ -435,14 +500,38 @@ export const collectJqlRefs: Collector = async (ctx, cursor) => {
     jql: f.jql!,
     sources: ['REST'],
   }));
-  const coverage: CoverageDelta[] = [{ surface: 'J13', found: objects.length, scanned: values.length }];
+  const subs = values.flatMap((f) => subscriptionsOf(f, ctx));
+  const coverage: CoverageDelta[] = [
+    { surface: 'J13', found: objects.length, scanned: values.length },
+    { surface: 'J2', found: subs.length, scanned: values.length },
+  ];
   let n = next(page, c.startAt);
   if (n && n.startAt >= CAPS.allFilters) {
     coverage.push({ surface: 'J13', found: 0, scanned: 0, status: 'partial', reason: `checked the first ${CAPS.allFilters} filters` });
+    coverage.push({ surface: 'J2', found: 0, scanned: 0, status: 'partial', reason: `checked the first ${CAPS.allFilters} filters` });
     n = undefined;
   }
-  return { objects, coverage, next: n };
+  return { objects: [...objects, ...subs], coverage, next: n };
 };
+
+interface Subscription { id: number | string; user?: { accountId?: string }; group?: { name?: string; groupId?: string } }
+
+/**
+ * J2: email subscriptions the leaver set up for a group. They run as the leaver, so the group's
+ * emails stop with the account. A subscription only to themselves affects nobody else and is skipped.
+ * filter/search returns `subscriptions` as an array; filter/{id} wraps it in `items`.
+ */
+export function subscriptionsOf(f: { id: string; name: string; viewUrl?: string; subscriptions?: Subscription[] | { items?: Subscription[] } }, ctx: CollectCtx): OwnedObject[] {
+  const list = Array.isArray(f.subscriptions) ? f.subscriptions : f.subscriptions?.items ?? [];
+  return list.filter((s) => s.user?.accountId === ctx.leaverId && (s.group?.name || s.group?.groupId)).map((s) => ({
+    ref: { surface: 'J2', product: 'jira', id: `${f.id}:${s.id}` },
+    title: `Email of "${f.name}" to ${s.group!.name ?? s.group!.groupId}`,
+    url: f.viewUrl ?? `${site(ctx)}/issues/?filter=${f.id}`,
+    ownerId: ctx.leaverId,
+    uses: [{ surface: 'J1', product: 'jira', id: String(f.id) }],
+    sources: ['REST'],
+  }));
+}
 
 interface PermissionScheme { id: number | string; name: string; permissions?: Array<{ permission: string; holder?: { type?: string; parameter?: string; value?: string } }> }
 

@@ -3,8 +3,8 @@
 import type { RawResponse, Transport } from '../../src/forge/http';
 
 export interface FakeUser { accountId: string; displayName: string; active: boolean; accountType: string }
-export interface FakeFilter { id: string; name: string; owner: string; jql: string; shares: unknown[] }
-export interface FakeDashboard { id: string; name: string; owner: string; shares: unknown[] }
+export interface FakeFilter { id: string; name: string; owner: string; jql: string; shares: unknown[]; subscriptions?: Array<{ id: number; user: string; group?: string }> }
+export interface FakeDashboard { id: string; name: string; owner: string; shares: unknown[]; gadgets?: Array<{ id: number; config?: Record<string, string> }> }
 export interface FakeProject { key: string; name: string; lead: string; assigneeType: string; roles: Record<string, { name: string; users: string[]; groups: string[] }> }
 export interface FakeComponent { id: string; name: string; project: string; lead?: string; assigneeType: string }
 export interface FakeIssue {
@@ -106,7 +106,7 @@ export function fakeTransport(s: FakeSite): Transport {
     if (p === 'filter/search') {
       const owner = q.get('accountId');
       const visible = s.filters.filter((f) => (!owner || f.owner === owner) && (q.get('overrideSharePermissions') === 'true' || f.shares.length > 0));
-      return res(200, page(visible.map((f) => ({ id: f.id, name: f.name, owner: userBody(user(s, f.owner)), jql: f.jql, sharePermissions: f.shares, viewUrl: `https://fake/issues/?filter=${f.id}` })), num('startAt', 0), num('maxResults', 50)));
+      return res(200, page(visible.map((f) => ({ id: f.id, name: f.name, owner: userBody(user(s, f.owner)), jql: f.jql, sharePermissions: f.shares, viewUrl: `https://fake/issues/?filter=${f.id}`, ...((q.get('expand') ?? '').includes('subscriptions') ? { subscriptions: (f.subscriptions ?? []).map((x) => ({ id: x.id, user: userBody(user(s, x.user)), ...(x.group ? { group: { name: x.group } } : {}) })) } : {}) })), num('startAt', 0), num('maxResults', 50)));
     }
     let m = /^filter\/(\d+)(\/owner)?$/.exec(p);
     if (m) {
@@ -126,6 +126,13 @@ export function fakeTransport(s: FakeSite): Transport {
         else d.owner = (b!.changeOwnerDetails as { newOwner: string }).newOwner;
       }
       return res(200, { action: 'changeOwner', entityErrors: errs });
+    }
+    m = /^dashboard\/(\d+)\/gadget$/.exec(p);
+    if (m) { const d = s.dashboards.find((x) => x.id === m![1]); return d ? res(200, { gadgets: (d.gadgets ?? []).map((g) => ({ id: g.id })) }) : res(404); }
+    m = /^dashboard\/(\d+)\/items\/(\d+)\/properties\/config$/.exec(p);
+    if (m) {
+      const g = s.dashboards.find((x) => x.id === m![1])?.gadgets?.find((x) => x.id === Number(m![2]));
+      return g?.config ? res(200, { key: 'config', value: g.config }) : res(404);
     }
     m = /^dashboard\/(\d+)$/.exec(p);
     if (m) { const d = s.dashboards.find((x) => x.id === m![1]); return d ? res(200, { id: d.id, owner: userBody(user(s, d.owner)) }) : res(404); }
