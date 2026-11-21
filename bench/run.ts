@@ -275,7 +275,17 @@ if (process.argv[1] && import.meta.filename === process.argv[1]) {
     const template = readFileSync(join(import.meta.dirname, 'BENCHMARK.head.md'), 'utf8');
     const body = results.map(splitSection).join('\n');
     writeFileSync(join(import.meta.dirname, '..', 'docs', 'BENCHMARK.md'), `${template.replace('{{DATE}}', date)}\n${body}`);
-    console.log('wrote docs/BENCHMARK.md');
+    // Compact copy bundled into the console's Benchmark tab (counts only, no org data).
+    const KEEP = ['blockingObjects', 'allObjects', 'decoyFalseBlocking', 'top1', 'top3'] as const;
+    const latest = {
+      date,
+      splits: results.map((r) => ({
+        split: r.split, orgs: r.orgs, cases: r.cases, items: r.items, engineMsP50: r.engineMsP50, verdict: r.verdict, perSurface: r.perSurface,
+        strategies: Object.fromEntries(Object.entries(r.strategies).map(([name, m]) => [name, Object.fromEntries(KEEP.map((k) => [k, m[k]]))])),
+      })),
+    };
+    writeFileSync(join(import.meta.dirname, 'results', 'latest.json'), `${JSON.stringify(latest, null, 1)}\n`);
+    console.log('wrote docs/BENCHMARK.md and bench/results/latest.json');
   }
   if (process.argv.includes('--gate')) {
     const thresholds = JSON.parse(readFileSync(join(import.meta.dirname, 'thresholds.json'), 'utf8')) as Record<string, number>;
