@@ -90,6 +90,14 @@ modules:
         - suggest-successor
         - get-case-status
 
+  rovo:mcp:
+    - key: looseends-mcp
+      name: Loose Ends
+      tools:
+        - get-departure-impact
+        - suggest-successor
+        - get-case-status
+
   action:
     - key: get-departure-impact
       name: Get departure impact
