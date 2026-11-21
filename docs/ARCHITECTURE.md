@@ -36,6 +36,7 @@ flowchart LR
 | `scheduledTrigger` maintenance-daily | `maintenance` | Purges cases older than the retention setting |
 | `trigger` offboarding-created (`avi:jira:created:issue`) | `on-issue-created` | Auto-start: opens a case for a configured offboarding ticket naming the person |
 | `rovo:agent` + 3 `action`s | `action-*` | Departure impact, case status, successor for one object. Read-only, admin-only |
+| `rovo:mcp` looseends-mcp | (the same actions) | MCP server for other agents; `external/skill.md` |
 | `sql` main | | Forge SQL (MySQL dialect), 10 versioned migrations |
 
 ## Code
@@ -55,6 +56,9 @@ flowchart LR
 | `src/forge/store/` | Repository interface, Forge SQL implementation and migrations, in-memory implementation |
 | `src/forge/seed/` | Demo data: create, remove, expected findings for the live check |
 | `src/forge/sweep.ts`, `triggers.ts` | Orphan sweep; the weekly, daily and issue-created triggers |
+| `src/forge/continuity.ts` | Team continuity map: a project's people, one in-memory scan each |
+| `src/engine/scope.ts` | Role change: narrows a snapshot to projects and spaces |
+| `src/forge/collectors/assets.ts` | X3 Assets (AQL on User attributes) |
 | `src/forge/offboarding.ts` | Which tickets are offboarding tickets, the leaver field, auto-start, retention |
 | `src/forge/rovo-core.ts`, `rovo.ts` | Rovo actions |
 | `src/forge/validator.ts` | Deactivation gate |

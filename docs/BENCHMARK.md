@@ -28,7 +28,7 @@ Audit chain after these runs: intact, 112 entries.
 
 ## Dev
 
-30 orgs, 60 leavers, 4856 planted items. Engine time per leaver (p50): 2.0 ms.
+30 orgs, 60 leavers, 4856 planted items. Engine time per leaver (p50): 4.1 ms.
 
 ### Strategies
 
@@ -37,8 +37,8 @@ Audit chain after these runs: intact, 112 entries.
 | B1 assignee-only | 0.000 (0/1162) | 0.191 (815/4260) | n/a | n/a |
 | B2 Jira-only tool | 0.212 (246/1162) | 0.411 (1751/4260) | n/a | 0.192 (320/1670) |
 | B3 native screens | 0.102 (118/1162) | 0.165 (705/4260) | n/a | n/a |
-| Loose Ends REST only | 1.000 (1162/1162) | 0.979 (4170/4260) | 0.000 (0/2652) | 0.904 (2621/2899) |
-| Loose Ends REST + GRAPH | 1.000 (1162/1162) | 1.000 (4260/4260) | 0.000 (0/2652) | 0.975 (2827/2899) |
+| Loose Ends REST only | 1.000 (1162/1162) | 0.979 (4170/4260) | 0.000 (0/2652) | 0.903 (2618/2899) |
+| Loose Ends REST + GRAPH | 1.000 (1162/1162) | 1.000 (4260/4260) | 0.000 (0/2652) | 0.975 (2826/2899) |
 
 Baselines are scored on objects found (they do not classify break modes). B2 picks the manager as successor for every item it covers.
 
@@ -50,8 +50,8 @@ Baselines are scored on objects found (they do not classify break modes). B2 pic
 - All items (object + break mode): 0.981 (4766/4856) [0.977–0.985]
 - Precision (object + break mode): 1.000 (4766/4766) [0.999–1.000]
 - Decoys flagged as blocking: 0.000 (0/2652) [0.000–0.001]
-- Successor top-1: 0.789 (2286/2899) [0.773–0.803] · top-3: 0.904 (2621/2899) [0.893–0.914]
-- "Needs walkthrough" precision: 0.196 (118/602) [0.166–0.230] · recall: 1.000 (118/118) [0.968–1.000]
+- Successor top-1: 0.785 (2277/2899) [0.770–0.800] · top-3: 0.903 (2618/2899) [0.892–0.913]
+- "Needs walkthrough" precision: 0.195 (118/605) [0.165–0.228] · recall: 1.000 (118/118) [0.968–1.000]
 - Load balance (max items per successor ÷ mean, per case, averaged): 2.75
 
 **Loose Ends REST + GRAPH**
@@ -60,8 +60,8 @@ Baselines are scored on objects found (they do not classify break modes). B2 pic
 - All items (object + break mode): 1.000 (4856/4856) [0.999–1.000]
 - Precision (object + break mode): 1.000 (4856/4856) [0.999–1.000]
 - Decoys flagged as blocking: 0.000 (0/2652) [0.000–0.001]
-- Successor top-1: 0.887 (2572/2899) [0.875–0.898] · top-3: 0.975 (2827/2899) [0.969–0.980]
-- "Needs walkthrough" precision: 0.682 (118/173) [0.609–0.747] · recall: 1.000 (118/118) [0.968–1.000]
+- Successor top-1: 0.887 (2570/2899) [0.874–0.898] · top-3: 0.975 (2826/2899) [0.968–0.980]
+- "Needs walkthrough" precision: 0.686 (118/172) [0.613–0.751] · recall: 1.000 (118/118) [0.968–1.000]
 - Load balance (max items per successor ÷ mean, per case, averaged): 2.76
 
 ### Per surface
@@ -95,14 +95,14 @@ Baselines are scored on objects found (they do not classify break modes). B2 pic
 
 ### Verdict safety
 
-- READY never returned while something blocking is unresolved or unchecked: 1.000 (1200/1200) [0.997–1.000] (READY returned in 492 scenarios)
-- READY returned when truth says it is safe: 1.000 (492/492) [0.992–1.000]
+- READY never returned while something blocking is unresolved or unchecked: 1.000 (1200/1200) [0.997–1.000] (READY returned in 513 scenarios)
+- READY returned when truth says it is safe: 1.000 (513/513) [0.993–1.000]
 
 
 
 ## Holdout (frozen, never tuned on)
 
-15 orgs, 30 leavers, 2448 planted items. Engine time per leaver (p50): 2.3 ms.
+15 orgs, 30 leavers, 2448 planted items. Engine time per leaver (p50): 2.5 ms.
 
 ### Strategies
 
@@ -111,8 +111,8 @@ Baselines are scored on objects found (they do not classify break modes). B2 pic
 | B1 assignee-only | 0.000 (0/544) | 0.187 (401/2143) | n/a | n/a |
 | B2 Jira-only tool | 0.213 (116/544) | 0.412 (883/2143) | n/a | 0.250 (209/836) |
 | B3 native screens | 0.105 (57/544) | 0.172 (369/2143) | n/a | n/a |
-| Loose Ends REST only | 1.000 (544/544) | 0.980 (2101/2143) | 0.000 (0/1275) | 0.916 (1356/1481) |
-| Loose Ends REST + GRAPH | 1.000 (544/544) | 1.000 (2143/2143) | 0.000 (0/1275) | 0.982 (1454/1481) |
+| Loose Ends REST only | 1.000 (544/544) | 0.980 (2101/2143) | 0.000 (0/1275) | 0.915 (1355/1481) |
+| Loose Ends REST + GRAPH | 1.000 (544/544) | 1.000 (2143/2143) | 0.000 (0/1275) | 0.980 (1452/1481) |
 
 Baselines are scored on objects found (they do not classify break modes). B2 picks the manager as successor for every item it covers.
 
@@ -124,9 +124,9 @@ Baselines are scored on objects found (they do not classify break modes). B2 pic
 - All items (object + break mode): 0.983 (2406/2448) [0.977–0.987]
 - Precision (object + break mode): 1.000 (2406/2406) [0.998–1.000]
 - Decoys flagged as blocking: 0.000 (0/1275) [0.000–0.003]
-- Successor top-1: 0.799 (1184/1481) [0.778–0.819] · top-3: 0.916 (1356/1481) [0.900–0.929]
+- Successor top-1: 0.795 (1178/1481) [0.774–0.815] · top-3: 0.915 (1355/1481) [0.900–0.928]
 - "Needs walkthrough" precision: 0.183 (60/328) [0.145–0.228] · recall: 1.000 (60/60) [0.940–1.000]
-- Load balance (max items per successor ÷ mean, per case, averaged): 2.58
+- Load balance (max items per successor ÷ mean, per case, averaged): 2.56
 
 **Loose Ends REST + GRAPH**
 
@@ -134,9 +134,9 @@ Baselines are scored on objects found (they do not classify break modes). B2 pic
 - All items (object + break mode): 1.000 (2448/2448) [0.998–1.000]
 - Precision (object + break mode): 1.000 (2448/2448) [0.998–1.000]
 - Decoys flagged as blocking: 0.000 (0/1275) [0.000–0.003]
-- Successor top-1: 0.880 (1304/1481) [0.863–0.896] · top-3: 0.982 (1454/1481) [0.974–0.987]
+- Successor top-1: 0.881 (1305/1481) [0.864–0.897] · top-3: 0.980 (1452/1481) [0.972–0.986]
 - "Needs walkthrough" precision: 0.619 (60/97) [0.519–0.709] · recall: 1.000 (60/60) [0.940–1.000]
-- Load balance (max items per successor ÷ mean, per case, averaged): 2.58
+- Load balance (max items per successor ÷ mean, per case, averaged): 2.59
 
 ### Per surface
 
@@ -169,7 +169,7 @@ Baselines are scored on objects found (they do not classify break modes). B2 pic
 
 ### Verdict safety
 
-- READY never returned while something blocking is unresolved or unchecked: 1.000 (600/600) [0.994–1.000] (READY returned in 273 scenarios)
-- READY returned when truth says it is safe: 1.000 (273/273) [0.986–1.000]
+- READY never returned while something blocking is unresolved or unchecked: 1.000 (600/600) [0.994–1.000] (READY returned in 259 scenarios)
+- READY returned when truth says it is safe: 1.000 (259/259) [0.985–1.000]
 
 

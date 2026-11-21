@@ -16,6 +16,10 @@
 
 **Successors** see only the items planned for them, and only once the case is announced (Incoming handovers page). Their Accept or Decline (with the reason they type) is stored and audited.
 
+**Assets** answers include a person's email in display values; only the object id, label, type and the attribute name are kept.
+
+**Continuity check** keeps, per person of the chosen project, counts and the three worst item titles; it creates no case and writes nothing. Running it again replaces the previous result.
+
 **Auto-start** (off by default) opens a case, as the app, when a ticket in a configured offboarding project names the person in the configured field. It reads that ticket's project, work type and that field only, and scans nothing.
 
 Otherwise the app writes to Jira and Confluence only when an admin approves a plan and presses Execute, posts a ticket comment, publishes a runbook, or loads the demo data.

@@ -15,11 +15,11 @@ Final status per surface. **Engine** = finding rule, severity and fix (pure, tes
 | J9 | Open work items | KNOWLEDGE / ORPHANS | assignee, walkthrough task | ✅ | ✅ live | ✅ live |
 | J10 | User-picker fields on open work | STALE | replace in field (no emails) | ✅ | ✅ live | ✅ (tests) |
 | J11 | Sole project role member | LOCKS | add role actor | ✅ | ✅ live | ✅ (tests) |
-| J12 | Permission granted to the person alone | LOCKS | assist (manual step) | ✅ | ✅ live | n/a |
+| J12 | Permission granted to the person alone | LOCKS | grant the successor the same permission | ✅ | ✅ live | ✅ (request shape verified live; grant not run live) |
 | J13 | Others' filters whose JQL names the person | STALE | report | ✅ | ✅ live | n/a |
 | J14 | Pending approvals | BREAKS | via approver field, else manual | ✅ | ✅ live | via J10 |
 | J15 | Automation rules (from the admin's export) | BREAKS / ORPHANS / MISROUTES / STALE | manual, exact steps; verified by re-export | ✅ | ✅ upload, live with the sample | n/a (apps can't edit rules) |
-| J16 | Security / notification schemes | — | — | — | — | — |
+| J16 | Security levels / notification events naming the person | DARK / STALE | report | ✅ | ✅ live (none on the site) | n/a |
 | C1 | Pages owned | ORPHANS | page owner (body unchanged) | ✅ | ✅ live (graph + CQL, REST confirms) | ✅ live |
 | C2 | Edit-locked to the person | LOCKS | add to restriction (the admin stays in) | ✅ | ✅ live | ✅ live |
 | C3 | View-locked to the person | DARK | add to restriction | ✅ | ✅ live (pages only the person can view are invisible to anyone else; the coverage says so) | ✅ live |
@@ -28,10 +28,10 @@ Final status per surface. **Engine** = finding rule, severity and fix (pure, tes
 | C6 | Sole-author pages (runbook-like or with children) | KNOWLEDGE | walkthrough task | ✅ | ✅ live | ✅ live |
 | C7 | Confluence tasks | STALE | report | ✅ | ✅ (tasks assigned in the editor; API-made tasks have no assignee) | n/a |
 | C8 | Pages others own that mention the person | STALE | report | ✅ | ✅ live | n/a |
-| C9 | Whiteboards / databases | — | — | — | — | — |
+| C9 | Whiteboards / databases owned | ORPHANS | report | ✅ | ✅ live | n/a |
 | X1 | Teams (graph) | ORPHANS | report; teammates are successor evidence | ✅ | ✅ live (graph) | n/a |
 | X2 | Goals and projects (graph) | ORPHANS | report | ✅ | — (not collected: no verified graph shape, D-062) | n/a |
-| X3 | Assets objects | — | — | — | — | — |
+| X3 | Assets objects whose User attribute names the person | STALE | report | ✅ | ✅ live | n/a |
 | X4 | On-call schedules | BREAKS | checklist | ✅ | n/a | n/a |
 | M1 | Tokens, webhooks, integrations | BREAKS | checklist | ✅ | n/a | n/a |
 | — | Orphan sweep (deactivated owners site-wide: J1, J3, J7, J8) | — | rescue case | — | ✅ | via the case |

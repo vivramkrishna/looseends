@@ -143,3 +143,14 @@ Site `looseends-clean.atlassian.net` (cloudId 6e49417b-8330-4596-9ac7-0f26831cb5
 - **Settings**: offboarding project LEOPS2, leaver field `customfield_10041` ("Incident manager", a stand-in user field), auto-start on. A new LEOPS2 work item naming Maya in that field → `forge logs`: `auto-start LEOPS2-10: created`.
 - **Incoming handovers** page (`/jira/apps/…`) renders for the admin with the empty state. A populated page needs a second real user signed in (HUMAN-TODO).
 - **Not run live:** the daily retention trigger (unit-tested), Accept/Decline as a second user, the first-run card's graph step (Test the graph not pressed).
+
+## P2 run on temp-now (21 Nov 2026, development 8.0.0 → 9.0.x)
+
+- **MCP**: `rovo:mcp` lints and deploys; not tried from an MCP client (Rovo is off on temp-now).
+- **X3 Assets spike (S10)**: workspace from `/rest/servicedeskapi/assets/workspace`; 6 template schemas, 0 objects; hardware types link to a "People" object type (text username), no User attribute. A test schema **LEASSET** (type Laptop, attribute Owner of type User) with one object "Demo laptop LE-001" owned by the admin: AQL `"Owner" = "<accountId>"` and `Owner = <accountId>` both return it; `objectSchemaId = …` filters did not. Answers carry `displayValue` "Name (email)". The object page `/jira/assets/object/1` opens. Scan of the demo case after the 8.0.0 install upgrade: **X3 complete, 1 / 1**.
+- **J12 grant shape**: on a throwaway permission scheme (created and deleted): `POST /permissionscheme/{id}/permission` with `holder {type: user, value}` → 400 "null is not a valid account ID"; with `holder {type: user, parameter}` → 201. No grant to a single person exists on temp-now, so Execute was not run live (fake-site test covers grant, read-back and undo).
+- **J16**: `notificationscheme?expand=all` (1 scheme, only role-type recipients) and `issuesecurityschemes/level/member` (none) answer 200; scan: J16 complete, 0 of 1.
+- **C9**: CQL `type=whiteboard` / `type in (whiteboard,database) AND creator=…` accepted. A test whiteboard "Payments architecture sketch" in LEDEMO (v2 POST) has `ownerId`; scan: **C9 complete, 1 / 1**.
+- **Continuity** tab on LEOPS2: first run listed 12 "people", 11 of them apps from the add-ons access role (fixed: bulk user check, skip that role); second run: 1 person, 4 break/lock/dark items, 24 flagged, **partial** (the admin's full scan takes ~50 s, the per-person budget is 18 s).
+- **Role change**: unit-tested only; not created through the UI live.
+- **Benchmark** after D-064: holdout verdict safety 600/600 (259 READY), successor top-3 1,452/1,481 (was 1,454: J12 rows now need a successor and are scored).
