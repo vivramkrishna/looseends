@@ -44,6 +44,12 @@ modules:
       description: Blocks the transition until the linked Loose Ends case says READY.
       function: ready-gate
 
+  jira:workflowCondition:
+    - key: looseends-ready-condition
+      name: Loose Ends - offboarding is ready
+      description: Hides the transition until the linked Loose Ends case says READY (or an admin overrode the gate).
+      expression: "issue.properties['looseends.verdict'] != null && (issue.properties['looseends.verdict'].verdict == 'READY' || issue.properties['looseends.verdict'].override != null)"
+
   scheduledTrigger:
     - key: orphan-sweep-weekly
       function: orphan-sweep

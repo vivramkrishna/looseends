@@ -26,3 +26,15 @@ describe('deactivation gate (§16.4)', () => {
     expect(gateDecision({ verdict: 'CANNOT_DETERMINE', override: { by: 'a', at: 't', reason: 'legal hold' } })).toEqual({ result: true });
   });
 });
+
+describe('workflow condition expression', () => {
+  it('reads the same property key and rule as the validator', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { VERDICT_PROPERTY_KEY } = await import('../../src/shared/brand');
+    const manifest = readFileSync(new URL('../../manifest.yml', import.meta.url), 'utf8');
+    const expr = /looseends-ready-condition[\s\S]*?expression: "(.*)"/.exec(manifest)![1]!;
+    expect(expr).toContain(`issue.properties['${VERDICT_PROPERTY_KEY}']`);
+    expect(expr).toContain(".verdict == 'READY'");
+    expect(expr).toContain('.override != null');
+  });
+});
