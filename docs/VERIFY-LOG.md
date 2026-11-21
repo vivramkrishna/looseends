@@ -41,7 +41,7 @@ Every `⚠ VERIFY` item from the build plan. None can be answered offline: each 
 Other answers from the spike console (`src/forge/spikes/`), fixtures in `test/fixtures/api/` (account ids, cloud id and site name replaced):
 
 - **S0**: both the admin (asUser) and the app account (asApp) hold global `ADMINISTER`.
-- **S1 Teamwork Graph: works.** `requestTeamworkGraph` asUser returns 200 with data; the curated `Query` type has 36 fields (fixture `twg-query-fields.json`), including `atlassianUserContent` (returned `ConfluencePage` nodes for the admin), `confluencePageContributors` (returned `AtlassianUser`), `atlassianUserAssignedJiraWorkItems`, `atlassianUserInTeams`, `atlassianUserGoalsAndProjects`, `jiraWorkItemComments`, `confluencePageOwners`, `customQuery` and `cypherQuery`. Latency 85–1,300 ms. Teams/goals/assigned were empty because the site has none yet; "non-empty for teams and assigned work" still needs seeded data. Clean-site check still open.
+- **S1 Teamwork Graph: works.** `requestTeamworkGraph` asUser returns 200 with data; the curated `Query` type has 36 fields (fixture `twg-query-fields.json`), including `atlassianUserContent` (returned `ConfluencePage` nodes for the admin), `confluencePageContributors` (returned `AtlassianUser`), `atlassianUserAssignedJiraWorkItems`, `atlassianUserInTeams`, `atlassianUserGoalsAndProjects`, `jiraWorkItemComments`, `confluencePageOwners`, `customQuery` and `cypherQuery`. Latency 85–1,300 ms. Teams/goals/assigned were empty because the site has none yet; "non-empty for teams and assigned work" still needs seeded data. Clean-site check: passes (run 4).
 - **S3 read**: `filter/search` with `accountId` + `overrideSharePermissions=true` returns 200 asUser and asApp (site has 0 filters). Owner change untested: needs a second user.
 - **S8**: a resolver that sleeps 20 s returns (21.5 s wall); 27 s fails with "Task timed out after 25.00 seconds". A loop of 50 calls had 0 failures, 610–1,330 ms per call for a 200 ms task (≈650 ms overhead per step). Keep the 12 s step budget.
 - **S10**: JSM service desk list and Assets workspace id (`GET /rest/servicedeskapi/assets/workspace`) work asUser and asApp once the scopes above are added.
@@ -73,3 +73,12 @@ Test accounts: two invited users (Gmail `+maya` / `+priya` aliases of the admin'
 - **S2 passes**: persisted Cypher registered and callable from the app (see V12). Graph ownership lags REST by at least 30 min.
 - **S11 passes**: the validator blocks Done with our message until `looseends.verdict = READY` (see §10 S11). Test issue LESP-1 is now Done.
 - **S12 answered** from the rule API (see J15); parser unchanged. Test flow "LE spike: assign to Maya" is saved **disabled** (owner and actor Maya, assigns to Maya, condition reporter = Maya).
+
+## Phase 0 run 4: clean second site (21 Nov 2026)
+
+Site `looseends-clean.atlassian.net` (cloudId 6e49417b-8330-4596-9ac7-0f26831cb530), created fresh from the signup page: **Jira only, no Confluence**, Standard trial, no data.
+
+- **Clean install passes**: `forge install --product jira -e development` succeeded; the admin page loads. Confluence-optional compatibility holds (the installer only suggests a Confluence install).
+- **S0**: admin and app both have ADMINISTER.
+- **S1 passes**: schema introspection, `atlassianUserAssignedJiraWorkItems` and `atlassianUserContent` return 200 (empty, as expected on a new site).
+- **Persisted queries are app-wide**: the `teammates` key registered on temp-now returns 200 here; a made-up key returns `QUERY_NOT_FOUND`. No per-site registration step at install (D-028).
