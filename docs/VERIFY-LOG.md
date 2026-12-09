@@ -223,3 +223,11 @@ Site `northwind-ops.atlassian.net`: free Cloud Developer Bundle (Jira, Confluenc
 - **PASS (MCP exposure):** admin.atlassian.com → northwind-ops site → Site settings → Connected apps → Loose Ends (DEV) → Details → Tools → **Enable tools** → confirm. Now "Expose tools to MCP-compatible apps: Enabled".
 - Claude Code: `claude mcp add --scope local --transport http looseends https://mcp.atlassian.com/forge/2ac8dcb6-c560-47d1-96e2-1e9af0454058` in `~/Work/code/looseends` → "! Needs authentication". Waiting for the human's OAuth sign-in (`/mcp`).
 - Follow-up (offline): the new test was flaky in the full suite. With a 0 ms budget, a scan step could return before doing any job (the budget was checked before the first job), so the quick scan sometimes had no person and returned an error. Fix: `runScanStep` always runs at least one job per step (`src/forge/steps.ts`; test "every step does at least one job…" in `test/forge/service.test.ts`). 151 tests pass on two full runs.
+
+## Rovo re-ask after deploy (9 Dec 2026, one-atlas-xqoh)
+
+- Deployed 7b2da5c..f6d6a9a to development. New Rovo chat → Loose Ends agent → "Is Maya Patel ready to be deactivated? What would break?".
+- **PARTIAL:** reply "If Maya Patel left today, 0 things would break, lock or go dark." + empty table + "What could not be checked: Nothing (full scan completed)." So the quick scan did finish this time, and the 0 is real for **Jira** on one-atlas (Maya Patel owns nothing there).
+- **FAIL found → fixed in code (not deployed):** the install there was Jira only, so the Confluence probe failed and all 8 Confluence checks were marked "skipped, not applicable" and hidden. "Nothing (full scan completed)" was therefore an overclaim. Fix: the reason now says "Confluence isn't on this site, or Loose Ends isn't installed in it" (`src/forge/collectors/people.ts`), and the agent lists skipped checks in "not checked" too (`src/forge/rovo-core.ts`; test "Confluence that could not be read…"). Not re-checked live: Loose Ends is now uninstalled from one-atlas.
+- Cleanup: `forge uninstall -i e18569b1-… --non-interactive` → "Uninstalled from the development environment in Jira on one-atlas-xqoh.atlassian.net"; `forge install list` shows no one-atlas install.
+- MCP: `claude mcp list` still "! Needs authentication" (waiting for the human's `/mcp` sign-in).
