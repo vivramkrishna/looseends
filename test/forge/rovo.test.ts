@@ -24,6 +24,13 @@ describe('Rovo actions (read-only)', () => {
     expect(c[0]!.reason).toMatch(/Confluence isn't on this site, or Loose Ends isn't installed in it/);
   });
 
+  it('the next step reads right for any caller (Rovo or an MCP client) and says the tool changes nothing', async () => {
+    const { d } = deps();
+    const r = await departureImpact(d, { person: 'Lee Leaver' }) as { next: string };
+    expect(r.next).not.toMatch(/Rovo/);
+    expect(r.next).toMatch(/read-only/);
+  });
+
   it('a quick scan cut short says so, and lists every check it did not reach as not checked', async () => {
     const { d } = deps();
     const r = await departureImpact({ ...d, quickScanMs: 0 }, { person: 'Lee Leaver' }) as Record<string, unknown> & { notChecked: Array<{ what: string }> };

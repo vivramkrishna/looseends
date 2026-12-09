@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from '../shared/brand';
 // Rovo actions (plan §17.1), read-only. The engine decides; the agent only explains what these return.
 // A recent case (scan < 24 h) is reused; otherwise a quick scan runs in memory and is thrown away, so asking
 // Rovo never creates cases or writes anything on the site.
@@ -110,8 +111,8 @@ export async function departureImpact(deps: RovoDeps, input: { person?: string }
       ...snapshot.coverage.filter((c) => c.status !== 'complete').map((c) => ({ what: SURFACE_NAMES[c.surface], status: c.notApplicable ? 'skipped' : c.status, reason: c.reason ?? '' })),
       ...(a.unfinished ?? []).map((what) => ({ what, status: 'not reached', reason: 'the quick scan stopped at its time limit' })),
     ],
-    ...(a.partial ? { note: 'Quick scan stopped at its time limit: open a case in Loose Ends for the full picture.' } : {}),
-    next: 'Open the case in Loose Ends to approve and move ownership. Rovo cannot change anything.',
+    ...(a.partial ? { note: `Quick scan stopped at its time limit: open a case in ${PRODUCT_NAME} for the full picture.` } : {}),
+    next: `Open the case in ${PRODUCT_NAME} to approve and move ownership. This tool is read-only: it changed nothing.`,
   };
 }
 
