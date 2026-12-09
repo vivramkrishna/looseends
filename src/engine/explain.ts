@@ -17,19 +17,24 @@ const MODE_TEXT: Record<BreakMode, string> = {
 export function headlineSentence(a: Analysis, name: string, youForm = false, movingFrom?: string[]): string {
   const who = youForm ? 'you were' : `${name} were`;
   const n = a.headline.total;
+  const things = n === 1 ? 'thing' : 'things';
+  const critical = a.headline.critical ? ` (${a.headline.critical} critical)` : '';
   if (movingFrom?.length) {
     const where = movingFrom.join(', ');
-    return n === 0 ? `${name} holds nothing in ${where} that needs a new owner.` : `${name} holds ${n} ${n === 1 ? 'thing' : 'things'} in ${where} that need a new owner before the move (${a.headline.critical} critical).`;
+    return n === 0 ? `${name} holds nothing in ${where} that needs a new owner.` : `${name} holds ${n} ${things} in ${where} that ${n === 1 ? 'needs' : 'need'} a new owner before the move${critical}.`;
   }
   if (n === 0) return `Nothing breaks if ${youForm ? 'you leave' : `${name} leaves`}.`;
-  return `If ${who} deactivated today, ${n} ${n === 1 ? 'thing' : 'things'} would break, lock or go dark (${a.headline.critical} critical).`;
+  return `If ${who} deactivated today, ${n} ${things} would break, lock or go dark${critical}.`;
 }
 
 export function rowSentence(f: Finding, snapshot: OrgSnapshot, lastDay?: string): string {
   const name = snapshot.leaver.displayName;
   const when = lastDay ? `after ${lastDay}` : 'after deactivation';
   switch (f.mode) {
-    case 'LOCKS': return `${f.title}: locked to ${name} only. Nobody else can change it ${when}.`;
+    case 'LOCKS':
+      if (f.surface === 'C4') return `${f.title}: ${name} is the only named space admin. Nobody else can change its permissions ${when}.`;
+      if (f.surface === 'J11') return `${f.title}: ${name} is the only member. Nobody else can do what this role allows ${when}.`;
+      return `${f.title}: locked to ${name} only. Nobody else can change it ${when}.`;
     case 'DARK': return `${f.title}: visible to ${name} only. Nobody else can see it ${when}.`;
     case 'BREAKS': return `${f.title}: ${f.reasons[0]?.text ?? 'stops working'}. It stops working ${when}.`;
     case 'MISROUTES': return `${f.title}: ${f.reasons[0]?.text ?? 'routes work to them'}. New work keeps going to ${name}.`;
@@ -104,4 +109,13 @@ export function allReasons(a: Analysis): Reason[] {
     ...Object.values(a.suggestions).flatMap((list) => list.flatMap((s) => s.reasons)),
     ...a.verdict.reasons,
   ];
+}
+
+/** One line for the issue panel: the same "block deactivation" count the gate uses; zero counts left out. */
+export function panelSummary(h: { total: number; blocking: number }, c: { toFix: number; done: number; manual: number }): string {
+  const parts = [`${h.total} flagged`, h.blocking ? `${h.blocking} block deactivation` : 'nothing blocks deactivation'];
+  if (c.done) parts.push(`${c.done} moved and checked`);
+  if (c.toFix) parts.push(`${c.toFix} to do`);
+  if (c.manual) parts.push(`${c.manual} by hand`);
+  return parts.join(' · ');
 }

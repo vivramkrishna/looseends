@@ -303,6 +303,10 @@ export interface Analysis {
   headline: {
     total: number;
     byMode: Record<BreakMode, number>;
+    /** Objects counted once, at their highest tier: adds up to `total`. */
+    byTier: Record<Tier, number>;
+    /** Objects with a break, lock, dark or misroute finding that is not yet resolved (what the gate waits for). */
+    blocking: number;
     critical: number;
     unknownSurfaces: number;
     checklist: number;

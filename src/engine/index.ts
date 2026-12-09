@@ -1,13 +1,13 @@
 // analyse(snapshot, settings, caseState, decisions) -> Analysis (plan §9.2). Pure and deterministic.
 import type {
   ActionType, Analysis, BreakMode, CaseState, ChecklistItem, Finding, OrgSnapshot, OwnedObject, Reason,
-  Row, RowDecision, Settings,
+  Row, RowDecision, Settings, Tier,
 } from '../shared/types';
 import { automationRules, objectRules, type RawFinding, type RuleCtx } from './findings/rules';
 import { normalize } from './normalize';
 import { scoreOf, severityReasons } from './severity';
 import { bestEligible, spreadLoad, type SuccessorCtx, type Target } from './successors';
-import { computeVerdict } from './verdict';
+import { computeVerdict, isBlocking, isResolved } from './verdict';
 import { ALL_MODES, cmpStr, DEFAULT_SETTINGS, refKey, TIER_RANK, tierOf } from './util';
 import { WRITE_ACTIONS } from './plan';
 
@@ -144,9 +144,15 @@ export function analyse(
     const k = refKey(f.ref);
     maxTier.set(k, Math.max(maxTier.get(k) ?? 0, TIER_RANK[f.tier]));
   }
+  const byTier = Object.fromEntries((Object.keys(TIER_RANK) as Tier[]).map((t) => [t, 0])) as Record<Tier, number>;
+  const rankToTier = new Map(Object.entries(TIER_RANK).map(([t, r]) => [r, t as Tier]));
+  for (const r of maxTier.values()) byTier[rankToTier.get(r)!] += 1;
+  const blocking = new Set(findings.filter((f) => isBlocking(f, settings) && !isResolved(f, caseState.planItems ?? [])).map((f) => refKey(f.ref))).size;
   const headline = {
     total: maxTier.size,
     byMode,
+    byTier,
+    blocking,
     critical: [...maxTier.values()].filter((t) => t === TIER_RANK.critical).length,
     unknownSurfaces: snapshot.coverage.filter((c) => c.surface !== 'J6' && c.status !== 'complete' && !c.notApplicable).length,
     checklist: checklist.length,

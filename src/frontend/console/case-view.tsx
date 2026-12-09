@@ -167,7 +167,7 @@ function ScanStep({ v, act, busy, setStep }: StepProps) {
   }, 'impact');
   return (
     <Stack space="space.150">
-      <Text>We read what {v.case.leaverName} owns, leads or is assigned in Jira, as you (your permissions apply). Nothing is changed.</Text>
+      <Text>We read what {v.case.leaverName} owns, leads or is assigned in Jira and Confluence, as you (your permissions apply). Nothing is changed.</Text>
       <ButtonGroup>
         <Button appearance="primary" isDisabled={!!busy} onClick={() => run(true)}>{progress.length ? 'Scan again' : 'Start scan'}</Button>
         {running && !busy && <Button isDisabled={!!busy} onClick={() => run(false)}>Resume</Button>}
@@ -217,7 +217,7 @@ function ImpactStep(props: StepProps) {
   const [mode, setMode] = useState<BreakMode>();
   const a = v.analysis;
   if (!a) return <SectionMessage appearance="information"><Text>Run the scan first.</Text></SectionMessage>;
-  const tiers = (['critical', 'high', 'medium', 'low'] as Tier[]).map((t) => ({ tier: t, n: a.findings.filter((f) => f.tier === t).length })).filter((x) => x.n > 0);
+  const tiers = (['critical', 'high', 'medium', 'low'] as Tier[]).map((t) => ({ tier: t, n: a.headline.byTier?.[t] ?? a.findings.filter((f) => f.tier === t).length })).filter((x) => x.n > 0);
   return (
     <Stack space="space.200">
       <Heading size="large">{headlineSentence(a, v.case.leaverName, false, v.scope ? [...v.scope.projects, ...v.scope.spaces] : undefined)}</Heading>
@@ -226,7 +226,7 @@ function ImpactStep(props: StepProps) {
           <Button key={m} appearance={mode === m ? 'primary' : 'default'} onClick={() => setMode(mode === m ? undefined : m)}>{`${m} ${n}`}</Button>
         ))}
       </Inline>
-      {tiers.length > 0 && <DonutChart data={tiers.map((t) => [t.tier, t.n])} labelAccessor={0} valueAccessor={1} colorAccessor={0} title="Findings by severity" />}
+      {tiers.length > 0 && <DonutChart data={tiers.map((t) => [t.tier, t.n])} labelAccessor={0} valueAccessor={1} colorAccessor={0} title="Severity (each thing counted once)" />}
       <FindingsTable v={v} findings={mode ? a.findings.filter((f) => f.mode === mode) : a.findings} />
       {v.graph && (v.graph.ok
         ? <SectionMessage appearance="success"><Text>{`Teamwork Graph: used for co-authors and teams${v.graph.reason ? ` (${v.graph.reason})` : ''}. Items it contributed show a "graph" chip.`}</Text></SectionMessage>

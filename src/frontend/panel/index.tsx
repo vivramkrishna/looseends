@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import ForgeReconciler, { Button, ButtonGroup, DatePicker, Inline, Label, Lozenge, SectionMessage, Spinner, Stack, Text, UserPicker } from '@forge/react';
 import { router } from '@forge/bridge';
 import { PRODUCT_NAME } from '../../shared/brand';
+import { panelSummary } from '../../engine/explain';
 import type { CaseRow } from '../../forge/store/repo';
 import type { GateOverride } from '../../forge/service';
 import { call } from '../console/api';
@@ -10,7 +11,7 @@ import { call } from '../console/api';
 interface Found {
   case: CaseRow;
   verdict?: { value: string; reasons: Array<{ text: string }> };
-  headline?: { total: number; critical: number; unknownSurfaces: number };
+  headline?: { total: number; critical: number; unknownSurfaces: number; blocking?: number };
   counts: { toFix: number; done: number; manual: number };
   override?: GateOverride;
 }
@@ -75,7 +76,7 @@ function Panel() {
         {f.override && <Lozenge appearance="moved">gate overridden</Lozenge>}
       </Inline>
       {f.headline
-        ? <Text>{`${f.headline.total} object(s) flagged · ${f.counts.done} moved and checked · ${f.counts.toFix} to do · ${f.counts.manual} by hand`}</Text>
+        ? <Text>{panelSummary({ total: f.headline.total, blocking: f.headline.blocking ?? f.headline.total }, f.counts)}</Text>
         : <Text>Case created, scan not run yet: open it to scan.</Text>}
       {f.verdict?.reasons[0] && <Text>{f.verdict.reasons[0].text}</Text>}
       {note && <SectionMessage appearance="success"><Text>{note}</Text></SectionMessage>}

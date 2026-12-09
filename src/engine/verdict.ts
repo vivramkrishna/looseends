@@ -56,7 +56,7 @@ export function computeVerdict(
     return {
       value: 'NOT_READY',
       reasons: [
-        { code: 'V_OPEN', text: `${objects.size} item(s) still break, lock, go dark or misroute (${critical.size} critical)` },
+        { code: 'V_OPEN', text: `${objects.size} item(s) still break, lock, go dark or misroute${critical.size ? ` (${critical.size} critical)` : ''}` },
         ...open.map((f) => ({ code: 'V_OPEN_ITEM', text: `${f.title}: ${f.mode.toLowerCase()} (${f.tier})`, factRef: f.surface === 'J15' ? `auto:${f.ref.id}` : `obj:${refKey(f.ref)}` })),
       ],
     };
