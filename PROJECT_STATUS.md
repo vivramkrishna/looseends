@@ -1,12 +1,47 @@
 # Loose Ends: project status
 
-_Created 2026-11-27 by Claude from the repo docs. No code has changed since 21 Nov (last commit `53d3672`). Single source of truth for resuming without chat history._
+_Created 2026-11-27 by Claude from the repo docs. Updated 2026-12-09 (Steps 1–2 of the 9 Dec brief: review, site/name/rules risks). No code has changed since 21 Nov (last code commit `53d3672`). Single source of truth for resuming without chat history._
+
+## 9 Dec 2026 session (Claude): state check and urgent risks
+The human's brief (9 Dec) runs Steps 1–8: understand → urgent risks → feature inventory + live test plan → prove unproven claims → code review → README + draw.io diagram → five videos (V1–V5, reuse `~/Work/code/plainsight/video`) → submission prep (Marketplace last). Steps 1–2 done in chat; **waiting for the human's decisions** (name, site plan) before Step 3.
+
+- **Health (9 Dec, start):** `npm test` 127/127 pass, `npm run typecheck` clean. Working tree clean; Forge CLI 16.0.0.
+- **Step 3 progress (9 Dec, uncommitted, not deployed):**
+  - `docs/MANUAL-TESTS.md` rewritten as the feature inventory + live test plan (24 features: before/after, live steps, data, status) + "first run on an existing site".
+  - Gap fixes, test-first (140 tests pass; typecheck, lint, bench, bench:holdout + release gate pass):
+    1. Headline and verdict text drop "(0 critical)"; role-change grammar "1 thing … needs" (`src/engine/explain.ts`, `verdict.ts`; `test/engine/explain.test.ts`).
+    2. LOCKS wording per surface: C4 "is the only named space admin", J11 "is the only member" (was "locked to X only" for everything).
+    3. Engine headline adds `byTier` (objects at their highest tier, sums to the headline) and `blocking` (objects the gate waits for) (`src/engine/index.ts`, `src/shared/types.ts`). The severity donut uses `byTier` (was 44 findings vs a headline of 36).
+    4. Issue panel line = `panelSummary()`: "36 flagged · 9 block deactivation · …" (zero counts dropped), the same count as the gate message.
+    5. Settings: leaver field is a **dropdown of user-picker fields** (`svc.userFieldOptions()`, resolver `settings.userFields`, shared `isUserPickerField` in `collectors/jira.ts`), with a how-to when none exist; saved values show as values (not placeholders); "… saved." confirmation.
+    6. Getting-started card: new step "Orphan sweep tab: Run sweep now" (`init.sweepRan`).
+    7. Scan step text: "in Jira and Confluence".
+  - **Next:** human's OK to commit (two commits: engine wording/counts; settings + card) and to `forge deploy -e development`; then check each fix live on northwind-ops and log it.
+- **Site plans (read in admin.atlassian.com, 9 Dec, read-only):**
+  - temp-now: Jira Standard, Confluence Standard, Service Collection (JSM) Standard, all next bill **17 Dec 2026** (estimate USD 18.64 for JSM, USD 0.00 shown for Jira and Confluence); Rovo entitlement "Free" (chat not usable).
+  - looseends-judge1: Jira Standard next bill **21 Dec**, Confluence **Standard** (not Free as the 21 Nov notes said) next bill 5 Jan 2027.
+  - looseends-clean: Jira Standard next bill **21 Dec**.
+  - plainsight-dev (free Cloud Developer Bundle site): Jira and Confluence Standard with no bill date of their own.
+- **Free plan facts (Atlassian docs, 9 Dec):** Confluence Free has no page restrictions (existing ones stay, new ones can't be set); Jira Free freezes permission schemes, project roles and issue security. So on Free, Loose Ends can't seed or fix locked/hidden pages (C2/C3) or role/permission items (J11/J12). Unpaid trials: site deactivated, data deleted ~15 days later.
+- **Rules (official rules page, read 9 Dec):** multiple submissions allowed if "unique and substantially different"; one submission can win one grand prize + one bonus; no per-entrant cap on grand prizes; one participation prize per entrant; Atlassian may move a project to another category. **Judging period 5 Jan – 3 Feb 2027**: the install link must keep working until then. Deadline 22 Dec 12:00 PT (= 23 Dec 01:30 IST).
+- **Forge demo sites:** one per developer (~90 days). Ours is `one-atlas-xqoh` (Plainsight's, recording now): ask before installing there. Plainsight proved external MCP works on an undistributed dev app after admin → Connected apps → Tools → Enable tools (plainsight V-189/V-190).
+- **Name research (9 Dec):** candidates checked against the 8 Dec Codegeist repo list (1,152 repos), GitHub name search and the Marketplace API: see "Name decision" under Pending Work.
+- **New rivals:** Marketplace **Leaver Guard for Jira** (NoeApps, v2.1.0, Sep 2026: assignments, leads, filter/dashboard owners, planned departures, successors, preview, verify, history) is Jira-only and not in our notes. Codegeist 8 Dec scan adds handover/bus-factor entries incl. `seunghyeon1004/handover` (Jira + Confluence, Rovo + MCP + Teamwork Graph) and `lottolove5131-lang/handoff-radar` (Confluence handoff runbooks). None covers admin-owned config, execute/undo or the gate.
 
 ## Project Overview
 Loose Ends (planned as "Offboarding Impact Scanner") is a Forge app for Codegeist 2026, category Apps for Business Teams. When a person leaves or changes teams, it finds what breaks in Jira, Confluence, JSM Assets and the Teamwork Graph: filters, boards, dashboards and gadgets, subscriptions, schemes, the automation actor, restricted pages, whiteboards and so on. It then plans successors, does a dry run, executes with read-back and undo, and gates the offboarding ticket.
 
 - Submit by 19 Dec 2026 (hard deadline 22 Dec, 12:00 PT).
 - Plan: `~/Work/code/codegeist/codegeist-solutions/offboarding impact scanner/plan.md`.
+
+## Demo site (from 9 Dec): northwind-ops.atlassian.net
+- Free Cloud Developer Bundle (Jira, Confluence, JSM Standard). Org id `25189cb1-1c67-4da1-a219-97579d915044`.
+- Development app installed (Jira + Confluence, installation `e5eff23f-5483-4b41-85b6-a81924c4e261`). Console: `/jira/settings/apps/2ac8dcb6-c560-47d1-96e2-1e9af0454058/e5eff23f-5483-4b41-85b6-a81924c4e261`.
+- Demo loaded: project **LEOPS**, space **LEDEMO**, ticket **LEOPS-9**; scan headline 36 (all surfaces complete).
+- "Person leaving" field `customfield_10046`; Settings: offboarding project LEOPS, runbook space LEDEMO; auto-start off.
+- Validator on LEOPS "Done" (41): blocks in the UI. Issue panel renders.
+- Users invited: `+maya`, `+priya`, `+leo` (pending until the human accepts in Gmail).
+- Not yet on this site: Assets test schema (X3) and a whiteboard (C9); workflow condition; production install.
 
 ## Research & Findings
 - Decisions: `docs/DECISIONS.md` (D-001…D-064). Failures: `docs/FAILURES.md`. Platform facts: `docs/VERIFY-LOG.md`. Benchmark: `docs/BENCHMARK.md`.
@@ -58,12 +93,13 @@ Loose Ends (planned as "Offboarding Impact Scanner") is a Forge app for Codegeis
    - Auto-start points at a stand-in field (`customfield_10041`).
    - LELOAD load data is still on temp-now.
    - The validator is not yet on the LEOPS2 workflow.
-6. **Site risk.** The temp-now trial ends 17 Dec, two days before the deadline. Switch it to Free or move the demo.
-7. **Name clash** with another entry.
-8. **Same category as Plainsight** (Business Teams): the two entries compete with each other. Check the contest rules on multiple entries.
+6. **Site risk.** Every Loose Ends site is on a Standard trial: temp-now ends 17 Dec, looseends-clean and looseends-judge1 (Jira) 21 Dec. Free plans break the demo (no page restrictions, frozen roles/permissions). Recommendation (9 Dec): move the demo to a free Cloud Developer site; human to decide.
+7. **Name clash** with another entry (VexorHQ/loose-ends). Options researched 9 Dec; human to decide.
+8. **Same category as Plainsight** (Business Teams): allowed (substantially different); they compete for the same three places but are scored separately. No change needed.
 9. **No public repo**, no git remote.
 
 ## Pending Work
+0. **Waiting on the human (9 Dec):** (a) pick a name: Keyholder (recommended), Clean Exit, Exit Ledger, Last Day, Offboard Ready (avoid "Leaver…" and "Handover/Handoff/Baton/Relay", taken); then rename user-visible strings only (brand.ts, manifest titles/names, Rovo agent, docs), keep internal keys (`looseends-*` module keys, `looseends.verdict`, labels) unless decided otherwise. (b) site plan: **decided 9 Dec: new free Cloud Developer Bundle site** (signup page, read 9 Dec: "standard versions of Jira Software, Jira Service Management, and Confluence, which are free forever", advanced permissions, 5 users; Atlassian may delete dev sites without notice). temp-now is left to lapse on 17 Dec (no payment, no switch to Free). The human creates the site (neutral name, not tied to the product name); then Claude: `forge install` (development, Jira then Confluence), Load demo data, real "Person leaving" user field, validator + condition on the demo workflow (human clicks, Claude guides), re-create the Assets schema + whiteboard, invite +maya/+priya (ask first). Then Step 3 (feature inventory + live test plan).
 1. Install the development app on a Forge demo site with Rovo. Ask the agent the two HUMAN-TODO questions, try MCP, and record both in VERIFY-LOG.
 2. Decide the name.
 3. Human: answer the Jira survey on temp-now and check the panel; switch the temp-now plan before 17 Dec; do the stopwatch baseline.
