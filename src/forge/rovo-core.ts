@@ -46,7 +46,7 @@ export async function resolvePerson(http: Http, query: string): Promise<{ person
   return { person: personOf(pick[0]!) };
 }
 
-interface Snapshotted { snapshot: OrgSnapshot; analysis: Analysis; source: 'case' | 'quick scan'; partial: boolean; caseId?: string }
+interface Snapshotted { snapshot: OrgSnapshot; analysis: Analysis; source: 'case' | 'quick scan'; partial: boolean; caseId?: string; unfinished?: string[] }
 
 async function analysisFor(deps: RovoDeps, person: Person): Promise<Snapshotted | { error: string }> {
   const now = deps.now ?? Date.now;
@@ -67,7 +67,9 @@ async function analysisFor(deps: RovoDeps, person: Person): Promise<Snapshotted 
   const r = await quick.scanStep(c.id);
   const v = await quick.view(c.id);
   if (!v.snapshot || !v.analysis) return { error: 'The quick scan could not read this person.' };
-  return { snapshot: { ...v.snapshot, objects: [], activity: {} }, analysis: v.analysis, source: 'quick scan', partial: !('done' in r && r.done) };
+  // Checks the time limit cut off are "not checked", never silently missing.
+  const unfinished = v.progress.filter((j) => j.state !== 'done' && j.state !== 'failed').map((j) => j.label);
+  return { snapshot: { ...v.snapshot, objects: [], activity: {} }, analysis: v.analysis, source: 'quick scan', partial: !('done' in r && r.done), unfinished };
 }
 
 function suggestionOf(row: Row | undefined, snapshot: OrgSnapshot) {
@@ -103,7 +105,10 @@ export async function departureImpact(deps: RovoDeps, input: { person?: string }
     total: analysis.headline.total,
     critical: analysis.headline.critical,
     top,
-    notChecked: snapshot.coverage.filter((c) => c.status !== 'complete' && !c.notApplicable).map((c) => ({ what: SURFACE_NAMES[c.surface], status: c.status, reason: c.reason ?? '' })),
+    notChecked: [
+      ...snapshot.coverage.filter((c) => c.status !== 'complete' && !c.notApplicable).map((c) => ({ what: SURFACE_NAMES[c.surface], status: c.status, reason: c.reason ?? '' })),
+      ...(a.unfinished ?? []).map((what) => ({ what, status: 'not reached', reason: 'the quick scan stopped at its time limit' })),
+    ],
     ...(a.partial ? { note: 'Quick scan stopped at its time limit: open a case in Loose Ends for the full picture.' } : {}),
     next: 'Open the case in Loose Ends to approve and move ownership. Rovo cannot change anything.',
   };

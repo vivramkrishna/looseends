@@ -15,6 +15,14 @@ function deps(admin = true) {
 }
 
 describe('Rovo actions (read-only)', () => {
+  it('a quick scan cut short says so, and lists every check it did not reach as not checked', async () => {
+    const { d } = deps();
+    const r = await departureImpact({ ...d, quickScanMs: 0 }, { person: 'Lee Leaver' }) as Record<string, unknown> & { notChecked: Array<{ what: string }> };
+    expect(r.partial).toBe(true);
+    expect(r.note).toMatch(/time limit/);
+    expect(r.notChecked.length).toBeGreaterThan(5);
+  });
+
   it('refuse non-admins', async () => {
     const { d } = deps(false);
     expect(await departureImpact(d, { person: 'Lee Leaver' })).toEqual({ error: 'Only Jira admins can see departure impact.' });
