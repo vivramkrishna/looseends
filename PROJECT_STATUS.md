@@ -2,6 +2,21 @@
 
 _Created 2026-11-27 by Claude from the repo docs. Updated 2026-12-09 (Steps 1–2 of the 9 Dec brief: review, site/name/rules risks). No code has changed since 21 Nov (last code commit `53d3672`). Single source of truth for resuming without chat history._
 
+## Plainsight parity plan (9 Dec, human: "everything I gave Plainsight, run on this too")
+
+Source: every message the human sent in the Plainsight sessions (`~/.claude/projects/-home-vivek-Work-code-plainsight/*.jsonl`) plus `plainsight/PROJECT_STATUS.md` and `plainsight/docs/superpowers/specs/2026-12-08-demo-videos-judge-experience-design.md`. The original Loose Ends brief was itself written from those prompts (9 Dec 07:27), so most of it is already covered. What Plainsight got and Loose Ends still lacks, in build order:
+
+- [ ] P1 **Name refresh on scan** (done in code 9 Dec, uncommitted): `startScan` re-reads the leaver's display name (`src/forge/service.ts`; tests in `test/forge/service.test.ts` "leaver name"). Needed so the demo case shows "Maya Patel" after the profile rename. Also "Saved: <label>." wording.
+- [ ] P2 **Judge guide in the app** (Plainsight J1): turn the getting-started card into "Try Loose Ends in 3 minutes" with live done/next states: load demo → open demo case (headline) → try to close LEOPS-9 (gate blocks) → ask the Rovo agent (copyable prompt) → Run live check (N of N). Same steps and wording in `docs/JUDGES.md` (27 lines today) and video V2.
+- [ ] P3 **Production-readiness static audit + fix all** (Plainsight 8 Dec prompt): leftover demo/debug code, stale comments (manifest header "Phase 4"), TODOs, hardcoded values, unused files/deps, docs accuracy, security; report verified issues vs concerns.
+- [ ] P4 **CI hardening** (Plainsight `ci.yml`): `permissions: contents: read`, actions pinned to SHAs (checkout `3d3c42e5…` v7.0.1, setup-node `8fccf151…` v7.2.0), `timeout-minutes`, run typecheck/lint/test/bench:holdout.
+- [ ] P5 **docs/THREAT-MODEL.md** (Plainsight has one): who can call which resolver, asUser vs asApp writes, executor undo, audit hash chain, retention/purge, data kept.
+- [ ] P6 **docs/evidence/** screenshots behind VERIFY-LOG claims (headline, gate toast, panel, runbook).
+- [ ] P7 **README** in the 72hours shape (Overview, Problem, What makes it different, Judging criteria, Screenshots, What it does, Try it, Architecture = `docs/architecture.drawio.svg` only, Results, Run locally, Known limitations, Docs, What's next, Licence) with video/Marketplace placeholders.
+- [ ] P8 **Videos** reusing `plainsight/video` (Playwright record kit, Kokoro drafts / ElevenLabs finals, Remotion, burned-in captions + .srt). Scripts first (table: scene, narration, action, caption, zoom, duration), self-critique, Codex review, human review. V1 submission (~3 min), V2 judge walkthrough (= guide), V3 feature guide, V4 architecture, **V5 "without Loose Ends"**: deactivate a test user on northwind with no app and film what actually breaks (filter subscription, automation actor, locked page, component lead). V5 needs the human's yes (it deactivates a user).
+- [ ] P9 **Production deploy + install link + install on northwind** (human's yes) before recording, so the title loses "(Development)".
+- [ ] P10 Rivals (codegeist `github_research`, 8 Dec): 20+ handover/bus-factor entries, all about work items/knowledge; none covers admin config that breaks. Positioning holds. Borrow only: a short teaser GIF at the top of the README (baton-forge has one). No new features needed for parity.
+
 ## 9 Dec 2026 session (Claude): state check and urgent risks
 The human's brief (9 Dec) runs Steps 1–8: understand → urgent risks → feature inventory + live test plan → prove unproven claims → code review → README + draw.io diagram → five videos (V1–V5, reuse `~/Work/code/plainsight/video`) → submission prep (Marketplace last). Steps 1–2 done in chat; **waiting for the human's decisions** (name, site plan) before Step 3.
 
@@ -16,7 +31,10 @@ The human's brief (9 Dec) runs Steps 1–8: understand → urgent risks → feat
     5. Settings: leaver field is a **dropdown of user-picker fields** (`svc.userFieldOptions()`, resolver `settings.userFields`, shared `isUserPickerField` in `collectors/jira.ts`), with a how-to when none exist; saved values show as values (not placeholders); "… saved." confirmation.
     6. Getting-started card: new step "Orphan sweep tab: Run sweep now" (`init.sweepRan`).
     7. Scan step text: "in Jira and Confluence".
-  - **Next:** human's OK to commit (two commits: engine wording/counts; settings + card) and to `forge deploy -e development`; then check each fix live on northwind-ops and log it.
+  - Committed (43f9c8f engine wording/counts, 046cc4d settings + card, a14cbcd docs), deployed development 9.3.0, **checked live on northwind-ops: all PASS** (VERIFY-LOG "Step 3 fixes live"). Settings now also has walkthrough task project = LEOPS.
+  - Small snag left: the save message reads "<label> saved." → change to "Saved: <label>." in the next UI batch.
+  - 9 Dec: human said "Yes, rename it": the test account's Full name and Public name are now **Maya Patel** (id.atlassian.com, done by Claude). Jira `/myself` returned "Maya Patel" about 15 min later. The demo case still shows "abcd z" until P1 is deployed and the case is rescanned.
+  - **Next:** human decisions (name; accept 3 invites). Then Step 4: Rovo agent + MCP on northwind first (no install on one-atlas-xqoh without asking), workflow condition, auto-start with the real field, execute/undo with real successors.
 - **Site plans (read in admin.atlassian.com, 9 Dec, read-only):**
   - temp-now: Jira Standard, Confluence Standard, Service Collection (JSM) Standard, all next bill **17 Dec 2026** (estimate USD 18.64 for JSM, USD 0.00 shown for Jira and Confluence); Rovo entitlement "Free" (chat not usable).
   - looseends-judge1: Jira Standard next bill **21 Dec**, Confluence **Standard** (not Free as the 21 Nov notes said) next bill 5 Jan 2027.

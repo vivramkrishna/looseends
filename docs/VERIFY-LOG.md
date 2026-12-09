@@ -176,3 +176,20 @@ Site `northwind-ops.atlassian.net`: free Cloud Developer Bundle (Jira, Confluenc
 - **Gate (validator) on LEOPS:** new workflow editor → Text → transition **Done (41)** → Validate details → "Loose Ends - offboarding is ready" (no configuration) → Add → Update workflow: "Workflow updated".
 - **Issue panel renders (first live sight, previously blocked by the onboarding survey on temp-now):** LEOPS-9 → apps button → Loose Ends: "abcd z · CANNOT DETERMINE · 36 object(s) flagged · 0 moved and checked · 0 to do · 0 by hand", "automation rules not checked: upload the automation export or attest that you checked them", buttons **Open in Loose Ends** and **Post summary as comment**. No survey on this site.
 - **Gate blocks in the Jira UI:** status menu → Done → toast **"Transition failed. Loose Ends: not ready to deactivate abcd z: 9 item(s) still break, lock, go dark or misroute, 1 check(s) not done. Open the Loose Ends panel on this ticket."**; status stays Backlog. (Snag: the panel says "36 flagged · 0 to do" while the gate says 9 still break: different counts with no link between them.)
+
+## Step 3 fixes live on northwind-ops (9 Dec 2026, development 9.3.0, commits 43f9c8f + 046cc4d)
+
+- PASS: Getting-started card shows the new step "Orphan sweep tab: Run sweep now, to see what people who already left still own" (step 3, not done yet).
+- PASS: Settings shows saved values as values (LEOPS, LEDEMO, 365). The leaver field is a dropdown showing "Person leaving (customfield_10046)".
+- PASS: Saving "Project for walkthrough tasks" = LEOPS shows a green message. Snag: it reads "Project for walkthrough tasks when a case has no ticket saved." (label + "saved"); better "Saved: …".
+- PASS: Demo case headline: "If abcd z were deactivated today, 36 things would break, lock or go dark." (no "(0 critical)").
+- PASS: Severity donut "Severity (each thing counted once)" totals 36, matching the headline (was 44). "Total value" in the donut centre is the Forge DonutChart's own label.
+- PASS: C4 rows read "Loose Ends Demo: abcd z is the only named space admin. Nobody else can change its permissions after deactivation."; J11 "Administrators role in LEOPS: abcd z is the only member. …"; C2 still "locked to abcd z only".
+  - Note: the personal space is titled with the person's name, so its row reads "abcd z: abcd z is the only named space admin". True but awkward; acceptable.
+- PASS: Issue panel on LEOPS-9: "36 flagged · 9 block deactivation". This is the same 9 the gate toast gives ("9 item(s) still break, lock, go dark or misroute").
+- Not re-checked here: scan-step text "in Jira and Confluence" (shown only before a scan; covered by code review).
+
+## Demo leaver renamed (9 Dec 2026, northwind-ops)
+
+- Human approved. The test account's Full name and Public name were changed to "Maya Patel" at id.atlassian.com. Jira `/rest/api/3/myself` on northwind-ops returned "Maya Patel" about 15 minutes later (it still said "abcd z" right after the change).
+- The demo case kept "abcd z": the case stores the name when it is created. Fix: the scan start re-reads the name (P1, tested, not deployed yet).
