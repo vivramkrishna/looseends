@@ -231,3 +231,9 @@ Site `northwind-ops.atlassian.net`: free Cloud Developer Bundle (Jira, Confluenc
 - **FAIL found → fixed in code (not deployed):** the install there was Jira only, so the Confluence probe failed and all 8 Confluence checks were marked "skipped, not applicable" and hidden. "Nothing (full scan completed)" was therefore an overclaim. Fix: the reason now says "Confluence isn't on this site, or Loose Ends isn't installed in it" (`src/forge/collectors/people.ts`), and the agent lists skipped checks in "not checked" too (`src/forge/rovo-core.ts`; test "Confluence that could not be read…"). Not re-checked live: Loose Ends is now uninstalled from one-atlas.
 - Cleanup: `forge uninstall -i e18569b1-… --non-interactive` → "Uninstalled from the development environment in Jira on one-atlas-xqoh.atlassian.net"; `forge install list` shows no one-atlas install.
 - MCP: `claude mcp list` still "! Needs authentication" (waiting for the human's `/mcp` sign-in).
+
+## Confluence-skip fix deployed (9 Dec 2026, northwind-ops)
+
+- Deployed 72caa6e (first `forge deploy` timed out after 30 s on Atlassian's side; the retry deployed). northwind install: Jira + Confluence, Up-to-date.
+- **PASS (smoke, no regression):** Loose Ends console → Demo data → **Live check** → "Found 30 of 30 expected demo objects" (Jira and Confluence items). The table appeared only after the click, so this is a fresh run.
+- **Not verified live:** the new "Confluence isn't on this site, or Loose Ends isn't installed in it" text and its listing in the Rovo answer. That needs a Jira-only install with Rovo (one-atlas-xqoh); the app was uninstalled there on purpose. Backed by the offline test only.
