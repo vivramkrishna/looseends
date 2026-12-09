@@ -237,3 +237,11 @@ Site `northwind-ops.atlassian.net`: free Cloud Developer Bundle (Jira, Confluenc
 - Deployed 72caa6e (first `forge deploy` timed out after 30 s on Atlassian's side; the retry deployed). northwind install: Jira + Confluence, Up-to-date.
 - **PASS (smoke, no regression):** Loose Ends console → Demo data → **Live check** → "Found 30 of 30 expected demo objects" (Jira and Confluence items). The table appeared only after the click, so this is a fresh run.
 - **Not verified live:** the new "Confluence isn't on this site, or Loose Ends isn't installed in it" text and its listing in the Rovo answer. That needs a Jira-only install with Rovo (one-atlas-xqoh); the app was uninstalled there on purpose. Backed by the offline test only.
+
+## MCP from Claude Code (9 Dec 2026, northwind-ops)
+
+- Human did the OAuth sign-in (`/mcp` → looseends → Authenticate → northwind-ops). `claude mcp list` → "looseends: https://mcp.atlassian.com/forge/2ac8dcb6-… (HTTP) - ✔ Connected".
+- **PASS:** headless `claude -p` in `~/Work/code/looseends`, allowed tools `mcp__looseends` only, asked for the departure impact of "Maya Patel". It called **`get-departure-impact_development`** (the dev environment adds the `_development` suffix) and got `{"person":"Maya Patel","active":true,"source":"case","partial":false,"headline":"If Maya Patel were deactivated today, 36 things would break, lock or go dark.","total":36,"critical":0, top: 15 rows with links, "notChecked":[]}`. The 36 matches the console. Nothing was changed.
+- **PARTIAL:** the run did not print the full tool list (it went straight to the call), so only this one tool is confirmed over MCP.
+- **Wording bug → fixed in code (not deployed):** `next` said "Rovo cannot change anything." even to an MCP client. Now "Open the case in Loose Ends to approve and move ownership. This tool is read-only: it changed nothing." (`src/forge/rovo-core.ts`; test "the next step reads right for any caller…"). 153 tests pass.
+- `suggestedSuccessor` is null on every row: northwind has only one human account until the +priya/+leo/+maya invites are accepted.
