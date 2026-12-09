@@ -335,6 +335,11 @@ export function caseService(deps: ServiceDeps) {
         await repo.clearSnapshot(caseId);
         if (Object.keys(keep).length > 0) await repo.putMeta(caseId, 'people', keep);
         await repo.putMeta(caseId, 'takenAt', iso());
+        // People get renamed (marriage, preferred name): show the current name. A failed lookup keeps the old one.
+        try {
+          const name = (await http.json<{ displayName?: string }>('jira', 'GET', p`/rest/api/3/user?accountId=${c.leaverId}`)).displayName;
+          if (name && name !== c.leaverName) await repo.updateCase(caseId, { leaverName: name });
+        } catch { /* keep the stored name */ }
         await repo.replaceJobs(caseId, scanJobs(caseId, iso()));
         await audit('scan.start', caseId, { leaverId: c.leaverId });
         return { started: true, progress: await progressOf(repo, caseId) };

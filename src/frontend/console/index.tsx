@@ -379,7 +379,7 @@ function SettingsTab({ init, reloadInit }: { init: InitData; reloadInit: () => P
       await api.saveSettings(patch);
       await reloadInit();
       setDraft((d) => { const n = { ...d }; for (const k of Object.keys(patch)) delete n[k as keyof Draft]; return n; });
-      setSaved(`${what} saved.`);
+      setSaved(`Saved: ${what}.`);
     } catch (e) { setError(errText(e)); }
   };
   const s = init.settings;

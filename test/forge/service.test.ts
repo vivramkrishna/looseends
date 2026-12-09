@@ -236,3 +236,23 @@ describe('http error text', () => {
     await expect(http.json('confluence', 'GET', '/wiki/api/v2/pages/1')).rejects.toThrow('404 on /wiki/api/v2/pages/1: Page 1 was not found');
   });
 });
+
+describe('leaver name', () => {
+  it('a new scan picks up a renamed person (the case keeps the old name until then)', async () => {
+    const { site, repo, svc } = setup();
+    const c = await svc.createCase({ leaverId: L });
+    const before = c.leaverName;
+    site.users.find((u) => u.accountId === L)!.displayName = 'Maya Patel';
+    expect((await repo.getCase(c.id))!.leaverName).toBe(before);
+    await svc.startScan(c.id);
+    expect((await repo.getCase(c.id))!.leaverName).toBe('Maya Patel');
+  });
+
+  it('a failed name lookup does not stop the scan', async () => {
+    const { site, repo, svc } = setup();
+    const c = await svc.createCase({ leaverId: L });
+    site.users = site.users.filter((u) => u.accountId !== L);
+    await expect(svc.startScan(c.id)).resolves.toMatchObject({ started: true });
+    expect((await repo.getCase(c.id))!.leaverName).toBe(c.leaverName);
+  });
+});
