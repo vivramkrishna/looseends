@@ -256,3 +256,18 @@ describe('leaver name', () => {
     expect((await repo.getCase(c.id))!.leaverName).toBe(c.leaverName);
   });
 });
+
+describe('scan steps', () => {
+  it('every step does at least one job, even when the time budget is already used up', async () => {
+    const site = demoSite();
+    let t = Date.parse('2026-12-01T09:00:00Z');
+    const http = createHttp(fakeTransport(site), { sleep: async () => {} });
+    const repo = memoryRepo();
+    const svc = caseService({ repo, http, actor: 'acc-admin', siteUrl: '', adapters: {}, now: () => (t += 1000), newId: () => 'c1', budgetMs: 0 });
+    const c = await svc.createCase({ leaverId: L });
+    await svc.startScan(c.id);
+    const r = await svc.scanStep(c.id);
+    expect('done' in r && r.done).toBe(false);
+    expect((await repo.listJobs(c.id)).filter((j) => j.state === 'done').length).toBe(1);
+  });
+});

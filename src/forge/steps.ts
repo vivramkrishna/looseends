@@ -89,6 +89,7 @@ export async function runScanStep(
   const collectors = new Map(SCAN_JOBS.map(([k, c]) => [k, c]));
   const { repo, caseId } = ctx;
   ctx = { ...ctx };
+  let ran = 0; // every step makes progress: the budget is checked only after the first job
 
   for (;;) {
     const jobs = await repo.listJobs(caseId);
@@ -97,7 +98,8 @@ export async function runScanStep(
     }
     const job = jobs.find((j) => j.state === 'pending' || j.state === 'running');
     if (!job) return { done: true, progress: await progressOf(repo, caseId) };
-    if (now() - start > budget) return { done: false, progress: await progressOf(repo, caseId) };
+    if (ran > 0 && now() - start > budget) return { done: false, progress: await progressOf(repo, caseId) };
+    ran += 1;
 
     const siteUrl = await repo.getMeta<string>(caseId, 'siteUrl'); // from serverInfo; the resolver context may not have it
     if (siteUrl) ctx = { ...ctx, siteUrl };
