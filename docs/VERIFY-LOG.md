@@ -193,3 +193,8 @@ Site `northwind-ops.atlassian.net`: free Cloud Developer Bundle (Jira, Confluenc
 
 - Human approved. The test account's Full name and Public name were changed to "Maya Patel" at id.atlassian.com. Jira `/rest/api/3/myself` on northwind-ops returned "Maya Patel" about 15 minutes later (it still said "abcd z" right after the change).
 - The demo case kept "abcd z": the case stores the name when it is created. Fix: the scan start re-reads the name (P1, tested, not deployed yet).
+
+## Name refresh live (9 Dec 2026, northwind-ops, development after 3e49423)
+
+- PASS: Demo case → Scan → "Scan again". After the scan the case header reads "Maya Patel" and the headline is "If Maya Patel were deactivated today, 36 things would break, lock or go dark." (LOCKS 6, DARK 2, MISROUTES 2, ORPHANS 21, KNOWLEDGE 13; donut 36).
+- PASS: the Scan step text reads "We read what … owns, leads or is assigned in Jira and Confluence, …".
