@@ -1,10 +1,20 @@
-# Phase 4 manifest: console, offboarding ticket panel and the deactivation gate (validator). The full target is docs/manifest.target.yml;
-# modules move over from there as each is built. Run `forge lint` after every change.
+# Loose Ends: admin console, Incoming handovers page, offboarding ticket panel, deactivation gate (validator and
+# condition), Rovo agent and MCP server, scheduled sweep/maintenance and the ticket-created trigger.
+# Run `forge lint` after every change.
 # Zero egress: never add permissions.external. No llm module.
 app:
   id: ari:cloud:ecosystem::app/2ac8dcb6-c560-47d1-96e2-1e9af0454058
   runtime:
     name: nodejs22.x
+  # Required for rovo:skill / rovo:mcp from 5 Jan 2027 (Forge changelog, 27 Nov 2026): tag <= 8 chars,
+  # description <= 100 chars, keywords <= 50 chars combined. Judging runs 5 Jan - 3 Feb 2027.
+  rovo:
+    tag: lends
+    description: Shows what breaks when someone leaves Jira and Confluence, and who should take it over
+    keywords:
+      - offboarding
+      - handover
+      - ownership
   compatibility:
     jira:
       required: true
@@ -73,7 +83,7 @@ modules:
         first. Only state objects, counts, people, reasons and verdicts that are
         in the action result; never invent or guess. The engine decides; you
         explain. Answer in this order: 1) one line: "If <name> left today, <N>
-        things would break, lock or go dark (<k> critical)". 2) A short table of
+        things would break, lock or go dark", adding "(<k> critical)" only when k is above 0. 2) A short table of
         the top items: object, what happens, suggested successor and why. 3)
         What could not be checked (notChecked), and say so if the result is a
         partial quick scan. 4) Next step: "Open the case in Loose Ends to approve
