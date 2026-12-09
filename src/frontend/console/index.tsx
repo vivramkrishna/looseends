@@ -167,15 +167,15 @@ function FirstRun({ init, cases, reloadInit, openCase }: { init: InitData; cases
       <Stack space="space.150">
         <Text>{`${PRODUCT_NAME} shows what breaks, locks or goes dark when someone leaves, moves it to the right people, and blocks the offboarding ticket until it is safe.`}</Text>
         {(g?.steps ?? []).map((st, i) => (
-          <Inline key={st.key} space="space.150" alignBlock="start" shouldWrap>
-            <Lozenge appearance={STEP_LOZENGE[st.state]} isBold={st.state === 'next'}>{st.state === 'done' ? 'done' : `step ${i + 1}`}</Lozenge>
-            <Stack space="space.050">
+          <Stack key={st.key} space="space.075">
+            <Inline space="space.100" alignBlock="center">
+              <Lozenge appearance={STEP_LOZENGE[st.state]} isBold={st.state === 'next'}>{st.state === 'done' ? 'done' : `step ${i + 1}`}</Lozenge>
               <Text><Strong>{st.title}</Strong></Text>
-              <Text>{st.detail}</Text>
-              {st.key === 'rovo' && g && <CodeBlock language="text" text={g.prompt} />}
-            </Stack>
-            {action(st.key, st.state)}
-          </Inline>
+            </Inline>
+            <Text>{st.detail}</Text>
+            {st.key === 'rovo' && g && <CodeBlock language="text" text={g.prompt} />}
+            {action(st.key, st.state) && <Inline>{action(st.key, st.state)}</Inline>}
+          </Stack>
         ))}
         {busy && <Inline space="space.100"><Spinner size="small" label={busy} /><Text>{`${busy}…`}</Text></Inline>}
         {error && <SectionMessage appearance="error"><Text>{error}</Text></SectionMessage>}

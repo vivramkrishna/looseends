@@ -44,7 +44,7 @@ export function judgeGuide(f: GuideFacts): GuideStep[] {
     {
       key: 'rovo', done: !!f.rovo,
       title: `Ask the ${PRODUCT_NAME} agent in Rovo`,
-      detail: `Paste: "${rovoPrompt(f.leaverName)}" It answers from the same engine, read-only.`,
+      detail: 'Open Rovo chat, pick the agent and paste the question below. It answers from the same engine, read-only.',
     },
     {
       key: 'check', done: !!f.check && f.check.expected > 0 && f.check.found >= f.check.expected,

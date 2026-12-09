@@ -9,7 +9,7 @@
 1. **Load the demo data.** About a minute. It creates a small project and space owned by you, so you play the person leaving. (Project `LEOPS`, space `LEDEMO`: filters, a board, a dashboard, components, work items, a runbook, a locked page, a hidden page and a checklist. `LEOPS2`/`LEDEMO2` if an earlier demo is still in the trash.)
 2. **Open the demo case.** Read the headline: what breaks, locks or goes dark if you were deactivated today, and why each row matters. *"If <your name> were deactivated today, N things would break, lock or go dark."* Look for **On-call rota**: *locked to <you> only. Nobody else can change it after deactivation.*
 3. **Try to close the demo ticket** (LEOPS-9 on a fresh site; the card names it). Move it to Done. Loose Ends blocks it while you still hold things that would break. If it moves, the gate is not on the workflow yet: project settings → Workflows → Done transition → Validate details → add "Loose Ends - offboarding is ready", then try again.
-4. **Ask the Loose Ends agent in Rovo.** Paste: *"Is <your name> ready to be deactivated? What would break?"* (the card shows the exact text). It answers from the same engine, read-only. Needs Rovo on the site.
+4. **Ask the Loose Ends agent in Rovo.** Open Rovo chat, pick the agent and paste the question below. It answers from the same engine, read-only. The card shows the question: *"Is <your name> ready to be deactivated? What would break?"* Needs Rovo on the site.
 5. **Run the live check.** Compares the scan with every problem the demo planted, so you can see nothing was missed (*N of N planted problems found*).
 
 ## More to try (5 more minutes)
