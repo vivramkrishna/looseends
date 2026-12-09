@@ -1,5 +1,6 @@
 // The leaver, everyone the snapshot mentions, and recent activity for successor ranking (plan §11.3).
 // Only accountId, displayName, active and accountType are kept: never email.
+import { PRODUCT_NAME } from '../../shared/brand';
 import type { AccessFacts, Activity, AccountType, OwnedObject, Person, SurfaceId } from '../../shared/types';
 import { type Http, HttpError, p } from '../http';
 import type { Repo } from '../store/repo';
@@ -27,8 +28,12 @@ export const collectLeaver: Collector = async (ctx) => {
   try {
     confluence = (await ctx.http.request('confluence', 'GET', '/wiki/api/v2/spaces?limit=1')).status === 200;
   } catch { confluence = false; }
-  // With Confluence present, the Confluence jobs report their own coverage.
-  const coverage: CoverageDelta[] = confluence ? [] : CONFLUENCE_SURFACES.map((surface) => ({ surface, found: 0, scanned: 0, status: 'skipped', reason: 'Confluence isn\'t on this site', notApplicable: true }));
+  // With Confluence present, the Confluence jobs report their own coverage. A failed probe can also mean the app
+  // is installed in Jira only, so say both: never claim Confluence was checked when it wasn't.
+  const coverage: CoverageDelta[] = confluence ? [] : CONFLUENCE_SURFACES.map((surface) => ({
+    surface, found: 0, scanned: 0, status: 'skipped', notApplicable: true,
+    reason: `Confluence isn't on this site, or ${PRODUCT_NAME} isn't installed in it`,
+  }));
   return {
     meta: { leaver, siteUrl: info.baseUrl ?? ctx.siteUrl, confluence, ...(appAccountId ? { appAccountId } : {}) },
     coverage,

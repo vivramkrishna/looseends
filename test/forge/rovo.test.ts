@@ -15,6 +15,15 @@ function deps(admin = true) {
 }
 
 describe('Rovo actions (read-only)', () => {
+  it('Confluence that could not be read is listed as not checked, with the likely reasons', async () => {
+    const { s, d } = deps();
+    s.confluence = false;
+    const r = await departureImpact(d, { person: 'Lee Leaver' }) as Record<string, unknown> & { notChecked: Array<{ what: string; reason: string }> };
+    const c = r.notChecked.filter((x) => /isn't installed in it/.test(x.reason));
+    expect(c.length).toBeGreaterThan(3);
+    expect(c[0]!.reason).toMatch(/Confluence isn't on this site, or Loose Ends isn't installed in it/);
+  });
+
   it('a quick scan cut short says so, and lists every check it did not reach as not checked', async () => {
     const { d } = deps();
     const r = await departureImpact({ ...d, quickScanMs: 0 }, { person: 'Lee Leaver' }) as Record<string, unknown> & { notChecked: Array<{ what: string }> };

@@ -106,7 +106,8 @@ export async function departureImpact(deps: RovoDeps, input: { person?: string }
     critical: analysis.headline.critical,
     top,
     notChecked: [
-      ...snapshot.coverage.filter((c) => c.status !== 'complete' && !c.notApplicable).map((c) => ({ what: SURFACE_NAMES[c.surface], status: c.status, reason: c.reason ?? '' })),
+      // Skipped checks are listed too (e.g. Confluence when the app is in Jira only), so "nothing unchecked" is never implied.
+      ...snapshot.coverage.filter((c) => c.status !== 'complete').map((c) => ({ what: SURFACE_NAMES[c.surface], status: c.notApplicable ? 'skipped' : c.status, reason: c.reason ?? '' })),
       ...(a.unfinished ?? []).map((what) => ({ what, status: 'not reached', reason: 'the quick scan stopped at its time limit' })),
     ],
     ...(a.partial ? { note: 'Quick scan stopped at its time limit: open a case in Loose Ends for the full picture.' } : {}),
