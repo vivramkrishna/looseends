@@ -38,3 +38,41 @@ describe('workflow condition expression', () => {
     expect(expr).toContain('.override != null');
   });
 });
+
+describe('gate trusts the app\'s own storage, not the issue property', () => {
+  const caseRow = (over: Record<string, unknown> = {}) => ({
+    id: 'c1', leaverId: 'L', leaverName: 'Maya', createdBy: 'a', createdAt: 't', ticketKey: 'HR-9', step: 'verdict', verdict: 'NOT_READY', isDemo: false, ...over,
+  });
+  const setup = async (row?: ReturnType<typeof caseRow>, override?: unknown) => {
+    const { memoryRepo } = await import('./memory-repo');
+    const { trustedGate } = await import('../../src/forge/validator');
+    const repo = memoryRepo();
+    if (row) await repo.insertCase(row as never);
+    if (override) await repo.setKv('override:c1', override);
+    return (prop: Record<string, unknown> | undefined, key = 'HR-9') => trustedGate(prop as never, key, repo);
+  };
+
+  it('a hand-written READY property does not open the gate when the stored verdict is NOT_READY', async () => {
+    const gate = await setup(caseRow());
+    expect((await gate({ verdict: 'READY', caseId: 'c1' })).result).toBe(false);
+  });
+
+  it('a hand-written override does not open the gate unless the app stored that override', async () => {
+    const gate = await setup(caseRow());
+    expect((await gate({ verdict: 'NOT_READY', caseId: 'c1', override: { by: 'x', at: 't', reason: 'trust me' } })).result).toBe(false);
+    const audited = await setup(caseRow(), { by: 'admin', at: 't', reason: 'legal hold' });
+    expect((await audited({ verdict: 'NOT_READY', caseId: 'c1' })).result).toBe(true);
+  });
+
+  it('blocks a property that points at an unknown case or at another ticket\'s case', async () => {
+    const gate = await setup(caseRow({ verdict: 'READY' }));
+    expect(await gate({ verdict: 'READY', caseId: 'nope' })).toMatchObject({ result: false, errorMessage: expect.stringMatching(/doesn't match/) });
+    expect((await gate({ verdict: 'READY', caseId: 'c1' }, 'HR-10')).result).toBe(false);
+  });
+
+  it('opens for a READY case stored by the app, and keeps the counts from the property in the message', async () => {
+    expect((await (await setup(caseRow({ verdict: 'READY' })))({ verdict: 'READY', caseId: 'c1' })).result).toBe(true);
+    const blocked = await (await setup(caseRow()))({ verdict: 'NOT_READY', caseId: 'c1', name: 'Maya', open: 4, unchecked: 0 });
+    expect(blocked).toMatchObject({ result: false, errorMessage: expect.stringContaining('4 item(s) still break') });
+  });
+});
