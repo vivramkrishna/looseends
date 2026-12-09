@@ -413,7 +413,11 @@ async function mergeIssues(ctx: CollectCtx, found: Map<string, Partial<OwnedObje
 
 const catOf = (k?: string) => (k === 'new' || k === 'indeterminate' || k === 'done' ? k : undefined);
 
-interface FieldDef { id: string; name: string; schema?: { custom?: string } }
+export interface FieldDef { id: string; name: string; schema?: { custom?: string } }
+
+/** A searchable user-picker custom field (single, multi or team-managed "people"). JSM's "Approvers" is left out. */
+export const isUserPickerField = (f: FieldDef) =>
+  /:(multi)?userpicker$|:people$/.test(f.schema?.custom ?? '') && /^customfield_\d+$/.test(f.id) && f.name !== 'Approvers';
 
 /** J10: open work items whose user-picker fields name the leaver (one JQL per field). */
 export const collectUserFields: Collector = async (ctx, cursor) => {
@@ -422,7 +426,7 @@ export const collectUserFields: Collector = async (ctx, cursor) => {
   if (!fields) {
     const all = await ctx.http.json<FieldDef[]>('jira', 'GET', '/rest/api/3/field');
     // JSM's "Approvers" field can't be searched with cf[]; pending approvals are J14's job.
-    fields = all.filter((f) => /:(multi)?userpicker$|:people$/.test(f.schema?.custom ?? '') && /^customfield_\d+$/.test(f.id) && f.name !== 'Approvers')
+    fields = all.filter(isUserPickerField)
       .slice(0, CAPS.userFields).map((f) => ({ id: f.id, name: f.name }));
     await ctx.repo.putMeta(ctx.caseId, 'j10:fields', fields);
   }

@@ -9,6 +9,7 @@ import type {
   AccessFacts, Analysis, Attestation, AutomationScan, CaseState, ChecklistTick, OrgSnapshot, Person, PlanItem, RowDecision, Settings, SurfaceId,
 } from '../shared/types';
 import { canViewSpace, personOf } from './collectors/people';
+import { type FieldDef, isUserPickerField } from './collectors/jira';
 import type { GraphClient } from './twg/client';
 import { dueBefore, knowledgeTaskAdapter, type TaskOptions } from './executor/tasks';
 import { buildRunbook, runbookTitle } from '../engine/runbook/storage';
@@ -791,6 +792,12 @@ export function caseService(deps: ServiceDeps) {
       await repo.setKv(`accept:${caseId}`, acc);
       await audit(state === 'accepted' ? 'handover.accept' : 'handover.decline', caseId, { rowKey, ...(reason?.trim() ? { reason: reason.trim().slice(0, 500) } : {}) });
       return acc[rowKey]!;
+    },
+
+    /** User-picker custom fields, for the Settings "person leaving" picker (plain field metadata, no user data). */
+    async userFieldOptions(): Promise<Array<{ id: string; name: string }>> {
+      const all = await http.json<FieldDef[]>('jira', 'GET', '/rest/api/3/field');
+      return all.filter(isUserPickerField).map((f) => ({ id: f.id, name: f.name })).sort((a, b) => a.name.localeCompare(b.name));
     },
 
     async saveSettings(patch: Partial<Settings>) {

@@ -24,6 +24,18 @@ function setup() {
 }
 
 describe('offboarding tickets', () => {
+  it('lists the user-picker custom fields for the Settings picker (no other field types, no JSM Approvers)', async () => {
+    const { site, svc } = setup();
+    site.fields = [...(site.fields ?? []),
+      { id: 'customfield_10060', name: 'Approvers', custom: 'com.atlassian.jira.plugin.system.customfieldtypes:multiuserpicker', multi: true },
+      { id: 'customfield_10061', name: 'Story points', custom: 'com.atlassian.jira.plugin.system.customfieldtypes:float', multi: false }];
+    const opts = await svc.userFieldOptions();
+    expect(opts.map((o) => o.id)).toContain(FIELD);
+    expect(opts.find((o) => o.id === FIELD)?.name).toBe('Person leaving');
+    expect(opts.map((o) => o.id)).not.toContain('customfield_10060');
+    expect(opts.map((o) => o.id)).not.toContain('customfield_10061');
+  });
+
   it('matches projects and work types (by name or id, any case); empty lists match all', () => {
     const s = resolveSettings({ offboardingProjects: ['LEOPS'], offboardingIssueTypes: ['offboarding'] });
     expect(isOffboardingTicket(s, 'LEOPS', { name: 'Offboarding' })).toBe(true);

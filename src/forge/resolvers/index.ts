@@ -70,6 +70,7 @@ def('app.init', async (_p, svc, ctx) => {
   seedComplete: !!seed?.done && (seed.version ?? 1) >= SEED_VERSION,
   seedCaseId: await repo.getKv<string>('seed:case'),
   graphTest: await repo.getKv<{ ok: boolean; at: string; detail: string }>('graph:test'),
+  sweepRan: !!(await repo.getKv<SweepState>(SWEEP_LAST)),
   };
 });
 
@@ -184,6 +185,8 @@ def('graph.test', async (_p, _svc, ctx) => {
   await repo.setKv('graph:test', status);
   return { status };
 });
+
+def('settings.userFields', async (_p, svc) => ({ fields: await svc.userFieldOptions() }));
 
 def<Partial<Settings>>('settings.save', async (p, svc) => {
   const allowed: Partial<Settings> = {};

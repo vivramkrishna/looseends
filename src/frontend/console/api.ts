@@ -45,7 +45,7 @@ export interface CaseView {
 }
 
 export interface GraphTest { ok: boolean; at: string; detail: string }
-export interface InitData { me: string; settings: Settings; seed?: SeedState; seedComplete: boolean; seedCaseId?: string; graphTest?: GraphTest }
+export interface InitData { me: string; settings: Settings; seed?: SeedState; seedComplete: boolean; seedCaseId?: string; graphTest?: GraphTest; sweepRan?: boolean }
 export interface LiveCheck { rows: Array<Expected & { found: boolean; moved: boolean }>; extra: Array<{ surface: SurfaceId; id: string; title: string; mode: string }>; foundCount: number; movedCount: number; expectedCount: number; coverage: Coverage[] }
 
 export const api = {
@@ -82,6 +82,7 @@ export const api = {
   continuityStart: (projectKey: string) => call<{ state: ContinuityState }>('continuity.start', { projectKey }),
   continuityStep: () => call<{ state?: ContinuityState }>('continuity.step'),
   graphTest: () => call<{ status: GraphTest }>('graph.test'),
+  userFields: () => call<{ fields: Array<{ id: string; name: string }> }>('settings.userFields'),
   saveSettings: (s: Partial<Settings>) => call<{ settings: Settings }>('settings.save', s as Record<string, unknown>),
   seedStep: () => call<{ seed: SeedState; caseId?: string }>('seed.step'),
   seedRemove: () => call<{ done: boolean; log: string[] }>('seed.remove'),
