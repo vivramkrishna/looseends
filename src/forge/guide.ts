@@ -18,7 +18,7 @@ export interface GuideFacts {
 }
 
 export type GuideKey = 'demo' | 'case' | 'gate' | 'rovo' | 'check';
-export interface GuideStep { key: GuideKey; title: string; detail: string; state: 'done' | 'next' | 'todo' }
+export interface GuideStep { key: GuideKey; title: string; detail: string; state: 'done' | 'next' | 'todo'; optional?: boolean }
 
 export const rovoPrompt = (name?: string) => `Is ${name ?? 'the demo leaver'} ready to be deactivated? What would break?`;
 
@@ -42,8 +42,8 @@ export function judgeGuide(f: GuideFacts): GuideStep[] {
       detail: `Move the ticket to Done. ${PRODUCT_NAME} blocks it while ${who} still holds things that would break. If it moves, the gate is not on the workflow yet: project settings → Workflows → Done transition → Validate details → add "${PRODUCT_NAME} - offboarding is ready", then try again.`,
     },
     {
-      key: 'rovo', done: !!f.rovo,
-      title: `Ask the ${PRODUCT_NAME} agent in Rovo`,
+      key: 'rovo', done: !!f.rovo, optional: true,
+      title: `Optional, if your site has Rovo: ask the ${PRODUCT_NAME} agent`,
       detail: 'Open Rovo chat, pick the agent and paste the question below. It answers from the same engine, read-only.',
     },
     {
@@ -54,6 +54,9 @@ export function judgeGuide(f: GuideFacts): GuideStep[] {
         : 'Compares the scan with every problem the demo planted, so you can see nothing was missed.',
     },
   ];
-  const next = steps.findIndex((s) => !s.done);
+  const next = steps.findIndex((s) => !s.done && !s.optional);
   return steps.map(({ done, ...s }, i) => ({ ...s, state: done ? 'done' : i === next ? 'next' : 'todo' }));
 }
+
+/** Every required step is done (optional ones, like Rovo, don't hold the guide back). */
+export const guideComplete = (steps: GuideStep[]) => steps.every((s) => s.state === 'done' || s.optional);

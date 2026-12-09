@@ -10,6 +10,7 @@ import type { CaseRow } from '../../forge/store/repo';
 import type { AuditEntry, ChainCheck } from '../../shared/audit';
 import type { SweepState } from '../../forge/sweep';
 import { api, type InitData, type LiveCheck } from './api';
+import { guideComplete } from '../../forge/guide';
 import type { ContinuityState, PersonImpact } from '../../forge/continuity';
 import { CaseViewPage } from './case-view';
 import benchJson from '../../../bench/results/latest.json';
@@ -161,7 +162,7 @@ function FirstRun({ init, cases, reloadInit, openCase }: { init: InitData; cases
     [!!s.offboardingProjects?.length, 'Settings: name your offboarding project (the ticket panel, the gate and auto-start use it)'],
     [init.graphTest?.ok === true, 'Optional, Settings: test the Teamwork Graph (better successor suggestions)'],
   ];
-  const allDone = (g?.steps ?? []).every((x) => x.state === 'done');
+  const allDone = guideComplete(g?.steps ?? []);
   return (
     <SectionMessage appearance={allDone ? 'success' : 'information'} title={`Try ${PRODUCT_NAME} in 3 minutes`}>
       <Stack space="space.150">
@@ -169,7 +170,7 @@ function FirstRun({ init, cases, reloadInit, openCase }: { init: InitData; cases
         {(g?.steps ?? []).map((st, i) => (
           <Stack key={st.key} space="space.075">
             <Inline space="space.100" alignBlock="center">
-              <Lozenge appearance={STEP_LOZENGE[st.state]} isBold={st.state === 'next'}>{st.state === 'done' ? 'done' : `step ${i + 1}`}</Lozenge>
+              <Lozenge appearance={STEP_LOZENGE[st.state]} isBold={st.state === 'next'}>{st.state === 'done' ? 'done' : st.optional ? 'optional' : `step ${i + 1}`}</Lozenge>
               <Text><Strong>{st.title}</Strong></Text>
             </Inline>
             <Text>{st.detail}</Text>

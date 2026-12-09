@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { judgeGuide, rovoPrompt } from '../../src/forge/guide';
+import { guideComplete, judgeGuide, rovoPrompt } from '../../src/forge/guide';
 
 const base = { seedComplete: false, demoScanned: false };
 const states = (f: Parameters<typeof judgeGuide>[0]) => judgeGuide(f).map((s) => `${s.key}:${s.state}`);
@@ -23,8 +23,8 @@ describe('judge guide', () => {
   });
 
   it('steps can be done out of order; "next" is the first one not done', () => {
-    expect(states({ ...base, seedComplete: true, demoScanned: true, rovo: { at: 'x' } }))
-      .toEqual(['demo:done', 'case:done', 'gate:next', 'rovo:done', 'check:todo']);
+    expect(states({ ...base, seedComplete: true, demoScanned: true, check: { at: 'x', found: 30, expected: 30 } }))
+      .toEqual(['demo:done', 'case:done', 'gate:next', 'rovo:todo', 'check:done']);
   });
 
   it('the live check is done only when every expected object was found or moved', () => {
@@ -37,5 +37,14 @@ describe('judge guide', () => {
   it('the Rovo prompt names the person', () => {
     expect(rovoPrompt('Maya Patel')).toBe('Is Maya Patel ready to be deactivated? What would break?');
     expect(rovoPrompt(undefined)).toBe('Is the demo leaver ready to be deactivated? What would break?');
+  });
+
+  it('the Rovo step is optional: it is never "next" and does not hold back "complete"', () => {
+    const f = { seedComplete: true, demoScanned: true, gate: { at: 'x', key: 'LEOPS-9', blocked: true } };
+    expect(states(f)).toEqual(['demo:done', 'case:done', 'gate:done', 'rovo:todo', 'check:next']);
+    const g = judgeGuide({ ...f, check: { at: 'x', found: 30, expected: 30 } });
+    expect(g.find((x) => x.key === 'rovo')!.optional).toBe(true);
+    expect(guideComplete(g)).toBe(true);
+    expect(guideComplete(judgeGuide(f))).toBe(false);
   });
 });
