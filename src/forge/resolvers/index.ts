@@ -13,6 +13,7 @@ import { caseService, UserError } from '../service';
 import { userAri } from '../twg/client';
 import { PERSISTED_QUERIES } from '../twg/queries';
 import { startSweep, SWEEP_LAST, SWEEP_STATE, type SweepState, sweepStep } from '../sweep';
+import { GUIDE_CHECK, GUIDE_GATE, GUIDE_ROVO, type GuideFacts, judgeGuide, rovoPrompt } from '../guide';
 
 const isAdmin = cachedChecker(async () => {
   const res = await api.asUser().requestJira(route`/rest/api/3/mypermissions?permissions=ADMINISTER`);
@@ -61,6 +62,24 @@ function consolePath(ctx: Ctx): string | undefined {
   return m ? `/jira/settings/apps/${m[1]}/${m[2]}` : undefined;
 }
 
+async function guideFor(seed: SeedState | undefined) {
+  const caseId = await repo.getKv<string>('seed:case');
+  const c = caseId ? await repo.getCase(caseId) : undefined;
+  const facts: GuideFacts = {
+    seedComplete: !!seed?.done && (seed.version ?? 1) >= SEED_VERSION,
+    demoScanned: !!c?.verdict,
+    ...(c ? { leaverName: c.leaverName } : {}),
+    ...(c?.ticketKey ? { ticketKey: c.ticketKey } : {}),
+  };
+  const [gate, rovo, check] = await Promise.all([
+    repo.getKv<GuideFacts['gate']>(GUIDE_GATE), repo.getKv<GuideFacts['rovo']>(GUIDE_ROVO), repo.getKv<GuideFacts['check']>(GUIDE_CHECK),
+  ]);
+  if (gate && gate.key === facts.ticketKey) facts.gate = gate;
+  if (rovo) facts.rovo = rovo;
+  if (check) facts.check = check;
+  return { steps: judgeGuide(facts), prompt: rovoPrompt(facts.leaverName), ...(facts.ticketKey ? { ticketKey: facts.ticketKey } : {}) };
+}
+
 def('app.init', async (_p, svc, ctx) => {
   const seed = await repo.getKv<SeedState>(SEED_KEY);
   return {
@@ -71,6 +90,7 @@ def('app.init', async (_p, svc, ctx) => {
   seedCaseId: await repo.getKv<string>('seed:case'),
   graphTest: await repo.getKv<{ ok: boolean; at: string; detail: string }>('graph:test'),
   sweepRan: !!(await repo.getKv<SweepState>(SWEEP_LAST)),
+  guide: await guideFor(seed),
   };
 });
 
@@ -260,7 +280,9 @@ def('seed.check', async (_p, svc) => {
   const extra = v.analysis.findings
     .filter((f) => !expectedKeys.has(`${f.surface}:${f.ref.id}`))
     .map((f) => ({ surface: f.surface, id: f.ref.id, title: f.title, mode: f.mode }));
-  return { rows, extra, foundCount: rows.filter((r) => r.found).length, movedCount: rows.filter((r) => r.moved).length, expectedCount: rows.length, coverage: v.snapshot?.coverage ?? [] };
+  const out = { rows, extra, foundCount: rows.filter((r) => r.found).length, movedCount: rows.filter((r) => r.moved).length, expectedCount: rows.length, coverage: v.snapshot?.coverage ?? [] };
+  await repo.setKv(GUIDE_CHECK, { at: new Date().toISOString(), found: out.foundCount + out.movedCount, expected: out.expectedCount });
+  return out;
 });
 
 export const handler = resolver.getDefinitions();

@@ -1,6 +1,7 @@
 // Rovo action handlers (plan §17). Thin: input parsing and wiring; the logic is rovo-core.ts.
 import { caseStatus, departureImpact, type RovoDeps, suggestSuccessor } from './rovo-core';
 import { graph, http, isJiraAdmin, repo } from './platform';
+import { GUIDE_ROVO } from './guide';
 
 type ActionEvent = Record<string, unknown> & { payload?: Record<string, unknown>; context?: { accountId?: string; siteUrl?: string }; principal?: { accountId?: string } };
 
@@ -20,7 +21,11 @@ async function deps(ev: ActionEvent): Promise<RovoDeps> {
 const input = (ev: ActionEvent) => ({ ...(ev.payload ?? {}), ...ev });
 
 async function safe<T>(name: string, f: () => Promise<T>) {
-  try { return await f(); } catch (e) {
+  try {
+    const out = await f();
+    await repo.setKv(GUIDE_ROVO, { at: new Date().toISOString() }).catch(() => undefined); // judge guide marker
+    return out;
+  } catch (e) {
     console.error(`rovo ${name} failed`, e);
     return { error: `Loose Ends could not answer (${e instanceof Error ? e.message : String(e)}).` };
   }

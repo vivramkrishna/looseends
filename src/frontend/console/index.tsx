@@ -1,9 +1,10 @@
 // Console (plan §16.1): Cases · Settings · Audit · About. The case view lives in case-view.tsx.
 import React, { useCallback, useEffect, useState } from 'react';
 import ForgeReconciler, {
-  Box, Button, ButtonGroup, DatePicker, DynamicTable, EmptyState, Heading, Inline, Label, Lozenge, SectionMessage,
+  Box, Button, ButtonGroup, CodeBlock, DatePicker, DynamicTable, EmptyState, Heading, Inline, Label, Lozenge, SectionMessage,
   Select, Spinner, Stack, Strong, Tab, TabList, TabPanel, Tabs, Text, Textfield, Toggle, User, UserPicker,
 } from '@forge/react';
+import { router } from '@forge/bridge';
 import { PRODUCT_NAME } from '../../shared/brand';
 import type { CaseRow } from '../../forge/store/repo';
 import type { AuditEntry, ChainCheck } from '../../shared/audit';
@@ -87,11 +88,8 @@ function Demo({ init, reload, open }: { init: InitData; reload: () => Promise<vo
       <Text>Creates a demo project (LEOPS) with components, filters, a board, a dashboard and 8 work items, and a demo space (LEDEMO) with a runbook, a locked page, a hidden page and a checklist with a task, all owned by you. You become the demo leaver: nothing of anyone else's is touched.</Text>
       <ButtonGroup>
         <Button appearance="primary" isDisabled={!!busy || init.seedComplete} onClick={() => run('Loading demo data', async () => {
-          for (let i = 0; i < 30; i++) {
-            const r = await api.seedStep();
-            setLog(r.seed.log.slice(-12));
-            if (r.seed.done) { if (r.caseId) open(r.caseId); return; }
-          }
+          const id = await loadDemo(setLog);
+          if (id) open(id);
         })}>{loaded && !init.seedComplete ? 'Continue loading demo data' : 'Load demo data'}</Button>
         <Button appearance="warning" isDisabled={!!busy || !loaded} onClick={() => run('Removing demo data', async () => {
           for (let i = 0; i < 30; i++) {
@@ -123,23 +121,68 @@ function Demo({ init, reload, open }: { init: InitData; reload: () => Promise<vo
   );
 }
 
-/** First-run checklist (plan §16.1) until the admin closes it. */
-function FirstRun({ init, cases, reloadInit }: { init: InitData; cases: CaseRow[]; reloadInit: () => Promise<void> }) {
+/** Loads the demo step by step (each call stays inside the function time limit). Returns the demo case id. */
+async function loadDemo(onLog: (lines: string[]) => void): Promise<string | undefined> {
+  for (let i = 0; i < 30; i++) {
+    const r = await api.seedStep();
+    onLog(r.seed.log.slice(-12));
+    if (r.seed.done) return r.caseId;
+  }
+  return undefined;
+}
+
+const STEP_LOZENGE = { done: 'success', next: 'inprogress', todo: 'default' } as const;
+
+/** "Try it in 3 minutes" (the judge guide, same steps as docs/JUDGES.md) plus first-run setup, until hidden. */
+function FirstRun({ init, cases, reloadInit, openCase }: { init: InitData; cases: CaseRow[]; reloadInit: () => Promise<void>; openCase: (id: string) => void }) {
+  const [busy, setBusy] = useState<string>();
+  const [error, setError] = useState<string>();
   const s = init.settings;
   if (s.firstRunHidden) return null;
-  const steps: Array<[boolean, string]> = [
-    [init.seedComplete, 'Load the demo data (below) and open the demo case'],
-    [cases.some((c) => !c.isDemo), 'Start a case for someone who is leaving'],
+  const run = async (label: string, f: () => Promise<void>) => {
+    setBusy(label); setError(undefined);
+    try { await f(); } catch (e) { setError(errText(e)); }
+    await reloadInit();
+    setBusy(undefined);
+  };
+  const g = init.guide;
+  const action = (key: string, state: string) => {
+    if (key === 'demo' && state !== 'done') {
+      return <Button appearance="primary" isDisabled={!!busy} onClick={() => run('Loading demo data', async () => { const id = await loadDemo((l) => setBusy(`Loading demo data: ${l[l.length - 1] ?? ''}`)); if (id) openCase(id); })}>Load demo data</Button>;
+    }
+    if (key === 'case' && init.seedCaseId) return <Button appearance={state === 'next' ? 'primary' : 'default'} onClick={() => openCase(init.seedCaseId!)}>Open demo case</Button>;
+    if (key === 'gate' && g?.ticketKey) return <Button appearance={state === 'next' ? 'primary' : 'default'} onClick={() => { void router.open(`/browse/${g.ticketKey}`); }}>{`Open ${g.ticketKey}`}</Button>;
+    if (key === 'check' && init.seedCaseId) return <Button appearance={state === 'next' ? 'primary' : 'default'} isDisabled={!!busy} onClick={() => run('Running the live check', async () => { await api.seedCheck(); })}>Run live check</Button>;
+    return null;
+  };
+  const setup: Array<[boolean, string]> = [
+    [cases.some((c) => !c.isDemo), 'Start a case for someone who is leaving (New case, below)'],
     [init.sweepRan === true, 'Orphan sweep tab: Run sweep now, to see what people who already left still own'],
     [!!s.offboardingProjects?.length, 'Settings: name your offboarding project (the ticket panel, the gate and auto-start use it)'],
     [init.graphTest?.ok === true, 'Optional, Settings: test the Teamwork Graph (better successor suggestions)'],
   ];
+  const allDone = (g?.steps ?? []).every((x) => x.state === 'done');
   return (
-    <SectionMessage appearance={steps.every(([d]) => d) ? 'success' : 'information'} title={`Getting started with ${PRODUCT_NAME}`}>
-      <Stack space="space.050">
-        {steps.map(([done, text], i) => (
+    <SectionMessage appearance={allDone ? 'success' : 'information'} title={`Try ${PRODUCT_NAME} in 3 minutes`}>
+      <Stack space="space.150">
+        <Text>{`${PRODUCT_NAME} shows what breaks, locks or goes dark when someone leaves, moves it to the right people, and blocks the offboarding ticket until it is safe.`}</Text>
+        {(g?.steps ?? []).map((st, i) => (
+          <Inline key={st.key} space="space.150" alignBlock="start" shouldWrap>
+            <Lozenge appearance={STEP_LOZENGE[st.state]} isBold={st.state === 'next'}>{st.state === 'done' ? 'done' : `step ${i + 1}`}</Lozenge>
+            <Stack space="space.050">
+              <Text><Strong>{st.title}</Strong></Text>
+              <Text>{st.detail}</Text>
+              {st.key === 'rovo' && g && <CodeBlock language="text" text={g.prompt} />}
+            </Stack>
+            {action(st.key, st.state)}
+          </Inline>
+        ))}
+        {busy && <Inline space="space.100"><Spinner size="small" label={busy} /><Text>{`${busy}…`}</Text></Inline>}
+        {error && <SectionMessage appearance="error"><Text>{error}</Text></SectionMessage>}
+        <Heading size="xsmall">Set up for your team</Heading>
+        {setup.map(([done, text], i) => (
           <Inline key={String(i)} space="space.100" alignBlock="center">
-            <Lozenge appearance={done ? 'success' : 'default'}>{done ? 'done' : `step ${i + 1}`}</Lozenge>
+            <Lozenge appearance={done ? 'success' : 'default'}>{done ? 'done' : 'to do'}</Lozenge>
             <Text>{text}</Text>
           </Inline>
         ))}
@@ -161,7 +204,7 @@ function Cases({ init, reloadInit }: { init: InitData; reloadInit: () => Promise
   return (
     <Stack space="space.300">
       {error && <SectionMessage appearance="error"><Text>{error}</Text></SectionMessage>}
-      {cases && <FirstRun init={init} cases={cases} reloadInit={reloadInit} />}
+      {cases && <FirstRun init={init} cases={cases} reloadInit={async () => { await reloadInit(); await reload(); }} openCase={setOpen} />}
       {!cases ? <Spinner label="Loading cases" /> : cases.length === 0 ? (
         <EmptyState header="No cases yet" description="Load the demo data to see a full case on objects you own, or start a case for someone who is leaving." />
       ) : (

@@ -6,6 +6,7 @@ import type {
 } from '../../shared/types';
 import type { CaseRow } from '../../forge/store/repo';
 import type { ContinuityState } from '../../forge/continuity';
+import type { GuideStep } from '../../forge/guide';
 import type { Acceptance, CaseFlow, DryRun, GateOverride } from '../../forge/service';
 import type { JobProgress, StepResult } from '../../forge/steps';
 import type { Expected, SeedState } from '../../forge/seed';
@@ -45,7 +46,7 @@ export interface CaseView {
 }
 
 export interface GraphTest { ok: boolean; at: string; detail: string }
-export interface InitData { me: string; settings: Settings; seed?: SeedState; seedComplete: boolean; seedCaseId?: string; graphTest?: GraphTest; sweepRan?: boolean }
+export interface InitData { me: string; settings: Settings; seed?: SeedState; seedComplete: boolean; seedCaseId?: string; graphTest?: GraphTest; sweepRan?: boolean; guide?: { steps: GuideStep[]; prompt: string; ticketKey?: string } }
 export interface LiveCheck { rows: Array<Expected & { found: boolean; moved: boolean }>; extra: Array<{ surface: SurfaceId; id: string; title: string; mode: string }>; foundCount: number; movedCount: number; expectedCount: number; coverage: Coverage[] }
 
 export const api = {

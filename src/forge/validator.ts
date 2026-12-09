@@ -4,6 +4,8 @@
 import api, { route } from '@forge/api';
 import { PRODUCT_NAME, VERDICT_PROPERTY_KEY } from '../shared/brand';
 import type { VerdictProperty } from './service';
+import { GUIDE_GATE } from './guide';
+import { repo } from './platform';
 
 interface ValidatorPayload { issue?: { key?: string; id?: string }; [k: string]: unknown }
 export type GateResult = { result: true } | { result: false; errorMessage: string };
@@ -29,5 +31,10 @@ export async function handler(payload: ValidatorPayload): Promise<GateResult> {
   const prop = res.ok ? ((await res.json()) as { value?: Partial<VerdictProperty> }).value : undefined;
   const out = gateDecision(prop);
   console.log(`gate ${key}: ${out.result ? 'allowed' : 'blocked'} (verdict ${prop?.verdict ?? 'none'}${prop?.override ? ', overridden' : ''})`);
+  // Judge guide marker (best effort, capped): never changes or delays the decision by more than a moment.
+  if (prop?.verdict) {
+    const mark = repo.setKv(GUIDE_GATE, { at: new Date().toISOString(), key: String(key), blocked: !out.result }).catch(() => undefined);
+    await Promise.race([mark, new Promise((r) => setTimeout(r, 700))]);
+  }
   return out;
 }
