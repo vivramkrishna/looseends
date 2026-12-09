@@ -131,3 +131,32 @@ Loose Ends (planned as "Offboarding Impact Scanner") is a Forge app for Codegeis
 - Never tune on `bench/orgs/holdout`.
 - No AI attribution in commits.
 - Human-only steps are in `docs/HUMAN-TODO.md`.
+
+## Submission sprint (9 Dec 2026, evening): exact state
+
+Human asked: "compare with Plainsight, I plan to submit soon; take the pending list and loop until done". Fork session
+(Loose Ends Codegeist submission (fork)) did the comparison; it stopped, the original session continues.
+
+- [x] MCP from Claude Code: all 3 tools listed; wording fix a5534a6 deployed and seen live. Test users Leo Park,
+      Priya Shah, Sam Rivera accepted (active on northwind).
+- [x] CI: already in `.github/workflows/ci.yml` (the fork's "ci.yml in docs/" was wrong). Hardened: read-only token,
+      SHA-pinned checkout/setup-node (same SHAs as Plainsight), timeout, concurrency, `npm run bench` added.
+      **[!] Blocked: the repo has no git remote**, so CI has never run. Needs the human to create the GitHub repo.
+- [x] Security fix (uncommitted): **gate bypass**. Anyone who can edit the ticket could PUT `{"verdict":"READY"}` into
+      `looseends.verdict` and pass the validator. `trustedGate` (src/forge/validator.ts) now takes verdict + override
+      from app storage; property is only a case pointer; case must belong to this ticket. 4 tests in gate.test.ts.
+      Needs dev deploy + live tamper check (PUT the property on LEOPS-9, try "Deactivate", expect block) before the
+      README "live check pending" note can go.
+- [x] Dependencies (uncommitted): @forge/bridge 7.5.0, @forge/react 12.6.1, yaml 2.9.1, override prosemirror-view
+      ^1.42.3. npm audit --omit=dev: 12 (9 high) → 2 moderate (build-time glob/minimatch in @forge/manifest).
+- [x] docs/THREAT-MODEL.md (T1–T14 + residual + dependency audit), docs/architecture.drawio.svg (editable; generator
+      kept only in scratchpad, edit the SVG in draw.io), README: architecture, MCP row, threat-model link, CI note.
+- [x] docs/submission/DEVPOST.md (story, explanation, Teamwork Graph / Rovo / MCP bonus drafts; links {{TBD}}).
+- [ ] Evidence screenshots (docs/evidence/): not done; take them during video recording.
+- [ ] Production deploy + install link: needs the human's yes (and the app name decision: Loose Ends vs Keyholder).
+- [ ] Videos V1 (submission) + V2 (judge walkthrough): scripts to the human first; reuse Plainsight's record kit.
+- [ ] P2b (seed auto-adds the gate): deferred; the guide explains how.
+
+All gates green on the uncommitted tree: 157 tests, typecheck, lint, bench, bench:holdout.
+**Next action:** human's yes to commit + deploy to development → live tamper check on LEOPS-9 → production deploy (yes)
+→ install link → video scripts.
