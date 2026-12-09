@@ -198,3 +198,12 @@ Site `northwind-ops.atlassian.net`: free Cloud Developer Bundle (Jira, Confluenc
 
 - PASS: Demo case → Scan → "Scan again". After the scan the case header reads "Maya Patel" and the headline is "If Maya Patel were deactivated today, 36 things would break, lock or go dark." (LOCKS 6, DARK 2, MISROUTES 2, ORPHANS 21, KNOWLEDGE 13; donut 36).
 - PASS: the Scan step text reads "We read what … owns, leads or is assigned in Jira and Confluence, …".
+
+## Judge guide live (9 Dec 2026, northwind-ops, development after 9f9e38e + 8d8775d)
+
+- PASS: Cases tab shows "Try Loose Ends in 3 minutes" with steps 1–2 done, step 3 "Try to close LEOPS-9" highlighted, names "Maya Patel", and the Rovo question "Is Maya Patel ready to be deactivated? What would break?" in a code block.
+- PASS: LEOPS-9 → Done: toast "Transition failed. Loose Ends: not ready to deactivate Maya Patel: 9 item(s) still break, lock, go dark or misroute, 1 check(s) not done. Open the Loose Ends panel on this ticket." Status stays Backlog. Back on the card, step 3 shows **done** (the validator's marker works).
+- PASS: "Run live check" from the card → step 5 **done**, "Last run: 30 of 30 planted problems found."
+- Demo tidy for videos: LEOPS-9 title changed by hand to "Offboard: Maya Patel" and Person leaving set to Maya Patel (the seed wrote the old name).
+- NOT RUN: step 4 (Rovo). No Rovo button in Jira or Confluence on northwind. Admin → AI and Rovo shows Rovo access on for all apps, 0 usage. home.atlassian.com/o/<org>/chat redirected to www.atlassian.com/software/rovo ("Hey Maya … Ask Rovo") with a banner "Usage-based billing started December 3, 2026". Stopped: which site it would use and whether it spends credits is the human's call.
+- Snags (fixed in code after this check, not yet deployed): on long steps the step label wrapped onto its own line; the Rovo question appeared twice (in the text and in the code block).
