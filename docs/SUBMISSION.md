@@ -2,6 +2,8 @@
 
 ## Texts
 
+Full Devpost draft (story, explanation field, bonus drafts): [submission/DEVPOST.md](submission/DEVPOST.md). The notes below are kept for history.
+
 **First line:** Deactivating someone removes their access. Nothing moves what they were holding. Loose Ends turns people context from the Teamwork Graph, Jira and Confluence into a decision: what breaks when this person leaves, who should own each piece, and are we ready to deactivate?
 
 **Category:** Apps for Business Teams.
@@ -10,7 +12,7 @@
 
 **Teamwork Graph bonus:** successors come from real collaboration edges (co-authored pages, teammates); the three persisted queries are in the README; the graph never decides ownership alone (it lagged a real owner change by 30+ minutes on our site, so REST confirms); every graph fact carries a chip; without the graph everything still works and says so.
 
-**Rovo / agents bonus:** claim only after the agent has been tried in Rovo chat (HUMAN-TODO: Rovo is not enabled on temp-now yet).
+**Rovo / agents bonus:** tried live in Rovo chat on one-atlas-xqoh, 9 Dec 2026 (VERIFY-LOG). MCP from Claude Code checked live on northwind-ops the same day.
 
 **Marketplace bonus:** only after the video is recorded and everything is verified (agreed: Marketplace is the very last step). Until then leave it out.
 
@@ -23,7 +25,7 @@
 
 ## Final checklist
 
-1. Reset the demo on temp-now; record the video (docs/VIDEO-SCRIPT.md).
+1. Reset the demo on northwind-ops; record the video (docs/VIDEO-SCRIPT.md).
 2. Generate the installation link; install from it on a clean site the same day and run docs/JUDGES.md.
 3. Push the repo public; paste links.
 4. `git tag v1.0.0` on the submitted commit; after that, critical fixes only, each logged in FAILURES.md.
