@@ -158,5 +158,5 @@ Human asked: "compare with Plainsight, I plan to submit soon; take the pending l
 - [ ] P2b (seed auto-adds the gate): deferred; the guide explains how.
 
 All gates green on the uncommitted tree: 157 tests, typecheck, lint, bench, bench:holdout.
-**Next action:** human's yes to commit + deploy to development → live tamper check on LEOPS-9 → production deploy (yes)
-→ install link → video scripts.
+Committed b00ff0b..2d7e07c, deployed to development; **live tamper check PASS** (forged READY + override on LEOPS-9 → Done refused 400, property restored).
+**Next action:** human creates the GitHub repo + picks the name → production deploy (needs yes) → install link → video scripts V1/V2.

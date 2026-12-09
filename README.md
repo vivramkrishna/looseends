@@ -111,7 +111,7 @@ Graph rows are candidates and evidence; ownership is always confirmed with REST 
 - Every write goes plan → approve → dry run → execute → read-back; idempotent (sha256 per item), drift-safe, page body unchanged on owner change (hash checked), widening access is always labelled.
 - Confidential by default: no runbook, ticket comment or walkthrough task until an admin presses Announce; reassignments send no email.
 - Hash-chained audit log of every scan, decision, approval, write, undo, attestation, upload and setting; **Verify chain** in the Audit tab.
-- The deactivation gate decides from the app's own storage, so editing the ticket's issue property doesn't open it (test: `test/forge/gate.test.ts`; live check pending).
+- The deactivation gate decides from the app's own storage, so editing the ticket's issue property doesn't open it (checked live: a hand-written READY was refused, see [VERIFY-LOG](docs/VERIFY-LOG.md)).
 - Zero egress, no LLM. Privacy details: [docs/PRIVACY.md](docs/PRIVACY.md). Threats and controls: [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md).
 
 ## Out of scope

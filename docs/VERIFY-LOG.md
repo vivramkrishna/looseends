@@ -247,3 +247,15 @@ Site `northwind-ops.atlassian.net`: free Cloud Developer Bundle (Jira, Confluenc
 - `suggestedSuccessor` is null on every row: northwind has only one human account until the +priya/+leo/+maya invites are accepted.
 - **PASS (after deploy a5534a6):** headless `claude -p` again listed all three tools (`get-case-status_development`, `get-departure-impact_development`, `suggest-successor_development`) and the departure impact for Maya Patel returned 36, `partial: false`, `notChecked: []`, next "Open the case in Loose Ends to approve and move ownership. This tool is read-only: it changed nothing."
 - Test users now on northwind-ops (Jira user search, active): Maya Patel (the owner account), Leo Park, Priya Shah, Sam Rivera. The human accepted the three invites.
+
+## Gate tamper check (9 Dec 2026, northwind-ops, after deploy b00ff0b..2d7e07c)
+
+- Before: LEOPS-9 in Backlog; `looseends.verdict` = `{verdict: CANNOT_DETERMINE, caseId: 63afdbdc-…, open: 9, unchecked: 1}`.
+- Attack, as the signed-in admin through Jira REST in the browser: PUT the property with `verdict: READY`, counts 0 and
+  a forged `override {by: attacker, reason: "trust me"}` → 200; read back READY.
+- **PASS:** POST transition 41 "Done" → **400** `"Loose Ends: not ready to deactivate Maya Patel: verdict is cannot
+  determine. Open the Loose Ends panel on this ticket."`; status after: Backlog. The validator took the verdict from
+  app storage and ignored the forged override.
+- Restored the original property (200; reads CANNOT_DETERMINE again).
+- Note: the counts in the message come from the property, so a tampered property can make the message less specific
+  ("verdict is cannot determine" instead of "9 item(s)…"). It cannot open the gate.
