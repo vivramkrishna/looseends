@@ -13,7 +13,7 @@ Columns as in V1.
 | v2-03 | Then open Jira settings, Apps, and Loose Ends in the left menu. The Cases tab opens on the card: Try Loose Ends in 3 minutes. | rec:open-console-card | Settings → Apps → Loose Ends | the card | 10 |
 | v2-04 | Each step shows done, the next one is highlighted, and each has one button. | rec:open-console-card (zoom on the steps) | done · next · to do | step list | 6 |
 | v2-05 | Step one: load the demo data. It creates a small project and space owned by you, so on a demo site you play the person who is leaving. | rec:guide-load-demo (click) | Step 1 · Load the demo data | button | 11 |
-| v2-06 | About a minute later: a project with filters, a board, a dashboard and work items, and a space with a runbook, a locked page and a hidden page. | rec:guide-load-demo (done, step 1 ticks) | ≈ 60 s later | done mark | 10 |
+| v2-06 | About half a minute later the case opens by itself: a project with filters, a board, a dashboard and work items, and a space with a runbook, a locked page and a hidden page. | rec:guide-load-demo (done, step 1 ticks) | ≈ 30 s later | done mark | 10 |
 | v2-07 | Step two: open the demo case. The headline: if you were deactivated today, thirty-six things would break, lock or go dark. | rec:guide-open-case (headline) | Step 2 · Open the demo case | headline | 11 |
 | v2-08 | Look for the on-call rota. You are the only one who can edit it, so nobody else can change it after deactivation. | rec:guide-open-case (On-call rota row) | Locked to you only | row | 9 |
 | v2-09 | Each row has a reason, and the coverage table shows every surface that was checked. | rec:guide-open-case (reasons, coverage) | Why each row matters | coverage | 8 |
@@ -28,7 +28,7 @@ Columns as in V1.
 | v2-18 | With five more minutes: Successors to pick who takes over, a dry run, then Execute. Rows turn "moved and checked" only after a fresh read. Undo puts everything back. | rec:more-fix-it (successors → dry run → execute) | More to try · Fix it | rows | 14 |
 | v2-19 | The verdict step checks automation from a sample export, and Handover publishes the runbook to Confluence. | rec:more-automation-handover | Automation · Handover | — | 9 |
 | v2-20 | Once nothing is left, the verdict is READY and LEOPS-9 can move to Done. | rec:more-ready (verdict READY, Done allowed) | READY → allowed | verdict | 7 |
-| v2-21 | When you're done, Remove demo data in Settings cleans up. | rec:settings-remove-demo (hover only, no click) | Remove demo data | button | 6 |
+| v2-21 | When you're done, Remove demo data, at the bottom of the Cases tab, cleans up. | rec:settings-remove-demo (hover only, no click) | Remove demo data | button | 6 |
 | v2-22 | That's the whole path. If something doesn't match, the troubleshooting notes in JUDGES dot md cover the usual causes. | card:end (install link · JUDGES.md · repo) | — | — | 7 |
 
 Target total ≈ 3:31.

@@ -1,0 +1,24 @@
+{
+  "name": "looseends-video",
+  "private": true,
+  "type": "module",
+  "description": "Loose Ends demo video pipeline: Playwright capture, Kokoro/ElevenLabs voice, Remotion edit.",
+  "scripts": {
+    "login": "tsx record/login.ts",
+    "studio": "remotion studio remotion/index.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.549",
+    "@remotion/google-fonts": "^4.0.549",
+    "@remotion/media-utils": "^4.0.549",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "playwright": "^1.65.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.549",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}

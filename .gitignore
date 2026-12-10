@@ -6,3 +6,6 @@ bench/results/*.json
 bench/orgs/dev/
 dist
 !bench/results/latest.json
+video/raw/
+video/out/
+video/public/

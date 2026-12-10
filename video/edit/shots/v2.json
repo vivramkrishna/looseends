@@ -1,0 +1,141 @@
+{
+ "v2-01": {
+  "card": {
+   "kind": "title",
+   "kicker": "Judge walkthrough",
+   "title": "5 steps · about 3 minutes",
+   "subtitle": "The same steps as the card in the app and docs/JUDGES.md."
+  }
+ },
+ "v2-02": {
+  "clip": "install-listing",
+  "zoom": "auto",
+  "maxRate": 2
+ },
+ "v2-03": {
+  "clip": "console-card",
+  "to": "steps",
+  "zoom": "card"
+ },
+ "v2-04": {
+  "clip": "console-card",
+  "from": "steps",
+  "zoom": "steps"
+ },
+ "v2-05": {
+  "clip": "guide-load-demo",
+  "to": "click+6",
+  "zoom": "auto"
+ },
+ "v2-06": {
+  "clip": "guide-load-demo",
+  "from": "click+22",
+  "to": "click+36",
+  "zoom": "none",
+  "maxRate": 2
+ },
+ "v2-07": {
+  "clip": "guide-open-case",
+  "from": "Open demo case-0.5",
+  "to": "Open demo case+12",
+  "zoom": "none"
+ },
+ "v2-08": {
+  "clip": "guide-open-case",
+  "from": "oncall-1.5",
+  "to": "coverage-1",
+  "zoom": "oncall"
+ },
+ "v2-09": {
+  "clip": "guide-open-case",
+  "from": "coverage-0.5",
+  "zoom": "coverage"
+ },
+ "v2-10": {
+  "clip": "guide-gate",
+  "to": "Done+1",
+  "zoom": "auto"
+ },
+ "v2-11": {
+  "clip": "guide-gate",
+  "from": "Done+1",
+  "zoom": "error"
+ },
+ "v2-12": {
+  "clip": "workflow-validator",
+  "zoom": "auto",
+  "maxRate": 3
+ },
+ "v2-13": {
+  "clip": "guide-card-ticks",
+  "zoom": "ticked"
+ },
+ "v2-14": {
+  "card": {
+   "kind": "list",
+   "title": "Optional: ask the Loose Ends agent",
+   "items": [
+    "Rovo chat → pick the Loose Ends agent",
+    "Paste the question from the card",
+    "Is Maya Patel ready to be deactivated? What would break?",
+    "Read-only: same engine, changes nothing"
+   ]
+  }
+ },
+ "v2-15": {
+  "term": {
+   "title": "Claude Code → Loose Ends over MCP (live, 9 Dec 2026)",
+   "lines": [
+    "$ claude -p \"What breaks if Maya Patel is deactivated?\"",
+    "● looseends · get-departure-impact",
+    "  person: Maya Patel · active · source: case · partial: false",
+    "  headline: If Maya Patel were deactivated today, 36 things would",
+    "            break, lock or go dark.",
+    "  notChecked: []",
+    "  next: Open the case in Loose Ends to approve and move ownership.",
+    "        This tool is read-only: it changed nothing."
+   ]
+  }
+ },
+ "v2-16": {
+  "clip": "guide-live-check",
+  "to": "click+3",
+  "zoom": "auto"
+ },
+ "v2-17": {
+  "clip": "guide-live-check",
+  "from": "click+3",
+  "zoom": "result"
+ },
+ "v2-18": {
+  "clip": "execute",
+  "from": "done-1",
+  "to": "done+8",
+  "zoom": "done"
+ },
+ "v2-19": {
+  "clip": "verdict",
+  "from": "auto-1",
+  "to": "fixed+3",
+  "zoom": "rules"
+ },
+ "v2-20": {
+  "clip": "gate-ready",
+  "zoom": "auto"
+ },
+ "v2-21": {
+  "clip": "remove-demo-hover",
+  "zoom": "remove"
+ },
+ "v2-22": {
+  "card": {
+   "kind": "end",
+   "title": "That's the whole path.",
+   "lines": [
+    "Troubleshooting: docs/JUDGES.md",
+    "Install: link in the description",
+    "github.com/vivramkrishna/looseends"
+   ]
+  }
+ }
+}

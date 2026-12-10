@@ -1,0 +1,164 @@
+{
+ "v1-01": {
+  "card": {
+   "kind": "title",
+   "kicker": "Codegeist 2026 · Apps for Business Teams",
+   "title": "Loose Ends",
+   "subtitle": "Find every loose end before someone leaves."
+  }
+ },
+ "v1-02": {
+  "card": {
+   "kind": "statement",
+   "lines": [
+    "Deactivation removes *access*.",
+    "It doesn't move what they *held*."
+   ],
+   "sub": "Filters and boards break · pages lock · spaces lose their admin · automation runs as them"
+  }
+ },
+ "v1-03": {
+  "clip": "ax-1166",
+  "zoom": "votes"
+ },
+ "v1-04": {
+  "clip": "ticket-panel",
+  "to": "Loose Ends+2",
+  "zoom": "auto",
+  "maxRate": 2
+ },
+ "v1-05": {
+  "clip": "ticket-panel",
+  "from": "panel-1",
+  "to": "panel+6",
+  "zoom": "panel"
+ },
+ "v1-06": {
+  "clip": "guide-open-case",
+  "from": "Open demo case-0.5",
+  "to": "Open demo case+12",
+  "zoom": "none"
+ },
+ "v1-07": {
+  "clip": "guide-open-case",
+  "from": "headline",
+  "to": "coverage-1",
+  "zoom": "oncall"
+ },
+ "v1-08": {
+  "clip": "guide-open-case",
+  "from": "coverage-0.5",
+  "zoom": "coverage"
+ },
+ "v1-09": {
+  "clip": "successors",
+  "from": "Page 2-0.5",
+  "to": "reasons+5",
+  "zoom": "reasons"
+ },
+ "v1-10": {
+  "clip": "plan-dryrun",
+  "from": "plan-1",
+  "to": "dryresult+4",
+  "zoom": "auto"
+ },
+ "v1-11": {
+  "clip": "execute",
+  "from": "click-1",
+  "to": "done+6",
+  "zoom": "done",
+  "maxRate": 6
+ },
+ "v1-12": {
+  "clip": "verdict",
+  "from": "auto-1",
+  "to": "fixed+3",
+  "zoom": "rules"
+ },
+ "v1-13": {
+  "clip": "handover",
+  "from": "publish-1",
+  "zoom": "auto",
+  "maxRate": 3
+ },
+ "v1-14": {
+  "clip": "guide-gate",
+  "to": "Done+1",
+  "zoom": "auto"
+ },
+ "v1-15": {
+  "clip": "guide-gate",
+  "from": "Done+1",
+  "zoom": "error"
+ },
+ "v1-16": {
+  "term": {
+   "title": "Forging the ticket's verdict (live, 9 Dec 2026)",
+   "lines": [
+    "PUT /rest/api/3/issue/LEOPS-9/properties/looseends.verdict",
+    "    {\"verdict\":\"READY\",\"open\":0,\"unchecked\":0,",
+    "     \"override\":{\"by\":\"attacker\",\"reason\":\"trust me\"}}   → 200",
+    "POST /rest/api/3/issue/LEOPS-9/transitions {\"transition\":{\"id\":\"41\"}}",
+    "→ 400 \"Loose Ends: not ready to deactivate Maya Patel: verdict is",
+    "       cannot determine. Open the Loose Ends panel on this ticket.\"",
+    "status: Backlog   (the gate reads the app's own record)"
+   ]
+  }
+ },
+ "v1-17": {
+  "clip": "gate-ready",
+  "zoom": "auto"
+ },
+ "v1-18": {
+  "term": {
+   "title": "Claude Code → Loose Ends over MCP (live, 9 Dec 2026)",
+   "lines": [
+    "$ claude -p \"What breaks if Maya Patel is deactivated?\"",
+    "● looseends · get-departure-impact",
+    "  person: Maya Patel · active · source: case · partial: false",
+    "  headline: If Maya Patel were deactivated today, 36 things would",
+    "            break, lock or go dark.",
+    "  notChecked: []",
+    "  next: Open the case in Loose Ends to approve and move ownership.",
+    "        This tool is read-only: it changed nothing."
+   ]
+  }
+ },
+ "v1-19": {
+  "still": "architecture.png",
+  "fit": "contain"
+ },
+ "v1-20": {
+  "clip": "benchmark-tab",
+  "from": "table-1",
+  "zoom": "table"
+ },
+ "v1-21": {
+  "clip": "guide-live-check",
+  "from": "click-1",
+  "zoom": "result"
+ },
+ "v1-22": {
+  "card": {
+   "kind": "list",
+   "title": "What it doesn't do",
+   "items": [
+    "Board admins, API tokens and on-call schedules stay a checklist",
+    "Automation is read from your export, never edited",
+    "Space admins can't be set by apps: the row tells you how",
+    "Free plans can't restrict pages, so those are reported only"
+   ]
+  }
+ },
+ "v1-23": {
+  "card": {
+   "kind": "end",
+   "title": "Find every loose end before someone leaves.",
+   "lines": [
+    "Install: link in the description",
+    "3-minute guide: docs/JUDGES.md",
+    "github.com/vivramkrishna/looseends"
+   ]
+  }
+ }
+}
