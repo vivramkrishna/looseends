@@ -10,7 +10,7 @@ Built for Atlassian Codegeist 2026 (Apps for Business Teams). Try it: [docs/JUDG
 
 ## Why
 
-Atlassian's own tracker shows the gap (votes as of 21 Nov 2026):
+Atlassian's own tracker shows the gap (votes as of 21 Nov 2026; AX-1166 rechecked 10 Dec 2026):
 
 - [AX-1166](https://jira.atlassian.com/browse/AX-1166) "JIRA API disabling users": 484 votes. [ACCESS-720](https://jira.atlassian.com/browse/ACCESS-720) "Deactivation policies for managed accounts": 214 votes.
 - [JRACLOUD-47656](https://jira.atlassian.com/browse/JRACLOUD-47656) bulk change of filter and dashboard owners (45), [JRACLOUD-84514](https://jira.atlassian.com/browse/JRACLOUD-84514) find filters of former users (23), [JRACLOUD-84848](https://jira.atlassian.com/browse/JRACLOUD-84848) deactivated users can't be found in basic search (6).
@@ -24,7 +24,7 @@ Admins work around it by hand: [update filter owners in bulk](https://support.at
 | Step | What happens |
 |---|---|
 | **Scan** | 20+ surfaces read as the admin, one page per call (no time-outs on big sites), with a coverage row per surface: complete, partial, denied, skipped or not on this site. Never "nothing found" when something couldn't be read. |
-| **Impact** | One finding per object and break mode, a 0–100 severity where every point is a reason, and a headline: "If Maya were deactivated today, 27 things would break, lock or go dark". |
+| **Impact** | One finding per object and break mode, a 0–100 severity where every point is a reason, and a headline: "If Maya Patel were deactivated today, 36 things would break, lock or go dark" (the demo, live). |
 | **Successors** | Ranked from evidence only (co-authored, commented, shares, owns the board on the filter, same team, role member, recent work), with eligibility checks (can they be assigned, can they see the space) and load spreading. Bulk decisions by project or space. |
 | **Approve → dry run → execute** | Prechecks only, then precheck again, write and read back per item. Drifted items are skipped, never overwritten. Undo while the person is still active. |
 | **Handover** | Confluence runbook (what moved, kept, who to ask, what only they knew, what couldn't be checked), CSV of the plan and the audit, walkthrough tasks for knowledge only they hold. |
