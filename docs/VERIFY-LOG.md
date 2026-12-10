@@ -259,3 +259,20 @@ Site `northwind-ops.atlassian.net`: free Cloud Developer Bundle (Jira, Confluenc
 - Restored the original property (200; reads CANNOT_DETERMINE again).
 - Note: the counts in the message come from the property, so a tampered property can make the message less specific
   ("verdict is cannot determine" instead of "9 item(s)…"). It cannot open the gate.
+
+## Production 4.1.0 + GitHub (10 Dec 2026)
+
+- GitHub: private repo `vivramkrishna/looseends` created with `gh` and pushed (human's yes). Before pushing: no
+  tokens or keys in tracked files or history; the only email in history is the author's git commit metadata.
+- **FAIL → fixed:** first CI run on GitHub (48535500045) failed at typecheck: `src/frontend/console/index.tsx` imports
+  `bench/results/latest.json`, which `.gitignore` excluded, so a fresh clone could not build. Now tracked
+  (`!bench/results/latest.json`); a fresh local clone typechecks. **PASS:** CI run 48536259677 green (1 min 0 s).
+- `forge deploy -e production` → **4.1.0** (minor: no new scopes since 4.0.0, so the plan's "5.0.0" estimate was
+  wrong). looseends-clean and looseends-judge1 show "Up-to-date" (major 4), so no `--upgrade` was needed.
+- `forge install -e production` on northwind-ops: Jira, then Confluence, both succeeded. **PASS:** production console
+  loads (Jira settings → Apps shows "Loose Ends" and "Loose Ends DEV"); the card "Try Loose Ends in 3 minutes" starts at
+  step 1 with the Rovo step marked "optional". Demo data not loaded in production yet (it would create LEOPS2/LEDEMO2
+  next to the development demo).
+- **Install link: not created yet.** Developer console → Distribution → Edit requires public vendor details
+  (Company/Department*, Customer support contact*, Privacy policy*, Terms of service, "Does your app store personal
+  data?"*). Waiting for the human's answers; the editor was cancelled with nothing saved (status still "Not sharing").

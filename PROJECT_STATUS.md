@@ -179,4 +179,9 @@ Committed b00ff0b..2d7e07c, deployed to development; **live tamper check PASS** 
   5. Fresh-install check from the link on looseends-judge1 (or a new site): JUDGES.md 3-minute path end to end; log it.
 - Then: record V1/V2 with Plainsight's kit (copy `video/record`, `video/remotion`, `video/voice` into this repo;
   never edit Plainsight), evidence screenshots into `docs/evidence/`.
-**Next action:** human reviews the two scripts and answers the batched ask (commit, production deploy, GitHub repo).
+**Done 10 Dec (human's yes):** commits pushed to private `github.com/vivramkrishna/looseends` (CI green after tracking
+bench/results/latest.json); production **4.1.0** deployed (minor, existing installs up to date); production installed on
+northwind-ops (Jira + Confluence), console loads.
+**Next action:** human gives the Distribution form values (company, support contact, privacy policy URL, personal-data
+answer) → enable "Sharing with anyone" → install link into JUDGES.md/README/DEVPOST → fresh-install check. Then
+record V1/V2 (after the human's script review).
