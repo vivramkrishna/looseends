@@ -118,7 +118,7 @@ Loose Ends (planned as "Offboarding Impact Scanner") is a Forge app for Codegeis
 9. **No public repo**, no git remote.
 
 ## Pending Work
-0. **Waiting on the human (9 Dec):** (a) pick a name: Keyholder (recommended), Clean Exit, Exit Ledger, Last Day, Offboard Ready (avoid "Leaver…" and "Handover/Handoff/Baton/Relay", taken); then rename user-visible strings only (brand.ts, manifest titles/names, Rovo agent, docs), keep internal keys (`looseends-*` module keys, `looseends.verdict`, labels) unless decided otherwise. (b) site plan: **decided 9 Dec: new free Cloud Developer Bundle site** (signup page, read 9 Dec: "standard versions of Jira Software, Jira Service Management, and Confluence, which are free forever", advanced permissions, 5 users; Atlassian may delete dev sites without notice). temp-now is left to lapse on 17 Dec (no payment, no switch to Free). The human creates the site (neutral name, not tied to the product name); then Claude: `forge install` (development, Jira then Confluence), Load demo data, real "Person leaving" user field, validator + condition on the demo workflow (human clicks, Claude guides), re-create the Assets schema + whiteboard, invite +maya/+priya (ask first). Then Step 3 (feature inventory + live test plan).
+0. **Waiting on the human (9 Dec):** (a) **DONE 10 Dec: keep "Loose Ends" (D-069).** Was: pick a name: Keyholder (recommended), Clean Exit, Exit Ledger, Last Day, Offboard Ready (avoid "Leaver…" and "Handover/Handoff/Baton/Relay", taken); then rename user-visible strings only (brand.ts, manifest titles/names, Rovo agent, docs), keep internal keys (`looseends-*` module keys, `looseends.verdict`, labels) unless decided otherwise. (b) site plan: **decided 9 Dec: new free Cloud Developer Bundle site** (signup page, read 9 Dec: "standard versions of Jira Software, Jira Service Management, and Confluence, which are free forever", advanced permissions, 5 users; Atlassian may delete dev sites without notice). temp-now is left to lapse on 17 Dec (no payment, no switch to Free). The human creates the site (neutral name, not tied to the product name); then Claude: `forge install` (development, Jira then Confluence), Load demo data, real "Person leaving" user field, validator + condition on the demo workflow (human clicks, Claude guides), re-create the Assets schema + whiteboard, invite +maya/+priya (ask first). Then Step 3 (feature inventory + live test plan).
 1. Install the development app on a Forge demo site with Rovo. Ask the agent the two HUMAN-TODO questions, try MCP, and record both in VERIFY-LOG.
 2. Decide the name.
 3. Human: answer the Jira survey on temp-now and check the panel; switch the temp-now plan before 17 Dec; do the stopwatch baseline.
@@ -153,10 +153,30 @@ Human asked: "compare with Plainsight, I plan to submit soon; take the pending l
       kept only in scratchpad, edit the SVG in draw.io), README: architecture, MCP row, threat-model link, CI note.
 - [x] docs/submission/DEVPOST.md (story, explanation, Teamwork Graph / Rovo / MCP bonus drafts; links {{TBD}}).
 - [ ] Evidence screenshots (docs/evidence/): not done; take them during video recording.
-- [ ] Production deploy + install link: needs the human's yes (and the app name decision: Loose Ends vs Keyholder).
+- [ ] Production deploy + install link: needs the human's yes. Name decided: **Loose Ends** (D-069).
 - [ ] Videos V1 (submission) + V2 (judge walkthrough): scripts to the human first; reuse Plainsight's record kit.
 - [ ] P2b (seed auto-adds the gate): deferred; the guide explains how.
 
 All gates green on the uncommitted tree: 157 tests, typecheck, lint, bench, bench:holdout.
 Committed b00ff0b..2d7e07c, deployed to development; **live tamper check PASS** (forged READY + override on LEOPS-9 → Done refused 400, property restored).
 **Next action:** human creates the GitHub repo + picks the name → production deploy (needs yes) → install link → video scripts V1/V2.
+
+## 10 Dec 2026: name kept, video scripts, production plan
+
+- Name: **Loose Ends** (D-069, human 10 Dec). HUMAN-TODO name row and invites row closed.
+- Video scripts in Plainsight's table format (id · narration · screen · caption · zoom · sec), ready for its kit:
+  `video/scripts/v1-submission.md` (≈3:44) and `video/scripts/v2-judge-walkthrough.md` (≈3:31, mirrors JUDGES.md).
+  **Waiting for the human's review before recording.** Old `docs/VIDEO-SCRIPT.md` (21 Nov) is superseded.
+- GitHub: `gh` is signed in as vivramkrishna, so Claude can create the repo; needs the human's yes (private first,
+  public only on the human's yes before submission).
+- **Production plan** (needs the human's explicit yes; nothing done yet):
+  1. `forge deploy -e production` → 5.0.0 (major: new scopes since 4.0.0 on 21 Nov: Assets cmdb-*, Confluence
+     whiteboard/database/label/hierarchical-content, delete:page, plus `app.rovo`, `rovo:agent`, `rovo:mcp`).
+  2. `forge install --upgrade -e production` on looseends-clean and looseends-judge1 (both on 4.0.0 today).
+  3. `forge install -e production` on northwind-ops (Jira, then Confluence) for recording; dev install stays
+     (dev and prod coexist, VERIFY-LOG 21 Nov).
+  4. Developer console → Distribution → enable sharing → copy the install link into JUDGES.md, README, DEVPOST.md.
+  5. Fresh-install check from the link on looseends-judge1 (or a new site): JUDGES.md 3-minute path end to end; log it.
+- Then: record V1/V2 with Plainsight's kit (copy `video/record`, `video/remotion`, `video/voice` into this repo;
+  never edit Plainsight), evidence screenshots into `docs/evidence/`.
+**Next action:** human reviews the two scripts and answers the batched ask (commit, production deploy, GitHub repo).
