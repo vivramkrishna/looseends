@@ -246,6 +246,10 @@ b59eccb, 608e7fc, a9c3176 (+ the three cleanup commits) **not pushed**. Clips en
 - Note: the earlier session's architecture generator script (scratchpad) is gone; `docs/architecture.drawio.svg`
   embeds its draw.io source, so edit it in draw.io instead.
 
+State 21:00: Kokoro voice done (V1 3.73 min, V2 2.90 min narration); timelines build (V1 4.06 min, V2 3.22 min;
+only `gate-ready` missing). Clip encoding paused itself while Plainsight renders (2 of 17 clips encoded; the loop
+resumes on its own; if it was killed, rerun `npx tsx record/encode.ts <scene>` for each folder left in raw/frames).
+
 Next action (Claude): after the space-admin step → `LE_SCENE_LIMIT_S=900 npx tsx record/run.ts ready gate-ready` →
 `npx tsx edit/build.ts v1` / `v2` → render V1 then V2 (one at a time, check no Plainsight render runs) → watch,
 fix, fill lengths in VIDEOS.md → commit. Optional: MCP from the production install (admin enables tools), ElevenLabs
