@@ -276,3 +276,54 @@ Site `northwind-ops.atlassian.net`: free Cloud Developer Bundle (Jira, Confluenc
 - **Install link: not created yet.** Developer console → Distribution → Edit requires public vendor details
   (Company/Department*, Customer support contact*, Privacy policy*, Terms of service, "Does your app store personal
   data?"*). Waiting for the human's answers; the editor was cancelled with nothing saved (status still "Not sharing").
+
+## Recording-site reset, sharing, V2 takes (10 Dec 2026, northwind-ops, production 4.1.0)
+
+- Site reset before recording: development install removed from northwind-ops (Jira and Confluence); development demo
+  data removed with **Remove demo data**; the trashed demo project deleted permanently, so LEOPS and LEDEMO were free
+  again (`validProjectKey` → LEOPS; space LEDEMO 404). Only the production install remains.
+- Developer console → Distribution: **Sharing with anyone** saved (company "Loose Ends", support = GitHub issues,
+  privacy = docs/PRIVACY.md on GitHub, stores personal data: Yes). **PASS:** the installation link (Jira + Confluence)
+  opens the app's page with "Get app", "For Jira, Confluence" and the permission list. Not used to install anywhere new.
+- The site's personal space "abcd z" (the account's own, named before the account was renamed) renamed to "Maya Patel"
+  through Confluence REST (200), so it reads correctly in the impact table.
+- Production, on camera (Playwright over CDP, `video/record/scenes/app.ts`):
+  - **PASS:** Load demo data finished in about 34 s and opened the case; ticket key LEOPS-9.
+  - **PASS:** scan → "If Maya Patel were deactivated today, 36 things would break, lock or go dark." (LOCKS 6, DARK 2,
+    MISROUTES 2, ORPHANS 21, KNOWLEDGE 13); coverage "3 not fully checked" (C1, C2, C3 partial: 1 page found by the
+    graph is restricted from the admin). Rescan gave the same 36.
+  - **PASS:** validator added in the workflow editor (Done transition → Validate details → "Loose Ends - offboarding is
+    ready" → Add → Update workflow → "Workflow updated"). REST read-back: the LEOPS workflow's Done transition has
+    exactly one validator, `…/4362ab76…/static/looseends-ready-gate` (production).
+  - **PASS:** LEOPS-9 Backlog → Done → "Transition failed. Loose Ends: not ready to deactivate Maya Patel: 9 item(s)
+    still break, lock, go dark or misroute, 3 check(s) not done. Open the Loose Ends panel on this ticket." Status
+    stayed Backlog; the card then showed step 3 "done" without a reload of the ticket.
+  - **PASS:** Run live check → "Last run: 30 of 30 planted problems found." The card turned green.
+  - Note: a failed earlier take of the validator scene had left the rule saved; it was deleted in the editor (Update
+    workflow → "Workflow updated") and re-added on camera, ending with one validator.
+- Demo-site collaborators, so the successor step has evidence to show (Jira REST as the admin): Priya Shah and Leo
+  Park added to LEOPS role `atlassian-member-role` (200); filter "LEOPS open payments" shared with Sam Rivera (201);
+  LEOPS-10 "Reconcile failed card payments" (Payments, assigned Priya) and LEOPS-11 "Update the new-starter
+  checklist" (Onboarding, assigned Leo) created (201). Rescan: still 36.
+- **PASS:** successor suggestions with reasons: Payments (LEOPS) component lead → Priya Shah **MEDIUM · 4** "member of
+  a role in LEOPS (2); 1 recent items in LEOPS (1); 1 recent items in this component (1)"; Onboarding → Leo Park
+  MEDIUM · 4; filters → LOW · 3. Rows with nobody else involved say "No evidence for anyone yet."
+- Decisions: three unscoped filters/dashboard → Priya one by one; personal space → Not needed ("Personal space:
+  archived with the account"); LEDEMO and SD → Priya in bulk. **PASS:** Build plan → "48 change(s) in the plan"
+  (12 × Move page owner, 8 × Reassign work item, 14 × Walkthrough task, 4 × Move filter owner, 3 × Add to page
+  restriction, 2 × Add space admin, 2 × Change component lead, 1 × project lead, 1 × project role, 1 × dashboard,
+  3 × Not needed). Load spreading gave the Payments items to Leo Park after Priya got the bulk rows.
+- **PASS:** Approve plan → Run dry run → every row "ready" (space-admin and restriction rows flagged "widens access").
+- **PARTIAL:** Execute (48 changes, about 72 s): every row "moved and checked" with Undo, except the two "Add space
+  admin" rows (Loose Ends Demo, Software Development) → **failed** with "Not done yet: add them as space admin in Space
+  settings → Permissions (link on the row), then press Retry failed." (apps can't add space admins; the row says what
+  to do). Granting it from Claude's session was refused by the session's safety check, so it waits for the human.
+- **PASS:** Announce, then Publish runbook to LEDEMO → "Handover: Maya Patel (2026-12-10)" in Confluence with the
+  readiness, "What moved" (From → To) table.
+- **PASS:** Verdict step: "Use the sample export (demo)" → "5 rule(s) read, 4 name Maya Patel" with fix steps (e.g.
+  "Auto-triage new payment incidents" BREAKS: change the actor to Automation for Jira); the sample re-export →
+  "reference(s) fixed (verified by re-export)". Checklist items (API tokens/integrations, on-call schedules) set N/A
+  with the note "Demo: Maya is not really leaving" (true: she is the demo leaver and the site owner). Partial coverage
+  rows (C1–C3: one page found by the graph is restricted from the admin) attested "Demo hidden page: covered by the
+  live check (30 of 30)". Re-check now → **NOT READY: 1 item(s) still break… Loose Ends Demo: locks (high)** (the
+  space-admin row above).

@@ -185,3 +185,49 @@ northwind-ops (Jira + Confluence), console loads.
 **Next action:** human gives the Distribution form values (company, support contact, privacy policy URL, personal-data
 answer) → enable "Sharing with anyone" → install link into JUDGES.md/README/DEVPOST → fresh-install check. Then
 record V1/V2 (after the human's script review).
+
+## 10 Dec 2026 (evening, forked session that owns all Loose Ends work): cleanup, sharing, recording
+
+Human (verbatim gist): "compare with plainsight … we dont have videos … be proactive complete all the gaps including
+the video recodings … different docs readme production ready … remove any names like test dev in main … yes from all
+from my side".
+
+Done:
+- [x] **P3 static cleanup** (local commits 63bed7e, efa3a50, cbb7bbd; **not pushed**, the push was refused by the
+  session's safety check, so the human must push or allow it): plan-file references and test-site names removed from
+  code comments and docs; `docs/manifest.target.yml` and `docs/VIDEO-SCRIPT.md` deleted. Deps checked by hand (all 6
+  runtime deps are imported).
+- [x] **P9 sharing**: Distribution "Sharing with anyone" (company "Loose Ends", support = GitHub issues, privacy =
+  GitHub docs/PRIVACY.md, personal data: Yes). Install link (Jira + Confluence) in `docs/JUDGES.md`,
+  `docs/submission/DEVPOST.md` and `video/raw/install-link.txt` (gitignored). Checked: the link opens the app page.
+  **The privacy/support URLs only work once the repo is public (human's call; author email is in commit metadata).**
+- [x] `docs/submission/MARKETPLACE.md` (listing draft, claims from BENCHMARK/VERIFY-LOG only).
+- [x] `docs/images/hero.jpg`: ChatGPT illustration (no text/logos), source `~/Downloads/Connecting the Dots at Work.png`.
+- [x] Video kit copied from Plainsight into `video/` (record/edit/voice/remotion; node_modules hard-linked), rebranded
+  (title-card mark, Thumbnail.tsx = hero + "Someone leaves. What breaks?", no Plainsight diagram). New:
+  `video/record/scenes/app.ts` (all scenes), `record/encode.ts` + `LE_DEFER_ENCODE=1` (keep frames, encode later, used
+  while Plainsight's render held ~11 GB), `LE_SCENE_LIMIT_S`, `record/svg2png.ts` (architecture still →
+  `video/public/architecture.png`). Chrome profile `~/.looseends-video/profile`, CDP port 9334.
+- [x] Recording site reset (VERIFY-LOG "Recording-site reset …"): dev install removed, dev demo removed, trashed
+  LEOPS deleted; production demo loaded (LEOPS-9, LEDEMO). Personal space "abcd z" renamed "Maya Patel".
+- [x] Demo-site collaborators so successor suggestions have real evidence (logged in VERIFY-LOG): Priya Shah + Leo
+  Park in LEOPS role `atlassian-member-role`; filter "LEOPS open payments" shared with Sam Rivera; LEOPS-10
+  (Payments) assigned to Priya, LEOPS-11 (Onboarding) to Leo. Headline still 36.
+- [x] Takes recorded (frames in `video/raw/frames/<scene>`, events in `video/public/clips/<scene>.json`, **not
+  encoded yet**): install-listing, console-card, guide-load-demo (trim to ~40 s, the case opens itself at ~34 s),
+  guide-open-case (36, on-call row, coverage), workflow-validator, guide-gate (toast "9 item(s)… 3 check(s) not done"),
+  guide-card-ticks, guide-live-check (30 of 30), ax-1166 (484 votes), ticket-panel (CANNOT DETERMINE · 36 flagged ·
+  9 block), benchmark-tab, successors (suggestions MEDIUM·4 with reasons; bulk by space), plan-dryrun (48 changes, all
+  ready). execute: recording.
+
+Findings:
+- New workflow editor: a rule added in the editor is a draft until **Update workflow** ("Workflow updated" toast).
+- Successors: "Use suggestion" is the default (no decision stored); the bulk "Apply to N rows without a decision" also
+  overrides suggested rows, so scope it by project/space. Load spreading moved the Payments items to Leo once Priya
+  received the bulk rows (engine behaviour, say so in narration rather than "Priya for Payments").
+- Ticket panel is opened from the issue's "View app actions" button (new issue view), not shown by default.
+
+Next action: finish the fix-it takes (execute → handover/runbook → verdict: automation sample export, checklist,
+coverage attestations → READY → LEOPS-9 Done), then `npx tsx record/encode.ts <scenes>` once Plainsight's render is
+done, write `video/edit/shots/v1.json` + `v2.json`, fix v1-09/v1-18 narration to the takes, Kokoro voice, render V1
+then V2, thumbnail, evidence screenshots, README hero/videos/screenshots, VIDEOS.md, readiness report to the human.
