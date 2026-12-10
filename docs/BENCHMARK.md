@@ -12,7 +12,7 @@ Rates show the count; intervals are Wilson 95%. Release gates (`bench/thresholds
 
 ## Live timings
 
-Measured on our dev site (temp-now.atlassian.net, Standard trial, about 10 projects and spaces) on 21 Nov 2026, from the audit log's timestamps (client-driven steps of at most 12 s each, so wall time includes the browser round trips).
+Measured on a Jira + Confluence Standard site with about 10 projects and spaces on 21 Nov 2026, from the audit log's timestamps (client-driven steps of at most 12 s each, so wall time includes the browser round trips).
 
 | Operation | Size | Wall time |
 |---|---|---|

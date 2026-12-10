@@ -12,7 +12,7 @@ Full Devpost draft (story, explanation field, bonus drafts): [submission/DEVPOST
 
 **Teamwork Graph bonus:** successors come from real collaboration edges (co-authored pages, teammates); the three persisted queries are in the README; the graph never decides ownership alone (it lagged a real owner change by 30+ minutes on our site, so REST confirms); every graph fact carries a chip; without the graph everything still works and says so.
 
-**Rovo / agents bonus:** tried live in Rovo chat on one-atlas-xqoh, 9 Dec 2026 (VERIFY-LOG). MCP from Claude Code checked live on northwind-ops the same day.
+**Rovo / agents bonus:** tried live in Rovo chat on a Forge demo site, 9 Dec 2026 (VERIFY-LOG). MCP from Claude Code checked live the same day.
 
 **Marketplace bonus:** only after the video is recorded and everything is verified (agreed: Marketplace is the very last step). Until then leave it out.
 
@@ -25,7 +25,7 @@ Full Devpost draft (story, explanation field, bonus drafts): [submission/DEVPOST
 
 ## Final checklist
 
-1. Reset the demo on northwind-ops; record the video (docs/VIDEO-SCRIPT.md).
+1. Reset the demo on the recording site; record the videos (video/scripts/).
 2. Generate the installation link; install from it on a clean site the same day and run docs/JUDGES.md.
 3. Push the repo public; paste links.
 4. `git tag v1.0.0` on the submitted commit; after that, critical fixes only, each logged in FAILURES.md.

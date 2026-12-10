@@ -1,6 +1,6 @@
 # Ownership surfaces
 
-Final status per surface. **Engine** = finding rule, severity and fix (pure, tested, benchmarked). **Collector** = reads the live site. **Executor** = changes it after approval and checks by reading back. "Live" = run on the dev site (docs/VERIFY-LOG.md).
+Final status per surface. **Engine** = finding rule, severity and fix (pure, tested, benchmarked). **Collector** = reads the live site. **Executor** = changes it after approval and checks by reading back. "Live" = run on a real Atlassian site (docs/VERIFY-LOG.md).
 
 | ID | Surface | Break mode | Fix | Engine | Collector | Executor |
 |---|---|---|---|---|---|---|
