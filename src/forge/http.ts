@@ -1,4 +1,4 @@
-// HTTP wrapper (plan §11.2). No Forge imports: the transport is injected (forge/platform.ts wires
+// HTTP wrapper. No Forge imports: the transport is injected (forge/platform.ts wires
 // @forge/api), so collectors and adapters are testable against a fake site.
 
 export type ApiProduct = 'jira' | 'confluence';

@@ -1,4 +1,4 @@
-// Client-driven step runner (plan §11.1): the UI calls scan.step in a loop; each call runs jobs for
+// Client-driven step runner: the UI calls scan.step in a loop; each call runs jobs for
 // at most 12 s and saves progress, so a closed tab resumes where it stopped.
 import type { AccessFacts, Activity, Coverage, OrgSnapshot, Person } from '../shared/types';
 import {

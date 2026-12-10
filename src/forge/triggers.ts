@@ -1,4 +1,4 @@
-// Scheduled and event functions (plan §10). Run asApp: no user is present.
+// Scheduled and event functions. Run asApp: no user is present.
 import { http, httpApp, repo } from './platform';
 import { autoStart, purgeOldCases } from './offboarding';
 import { caseService } from './service';

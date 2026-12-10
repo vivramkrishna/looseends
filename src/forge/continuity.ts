@@ -1,4 +1,4 @@
-// Team continuity map (plan §4.1 P2 #4): for the people around one project, "if any one of them left
+// Team continuity map (P2 #4): for the people around one project, "if any one of them left
 // tomorrow, what would break?". Each person gets an in-memory scan (nothing stored per person, no case
 // created, nothing written); only the counts and the top items are kept. One person per call.
 import { BLOCKING_MODES } from '../engine/util';

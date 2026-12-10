@@ -1,4 +1,4 @@
-// Jira action adapters (plan §12.1). Each reads fresh state before and after writing; runner.ts
+// Jira action adapters. Each reads fresh state before and after writing; runner.ts
 // decides when they may run. Request shapes are the ones proven in spikes S3, S4 and S9.
 import type { ActionType, PlanItem } from '../../shared/types';
 import { type Http, HttpError, p } from '../http';
@@ -156,7 +156,7 @@ export function jiraAdapters(http: Http): Partial<Record<ActionType, Adapter>> {
     ISSUE_ASSIGNEE: slotAdapter(
       async (item) => (await http.json<{ fields?: { assignee?: { accountId?: string } | null } }>('jira', 'GET', p`/rest/api/3/issue/${item.ref.id}?fields=assignee`)).fields?.assignee?.accountId,
       // Edit with notifyUsers=false (admins may) instead of the /assignee endpoint, which always emails:
-      // a reassignment must not announce that someone is leaving (plan §21.2).
+      // a reassignment must not announce that someone is leaving.
       async (item, to) => { await http.json('jira', 'PUT', `${p`/rest/api/3/issue/${item.ref.id}`}?notifyUsers=false`, { fields: { assignee: { accountId: to } } }); },
     ),
     ROLE_ACTOR_ADD: role,

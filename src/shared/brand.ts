@@ -1,4 +1,4 @@
-// The display name lives here only. Change PRODUCT_NAME if the name check (HUMAN-TODO) fails.
+// The display name lives here only (decided in DECISIONS D-069).
 export const PRODUCT_NAME = 'Loose Ends';
 export const LABEL_PREFIX = 'looseends';
 export const DEMO_SPACE_KEY = 'LEDEMO';

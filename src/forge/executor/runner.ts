@@ -1,4 +1,4 @@
-// Executor orchestration (plan §12.3–12.5). No Forge imports: adapters do the HTTP, this file
+// Executor orchestration. No Forge imports: adapters do the HTTP, this file
 // enforces approval, idempotency, drift safety and read-back verification.
 import type { ActionType, PlanItem } from '../../shared/types';
 

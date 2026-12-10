@@ -1,5 +1,5 @@
-// Exact manual steps per automation rule hit (plan §13.2 step 4). Apps can't edit rules (V5).
-// UI labels and the rule URL (numeric id from the export) checked on the dev site, 21 Nov 2026:
+// Exact manual steps per automation rule hit. Apps can't edit rules (V5).
+// UI labels and the rule URL (numeric id from the export) checked on a live site, 21 Nov 2026:
 // rules are called "flows"; actor lives under ••• → Settings, owner under ••• → Flow details.
 import type { AutomationHitKind, AutomationRuleHit } from '../../shared/types';
 

@@ -1,4 +1,4 @@
-// Engine and API types (plan §9.1). Extensions beyond the plan are noted in docs/DECISIONS.md.
+// Engine and API types. Extensions beyond the plan are noted in docs/DECISIONS.md.
 
 export type Product = 'jira' | 'confluence' | 'jsm' | 'atlassian';
 export type SurfaceId =

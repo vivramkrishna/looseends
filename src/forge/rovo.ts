@@ -1,4 +1,4 @@
-// Rovo action handlers (plan §17). Thin: input parsing and wiring; the logic is rovo-core.ts.
+// Rovo action handlers. Thin: input parsing and wiring; the logic is rovo-core.ts.
 import { caseStatus, departureImpact, type RovoDeps, suggestSuccessor } from './rovo-core';
 import { graph, http, isJiraAdmin, repo } from './platform';
 import { GUIDE_ROVO } from './guide';

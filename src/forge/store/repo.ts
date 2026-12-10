@@ -1,4 +1,4 @@
-// Storage interface (plan §14). The SQL implementation is store/sql.ts; tests use an in-memory one.
+// Storage interface. The SQL implementation is store/sql.ts; tests use an in-memory one.
 // Timestamps are ISO strings (DECISIONS D-030).
 import type { AuditEntry } from '../../shared/audit';
 import type { OwnedObject, PlanItem } from '../../shared/types';

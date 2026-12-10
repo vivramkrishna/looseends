@@ -1,4 +1,4 @@
-// Confluence action adapters (plan §12.1) with the shapes proven in spikes S5/S6:
+// Confluence action adapters with the shapes proven in spikes S5/S6:
 // - PAGE_OWNER: v2 PUT with the unchanged title/status/body and version+1 (V4); verified by ownerId and an
 //   unchanged body hash (I-12).
 // - PAGE_RESTRICTION_ADD: Confluence refuses any restriction write that leaves the caller out, so the new set

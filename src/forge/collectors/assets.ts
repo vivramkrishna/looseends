@@ -1,4 +1,4 @@
-// X3 (plan §11.3, P2): JSM Assets objects with a User attribute naming the leaver. Read as the admin through
+// X3 (P2): JSM Assets objects with a User attribute naming the leaver. Read as the admin through
 // the Assets REST API (V14). Only ids, the object label and type and the attribute name are kept: Assets
 // answers include the user's email in display values, which we never store.
 import type { OwnedObject } from '../../shared/types';

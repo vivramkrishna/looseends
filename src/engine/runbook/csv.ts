@@ -1,4 +1,4 @@
-// CSV exports (plan §12.7): UTF-8 with BOM, RFC 4180 quoting, formula-injection guard.
+// CSV exports: UTF-8 with BOM, RFC 4180 quoting, formula-injection guard.
 import type { Analysis, OrgSnapshot, PlanItem } from '../../shared/types';
 import type { AuditEntry } from '../../shared/audit';
 import { canonicalJson } from '../../shared/canonical';

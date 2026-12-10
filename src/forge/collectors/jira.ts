@@ -1,4 +1,4 @@
-// Jira collectors (plan §11.3): J1 filters, J2 subscriptions, J3 dashboards, J4 gadgets, J5 boards,
+// Jira collectors: J1 filters, J2 subscriptions, J3 dashboards, J4 gadgets, J5 boards,
 // J7 projects, J8 components, J9 open work, J11 project roles. All run as the admin (asUser).
 import type { OwnedObject, Principal, Share } from '../../shared/types';
 import { HttpError, p } from '../http';

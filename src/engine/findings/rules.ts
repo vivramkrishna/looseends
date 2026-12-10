@@ -1,4 +1,4 @@
-// Finding rules per surface (plan §9.3). Each rule looks at one object and returns zero or more raw
+// Finding rules per surface. Each rule looks at one object and returns zero or more raw
 // findings. Severity terms beyond the base are added in severity.ts.
 import type {
   AutomationHitKind, AutomationRuleHit, BreakMode, FixAction, FixKind, ObjectRef, OrgSnapshot,

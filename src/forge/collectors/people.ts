@@ -1,4 +1,4 @@
-// The leaver, everyone the snapshot mentions, and recent activity for successor ranking (plan §11.3).
+// The leaver, everyone the snapshot mentions, and recent activity for successor ranking.
 // Only accountId, displayName, active and accountType are kept: never email.
 import { PRODUCT_NAME } from '../../shared/brand';
 import type { AccessFacts, Activity, AccountType, OwnedObject, Person, SurfaceId } from '../../shared/types';

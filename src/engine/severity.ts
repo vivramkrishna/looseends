@@ -1,4 +1,4 @@
-// Severity (plan §9.5): base + reach + criticality + exclusivity, each term a Reason with points.
+// Severity: base + reach + criticality + exclusivity, each term a Reason with points.
 // Changing a weight needs a DECISIONS.md entry and a bench run.
 import type { Reason } from '../shared/types';
 import type { RawFinding, RuleCtx } from './findings/rules';

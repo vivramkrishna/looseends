@@ -1,4 +1,4 @@
-// KNOWLEDGE_TASK (plan §12.6): a Jira task assigned to the leaver, asking them to walk the successor through
+// KNOWLEDGE_TASK: a Jira task assigned to the leaver, asking them to walk the successor through
 // something only they know. Created once (idempotency is the runner's apply record); no undo, mark only.
 import { WALKTHROUGH_LABEL } from '../../shared/brand';
 import type { PlanItem } from '../../shared/types';

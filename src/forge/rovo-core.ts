@@ -1,5 +1,5 @@
 import { PRODUCT_NAME } from '../shared/brand';
-// Rovo actions (plan §17.1), read-only. The engine decides; the agent only explains what these return.
+// Rovo actions, read-only. The engine decides; the agent only explains what these return.
 // A recent case (scan < 24 h) is reused; otherwise a quick scan runs in memory and is thrown away, so asking
 // Rovo never creates cases or writes anything on the site.
 import { headlineSentence } from '../engine/explain';

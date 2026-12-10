@@ -1,5 +1,5 @@
-// Hash-chained audit log (plan §12.8). The payload is hashed separately so a purge can drop the
-// payload and keep the chain verifiable (plan §14.3; see DECISIONS.md D-008).
+// Hash-chained audit log. The payload is hashed separately so a purge can drop the
+// payload and keep the chain verifiable (see DECISIONS.md D-008).
 import { canonicalJson } from './canonical';
 import { sha256 } from './hash';
 

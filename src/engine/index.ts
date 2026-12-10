@@ -1,4 +1,4 @@
-// analyse(snapshot, settings, caseState, decisions) -> Analysis (plan §9.2). Pure and deterministic.
+// analyse(snapshot, settings, caseState, decisions) -> Analysis. Pure and deterministic.
 import type {
   ActionType, Analysis, BreakMode, CaseState, ChecklistItem, Finding, OrgSnapshot, OwnedObject, Reason,
   Row, RowDecision, Settings, Tier,

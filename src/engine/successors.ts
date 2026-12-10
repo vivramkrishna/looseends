@@ -1,4 +1,4 @@
-// Successor suggestions (plan §9.6): candidate pool, Understudy-style points table, eligibility,
+// Successor suggestions: candidate pool, Understudy-style points table, eligibility,
 // confidence and greedy load spreading.
 import type {
   AccessGrant, ActionType, OrgSnapshot, OwnedObject, Reason, RowDecision, Settings, Suggestion,

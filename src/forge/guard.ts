@@ -1,4 +1,4 @@
-// Admin-only access (plan §21.1). The checker calls GET /rest/api/3/mypermissions?permissions=ADMINISTER
+// Admin-only access. The checker calls GET /rest/api/3/mypermissions?permissions=ADMINISTER
 // as the user; it is injected so the guard is testable without Forge.
 
 export class AccessDenied extends Error {

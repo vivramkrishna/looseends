@@ -1,4 +1,4 @@
-// Persisted Teamwork Graph queries (plan §15.3). Registered once per app id from a site admin's browser
+// Persisted Teamwork Graph queries. Registered once per app id from a site admin's browser
 // session (POST /gateway/api/twg/cypher-queries); the Cypher text lives on Atlassian's side and in README.
 // Keys below are for the development app id 2ac8dcb6-…; the listed Marketplace app id needs its own.
 export const PERSISTED_QUERIES = {

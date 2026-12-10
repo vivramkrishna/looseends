@@ -1,4 +1,4 @@
-// Console resolver: thin glue from UI calls to caseService. Every call is admin-only (plan §21.1).
+// Console resolver: thin glue from UI calls to caseService. Every call is admin-only.
 import api, { route } from '@forge/api';
 import Resolver from '@forge/resolver';
 import type { AutomationScan, RowDecision, Settings, SurfaceId } from '../../shared/types';
@@ -146,7 +146,7 @@ def<{ caseId: string; scan: AutomationScan | null }>('automation.set', async (p,
 def<{ caseId: string; reason: string | null }>('gate.override', async (p, svc) => ({ override: await svc.overrideGate(p.caseId, p.reason ?? null) }));
 
 /**
- * Issue panel (plan §16.2). Anyone who can see the ticket gets the status; names, counts and actions are
+ * Issue panel. Anyone who can see the ticket gets the status; names, counts and actions are
  * for Jira admins only. The ticket key comes from the Forge context, never from the payload.
  */
 def('panel.view', async (_p, svc, ctx) => {
@@ -171,7 +171,7 @@ def<{ leaverId: string; lastDay?: string }>('panel.start', async (p, svc, ctx) =
   if (await svc.caseForTicket(issueKey)) throw new UserError('This ticket already has a case.');
   return { case: await svc.createCase({ leaverId: p.leaverId, ticketKey: issueKey, ...(p.lastDay ? { lastDay: p.lastDay } : {}) }) };
 });
-/** Incoming handovers: any signed-in person, only their own items in announced cases (plan §21.3). */
+/** Incoming handovers: any signed-in person, only their own items in announced cases. */
 def('incoming.view', async (_p, svc, ctx) => {
   if (!ctx.accountId) throw new UserError('Sign in first.');
   return { cases: await svc.incoming(ctx.accountId), consolePath: consolePath(ctx) };
@@ -262,7 +262,7 @@ def('seed.remove', async (_p, svc) => {
   return r;
 });
 
-/** Live check (plan §18.2): expected demo findings vs what the demo case's last scan found. */
+/** Live check: expected demo findings vs what the demo case's last scan found. */
 def('seed.check', async (_p, svc) => {
   const st = await repo.getKv<SeedState>(SEED_KEY);
   const caseId = await repo.getKv<string>('seed:case');

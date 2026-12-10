@@ -1,4 +1,4 @@
-// Orphan sweep (plan §4.1 item 7, §16.1): objects still owned or led by a deactivated account, site-wide.
+// Orphan sweep (item 7, §16.1): objects still owned or led by a deactivated account, site-wide.
 // Resumable: each call runs until its time budget, state lives in kv. The weekly trigger runs it asApp in
 // one long invocation; "Run now" in the console runs it asUser in steps. Pages are not swept (no owner
 // search in Confluence): a rescue case per person scans them.

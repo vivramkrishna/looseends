@@ -1,4 +1,4 @@
-// Automation export analyser (plan §13.3). Reads the JSON an admin exports from
+// Automation export analyser. Reads the JSON an admin exports from
 // Jira settings → System → Automation rules → Export. Never executes or renders rule content.
 // ⚠ VERIFY (spike S12): the real export's key names. Unknown keys fall through to "references".
 import type { AutomationHit, AutomationHitKind, AutomationRuleHit, AutomationScan } from '../../shared/types';

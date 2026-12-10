@@ -1,4 +1,4 @@
-// Confluence + graph collectors (plan §11.3, §15): graph context, C1 candidates, page facts (C1, C2, C3,
+// Confluence + graph collectors: graph context, C1 candidates, page facts (C1, C2, C3,
 // C5, C6, C8), C4 space admins, C7 tasks. Graph first, REST second, never silently: graph page ownership
 // is only a candidate until REST ownerId confirms it (D-026).
 import type { OwnedObject, Principal } from '../../shared/types';

@@ -1,4 +1,4 @@
-// Handover runbook as Confluence storage format (plan §12.6). Every value is escaped; links only http(s).
+// Handover runbook as Confluence storage format. Every value is escaped; links only http(s).
 import type {
   Analysis, Attestation, ChecklistItem, ChecklistTick, Coverage, OrgSnapshot, PlanItem, Verdict,
 } from '../../shared/types';

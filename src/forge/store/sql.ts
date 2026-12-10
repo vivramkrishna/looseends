@@ -1,4 +1,4 @@
-// Forge SQL repository (plan §14.1, adapted in DECISIONS D-030). The Db is injected so the module has
+// Forge SQL repository (adapted in DECISIONS D-030). The Db is injected so the module has
 // no Forge import; forge/platform.ts passes @forge/sql.
 import type { AuditEntry } from '../../shared/audit';
 import type { OwnedObject, PlanItem } from '../../shared/types';

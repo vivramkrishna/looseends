@@ -1,4 +1,4 @@
-// "Load demo data" (plan §18.2: Jira items 1–8, 16, 18; Confluence items 9–15). Everything is created as the admin running it
+// "Load demo data" (Jira items 1–8, 16, 18; Confluence items 9–15). Everything is created as the admin running it
 // (asUser), who becomes the demo leaver. Each created id is recorded with the finding it should produce,
 // and removal only touches recorded ids (never a name search).
 import { DEMO_LABEL, DEMO_PROJECT_KEY, DEMO_SPACE_KEY } from '../../shared/brand';
@@ -139,7 +139,7 @@ export async function seedStep(http: Http, repo: Repo, me: string, now: () => nu
         }
         made({ kind: 'project', id: pk(), title: `${PROJECT_NAME} (${pk()})` }, { surface: 'J7', id: pk(), mode: 'MISROUTES' });
         // On a fresh site the new project's Administrators role can be empty, and after a few seconds the
-        // creator loses Browse and Create (found on looseends-clean, F-010). Put the creator in the role.
+        // creator loses Browse and Create (FAILURES F-010). Put the creator in the role.
         const roles = await http.json<Record<string, string>>('jira', 'GET', p`/rest/api/3/project/${pk()}/role`);
         const adminRole = Object.entries(roles).find(([name]) => name === 'Administrators')?.[1].split('/').pop();
         if (adminRole) await http.json('jira', 'POST', p`/rest/api/3/project/${pk()}/role/${adminRole}`, { user: [me] });

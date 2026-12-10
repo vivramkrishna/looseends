@@ -1,4 +1,4 @@
-// Readiness verdict (plan §9.8). Ordered rules, first match wins.
+// Readiness verdict. Ordered rules, first match wins.
 import type {
   CaseState, ChecklistItem, Coverage, Finding, OrgSnapshot, PlanItem, Reason, Settings, Verdict,
 } from '../shared/types';

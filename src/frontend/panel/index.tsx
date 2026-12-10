@@ -1,4 +1,4 @@
-// Offboarding ticket panel (plan §16.2): status for everyone who can see the ticket; actions for admins.
+// Offboarding ticket panel: status for everyone who can see the ticket; actions for admins.
 import React, { useCallback, useEffect, useState } from 'react';
 import ForgeReconciler, { Button, ButtonGroup, DatePicker, Inline, Label, Lozenge, SectionMessage, Spinner, Stack, Text, UserPicker } from '@forge/react';
 import { router } from '@forge/bridge';

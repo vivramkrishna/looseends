@@ -1,4 +1,4 @@
-// Incoming handovers (plan §16.3): what is planned to move to you when someone leaves. Accept, or decline
+// Incoming handovers: what is planned to move to you when someone leaves. Accept, or decline
 // with a reason (it goes back to the admin). Only your own items, only in announced cases.
 import React, { useCallback, useEffect, useState } from 'react';
 import ForgeReconciler, {

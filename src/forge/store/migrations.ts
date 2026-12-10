@@ -1,4 +1,4 @@
-// Versioned, append-only migrations (plan §14.1, adapted in DECISIONS D-030). Never edit a shipped
+// Versioned, append-only migrations (adapted in DECISIONS D-030). Never edit a shipped
 // entry: add a new one. Forge's migration runner records which names have run.
 export const MIGRATIONS: ReadonlyArray<readonly [string, string]> = [
   ['v001_cases', `CREATE TABLE IF NOT EXISTS cases (

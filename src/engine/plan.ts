@@ -1,4 +1,4 @@
-// Plan builder (plan §9.7): row decisions -> ordered, idempotent PlanItems.
+// Plan builder: row decisions -> ordered, idempotent PlanItems.
 import type {
   ActionType, Analysis, ObjectRef, OrgSnapshot, OwnedObject, PlanItem, Row, RowDecision, Settings,
 } from '../shared/types';

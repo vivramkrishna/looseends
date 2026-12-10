@@ -1,4 +1,4 @@
-// Deactivation gate (plan §16.4): a workflow validator that blocks the transition unless the linked case is
+// Deactivation gate: a workflow validator that blocks the transition unless the linked case is
 // READY (or an admin overrode the gate with a reason). It reads the issue property the case service writes
 // whenever the verdict is published (S11: one REST call, well inside the validator's time limit).
 import api, { route } from '@forge/api';

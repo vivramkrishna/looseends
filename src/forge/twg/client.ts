@@ -1,5 +1,5 @@
-// Teamwork Graph client (plan §15.2). Only `customQuery` on the persisted queries is used: it is the
-// shape proven on the dev site (V12). Rows come back as node ARIs; callers map them to ids.
+// Teamwork Graph client. Only `customQuery` on the persisted queries is used: it is the
+// shape proven live (VERIFY-LOG V12). Rows come back as node ARIs; callers map them to ids.
 // No Forge import: the transport is injected (forge/platform.ts wires requestTeamworkGraph).
 
 export type GraphTransport = (query: string, variables: Record<string, unknown>) => Promise<{ status: number; body: unknown }>;

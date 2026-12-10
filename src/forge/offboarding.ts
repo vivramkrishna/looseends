@@ -1,5 +1,5 @@
 // Which tickets are offboarding tickets, who they name, and the jobs that act on them without an admin
-// present: auto-start (plan §16.2) and retention (plan §14.3).
+// present: auto-start and retention.
 import type { Settings } from '../shared/types';
 import { type Http, HttpError, p } from './http';
 import type { caseService } from './service';

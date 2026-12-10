@@ -1,4 +1,4 @@
-// Console (plan §16.1): Cases · Settings · Audit · About. The case view lives in case-view.tsx.
+// Console: Cases · Settings · Audit · About. The case view lives in case-view.tsx.
 import React, { useCallback, useEffect, useState } from 'react';
 import ForgeReconciler, {
   Box, Button, ButtonGroup, CodeBlock, DatePicker, DynamicTable, EmptyState, Heading, Inline, Label, Lozenge, SectionMessage,
@@ -233,7 +233,7 @@ function Cases({ init, reloadInit }: { init: InitData; reloadInit: () => Promise
   );
 }
 
-/** Team continuity map (plan §4.1 P2): what would break if any one of a project's people left tomorrow. */
+/** Team continuity map (P2): what would break if any one of a project's people left tomorrow. */
 function ContinuityTab() {
   const [st, setSt] = useState<ContinuityState>();
   const [key, setKey] = useState('');
@@ -294,7 +294,7 @@ function ContinuityTab() {
 
 const SURFACE_LABEL: Record<string, string> = { J1: 'filters', J3: 'dashboards', J7: 'project leads', J8: 'component leads' };
 
-/** Orphan sweep (plan §16.1): what deactivated accounts still own or lead, and a rescue case per person. */
+/** Orphan sweep: what deactivated accounts still own or lead, and a rescue case per person. */
 function SweepTab() {
   const [view, setView] = useState<{ last?: SweepState; running?: SweepState }>();
   const [busy, setBusy] = useState<string>();
@@ -363,7 +363,7 @@ function SweepTab() {
 interface KN { k: number; n: number }
 const rate = (x?: KN) => (x && x.n > 0 ? `${(x.k / x.n).toFixed(3)} (${x.k}/${x.n})` : 'n/a');
 
-/** Benchmark (plan §16.1, §19): the offline results bundled at build time, plus the live check on demo data. */
+/** Benchmark: the offline results bundled at build time, plus the live check on demo data. */
 function BenchmarkTab({ init }: { init: InitData }) {
   const [check, setCheck] = useState<LiveCheck>();
   const [error, setError] = useState<string>();

@@ -1,4 +1,4 @@
-// Collector contract (plan §11.3): one page of one surface per call, so the step runner can stop
+// Collector contract: one page of one surface per call, so the step runner can stop
 // at any page boundary. Collectors only gather facts; the engine decides.
 import type { Coverage, CoverageStatus, OwnedObject, Source, SurfaceId } from '../../shared/types';
 import type { Http } from '../http';

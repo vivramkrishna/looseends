@@ -1,4 +1,4 @@
-// Role change mode (plan §4.1 P2 #5): the person moves teams and keeps the account, so only what they hold in
+// Role change mode (P2 #5): the person moves teams and keeps the account, so only what they hold in
 // the projects and spaces they are leaving is handed over. Pure: narrows the snapshot before analysis.
 import type { OrgSnapshot, OwnedObject } from '../shared/types';
 import { refKey } from './util';

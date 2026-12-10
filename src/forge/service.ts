@@ -1,4 +1,4 @@
-// caseService (plan §7.3 rule 10): the console, ticket panel, validator and Rovo actions all go
+// caseService (rule 10): the console, ticket panel, validator and Rovo actions all go
 // through here. No Forge imports: repo, http and the clock are injected.
 import { analyse, approvePlan, buildPlan, isBlocking, isResolved, resolveSettings } from '../engine';
 import { compareScans } from '../engine/automation/parse';
@@ -236,7 +236,7 @@ export function caseService(deps: ServiceDeps) {
   }
 
   /**
-   * Confidential mode (plan §21.2, default on): until an admin presses Announce, nothing visible to others is
+   * Confidential mode (default on): until an admin presses Announce, nothing visible to others is
    * created (runbook page, ticket comment, walkthrough tasks). Demo cases start announced.
    */
   async function announced(c: CaseRow): Promise<boolean> {
@@ -288,7 +288,7 @@ export function caseService(deps: ServiceDeps) {
     },
 
     /**
-     * Delete = purge (plan §14.3): snapshot, plan, decisions and per-case state go; the audit entries stay
+     * Delete = purge: snapshot, plan, decisions and per-case state go; the audit entries stay
      * with their payload replaced by {purged: true}, so the hash chain still verifies.
      */
     async deleteCase(caseId: string) {
@@ -614,7 +614,7 @@ export function caseService(deps: ServiceDeps) {
       return failed.length;
     },
 
-    /** Publish (or update) the handover runbook page as the admin (plan §12.6). */
+    /** Publish (or update) the handover runbook page as the admin. */
     async publishRunbook(caseId: string, spaceKey: string) {
       const c = await mustCase(caseId);
       await mustBeAnnounced(c, 'publishing the runbook (everyone who can see the space will see it)');
@@ -659,7 +659,7 @@ export function caseService(deps: ServiceDeps) {
       return { pageId, url };
     },
 
-    /** case.csv and audit.csv (plan §12.7), built server-side and shown for copying. */
+    /** case.csv and audit.csv, built server-side and shown for copying. */
     async exportCsv(caseId: string) {
       const c = await mustCase(caseId);
       const a = await analysed(c);
@@ -674,7 +674,7 @@ export function caseService(deps: ServiceDeps) {
     },
 
     /**
-     * Automation scan from the browser (plan §13.2): only rule ids, names, scope, state and hit paths arrive;
+     * Automation scan from the browser: only rule ids, names, scope, state and hit paths arrive;
      * the export file itself never leaves the admin's browser. A re-upload is compared with the last one.
      */
     async setAutomation(caseId: string, scan: AutomationScan | null) {
@@ -696,7 +696,7 @@ export function caseService(deps: ServiceDeps) {
       return { automation: await repo.getKv<AutomationScan>(`automation:${caseId}`), compare: await repo.getKv(`automation:cmp:${caseId}`) };
     },
 
-    /** Let the ticket through the gate although the verdict is not READY (plan §16.4). Reason required; audited. */
+    /** Let the ticket through the gate although the verdict is not READY. Reason required; audited. */
     async overrideGate(caseId: string, reason: string | null) {
       const c = await mustCase(caseId);
       if (reason === null) await repo.deleteKv(`override:${caseId}`);
@@ -739,7 +739,7 @@ export function caseService(deps: ServiceDeps) {
       };
     },
 
-    /** Post a short status as a comment on the ticket (plan §16.2). */
+    /** Post a short status as a comment on the ticket. */
     async postSummary(caseId: string) {
       const c = await mustCase(caseId);
       await mustBeAnnounced(c, 'posting on the ticket');
@@ -762,7 +762,7 @@ export function caseService(deps: ServiceDeps) {
       return verifyChain(await repo.listAudit());
     },
 
-    /** Incoming handovers (plan §16.3): rows decided for `me` in announced cases. Anyone may call it for themselves. */
+    /** Incoming handovers: rows decided for `me` in announced cases. Anyone may call it for themselves. */
     async incoming(me: string): Promise<IncomingCase[]> {
       const out: IncomingCase[] = [];
       for (const c of await repo.listCases()) {

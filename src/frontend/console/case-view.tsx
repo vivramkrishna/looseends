@@ -1,4 +1,4 @@
-// Case view (plan §16.1): header, stepper, and one panel per step. Copy follows §16.5: plain words,
+// Case view: header, stepper, and one panel per step. Copy follows §16.5: plain words,
 // real counts, never "fixed" unless verified.
 import React, { useCallback, useEffect, useState } from 'react';
 import {
@@ -89,7 +89,7 @@ export function CaseViewPage({ caseId, onBack }: { caseId: string; onBack: () =>
         {!v.announced && <Button appearance="subtle" isDisabled={!!busy} onClick={() => act('Announcing', () => api.announce(c.id))}>Announce</Button>}
         <Lozenge appearance={VERDICT_LOZENGE[c.verdict ?? ''] ?? 'default'} isBold>{c.verdict ? c.verdict.replace('_', ' ') : 'not scanned'}</Lozenge>
       </Inline>
-      {/* Display only: clickable stages froze the Jira page on the dev site (FAILURES F-006); buttons navigate. */}
+      {/* Display only: clickable stages froze the Jira page (FAILURES F-006); buttons navigate. */}
       <ProgressTracker
         label="Case steps"
         items={STEPS.map((s, i) => ({
@@ -542,7 +542,7 @@ function decodeFile(data: string): string {
 }
 
 /**
- * Automation (plan §13.2): the export is parsed here in the browser; only rule ids, names, scope, state and
+ * Automation: the export is parsed here in the browser; only rule ids, names, scope, state and
  * hit paths go to the server. Re-uploading after fixing compares with the last upload.
  */
 function AutomationCard({ v, act, busy }: StepProps) {
@@ -605,7 +605,7 @@ function AutomationCard({ v, act, busy }: StepProps) {
   );
 }
 
-/** Override the deactivation gate with a reason (plan §16.4); audited, shown on the ticket panel. */
+/** Override the deactivation gate with a reason; audited, shown on the ticket panel. */
 function GateCard({ v, act, busy }: StepProps) {
   const [reason, setReason] = useState('');
   return (

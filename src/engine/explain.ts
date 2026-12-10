@@ -1,4 +1,4 @@
-// Templated sentences (plan §9.9). Names and numbers come only from the snapshot and analysis.
+// Templated sentences. Names and numbers come only from the snapshot and analysis.
 import type {
   Analysis, BreakMode, CaseState, Finding, OrgSnapshot, Reason, Settings, Suggestion,
 } from '../shared/types';
