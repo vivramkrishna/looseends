@@ -6,7 +6,7 @@ import { VideoFromTimeline } from './Video';
 import { Thumbnail } from './Thumbnail';
 
 const EMPTY: Timeline = { video: '', title: '', fps: 30, width: 1920, height: 1080, duration: 1, scenes: [] };
-const VIDEOS = ['v1', 'v2', 'v3', 'v4', 'v5'];
+const VIDEOS = ['v1', 'v2'];
 
 export const RemotionRoot: React.FC = () => (
   <>

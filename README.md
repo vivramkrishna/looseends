@@ -1,12 +1,39 @@
 # Loose Ends
 
+[![Loose Ends: someone leaves, what breaks? Watch the videos](docs/images/video-thumbnail.jpg)](docs/submission/VIDEOS.md)
+
 **Find every loose end before someone leaves.**
 
 > Deactivating someone removes their access. Nothing moves what they were holding.
 
 Loose Ends is an Atlassian Forge app for IT and People-Ops admins. Before a person's account is deactivated, it shows everything that will **break, lock or go dark** across Jira and Confluence: filters and the boards built on them, dashboards, project and component leads, open work, user fields and approvals that name them, pages only they can edit or see, spaces only they administer, and automation rules that run as them. It suggests a successor for each item from real collaboration (Teamwork Graph, with a labelled REST fallback), moves ownership in one approved, dry-run, read-back-verified batch, publishes a handover runbook, and gives a deterministic **READY / NOT READY / CANNOT DETERMINE** verdict that can gate the offboarding ticket.
 
-Built for Atlassian Codegeist 2026 (Apps for Business Teams). Try it: [docs/JUDGES.md](docs/JUDGES.md).
+Built for Atlassian Codegeist 2026 (Apps for Business Teams).
+
+## Try it
+
+- **Install:** [Loose Ends for Jira + Confluence](https://developer.atlassian.com/console/install/2ac8dcb6-c560-47d1-96e2-1e9af0454058?signature=AYABeHaCt8Za%2FRWQAf8OnJ1pZ3AAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBymoM85Jz4Bu2M%2Fs%2BQBIBJgAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDIZGQcR4rNpMaG8pWgIBEIA72qRhMAO44LC1k47%2B3JWLhPM7BrHTErdYkmfCDKLRJBver1KzQyyLUthg79Q53X3SvBARWHgrwbQVFFUAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgGR2yszIYnOqibVivrPj319AAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMffPk8Z8rqE2wWdpBAgEQgDvjKqtZhB7Nuw939RwQQMYI41cIyPMaS2NOhKMM%2FsRZpGQa29JjHPak95TMVMcP1mBCvgMTTclSMVoyzgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAbZK2QiAUKMwlZ3lJTJztnAAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAxf%2FZ9W15YA8jkg2AMCARCAOwNdnYlYWAtRM5rE%2BaGdJ8FfwSVZQQxzjQH6PCcO%2BwZblZceX8zyGbVX%2BRY4oYX5hTHpvo5DieUE%2BnDiAgAAAAAMAAAQAAAAAAAAAAAAAAAAANfH6%2B2TRZgf0qwkaZ7zWOX%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADL0iX0vTJvVfaPxPbJ0LBuhDhqxFY9st9TJUtFa0RS4W%2FKAdj%2BxGCYHeMt2dboXrm4bCR%2Bbr4ocTywy0aOYFWlI9Es%3D&product=jira&product=confluence) (shared by link, not on the Marketplace). The app is free and
+  stores nothing outside your site.
+- **Three minutes:** Jira settings → Apps → Loose Ends. The card "Try Loose Ends in 3 minutes" walks you from demo data
+  to a blocked offboarding ticket; the same steps are in [docs/JUDGES.md](docs/JUDGES.md).
+- **Videos:** [docs/submission/VIDEOS.md](docs/submission/VIDEOS.md).
+
+## Screenshots
+
+All taken from the production install on the demo site, 10 Dec 2026 ([VERIFY-LOG](docs/VERIFY-LOG.md)).
+
+| | |
+|---|---|
+| ![Impact headline: 36 things would break, lock or go dark](docs/evidence/impact-headline.png) | ![Every row with its reason](docs/evidence/impact-rows.png) |
+| **Impact:** one sentence, then every finding with its break mode and severity. | **Reasons:** why each row matters, and where the fact came from (REST or Teamwork Graph). |
+| ![Successor suggestions with reasons and points](docs/evidence/successors.png) | ![Execute: moved and checked, with undo](docs/evidence/execute.png) |
+| **Successors:** evidence only, every reason with its points. | **Execute:** written, read back, undoable; what apps can't do says how to do it by hand. |
+| ![The gate refuses Done](docs/evidence/gate-blocked.png) | ![Live check 30 of 30](docs/evidence/live-check.png) |
+| **Gate:** the workflow validator refuses "Done" while anything still breaks. | **Live check:** the scan against everything the demo planted: 30 of 30. |
+
+More: [ticket panel](docs/evidence/ticket-panel.png) · [coverage](docs/evidence/coverage.png) ·
+[dry run](docs/evidence/dry-run.png) · [automation](docs/evidence/automation.png) · [runbook](docs/evidence/runbook.png) ·
+[validator](docs/evidence/gate-validator.png) · [benchmark](docs/evidence/benchmark.png) · [judge guide](docs/evidence/judge-guide.png)
 
 ## Why
 

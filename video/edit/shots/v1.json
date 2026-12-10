@@ -23,9 +23,9 @@
  },
  "v1-04": {
   "clip": "ticket-panel",
-  "to": "Loose Ends+2",
+  "to": "panel-1",
   "zoom": "auto",
-  "maxRate": 2
+  "maxRate": 3
  },
  "v1-05": {
   "clip": "ticket-panel",
@@ -35,9 +35,10 @@
  },
  "v1-06": {
   "clip": "guide-open-case",
-  "from": "Open demo case-0.5",
-  "to": "Open demo case+12",
-  "zoom": "none"
+  "from": "scan-1",
+  "to": "headline+1",
+  "zoom": "none",
+  "maxRate": 4
  },
  "v1-07": {
   "clip": "guide-open-case",
@@ -52,7 +53,7 @@
  },
  "v1-09": {
   "clip": "successors",
-  "from": "Page 2-0.5",
+  "from": "intro-0.5",
   "to": "reasons+5",
   "zoom": "reasons"
  },
@@ -64,8 +65,8 @@
  },
  "v1-11": {
   "clip": "execute",
-  "from": "click-1",
-  "to": "done+6",
+  "from": 10.3,
+  "to": 89.8,
   "zoom": "done",
   "maxRate": 6
  },
@@ -83,12 +84,12 @@
  },
  "v1-14": {
   "clip": "guide-gate",
-  "to": "Done+1",
+  "to": "error-1",
   "zoom": "auto"
  },
  "v1-15": {
   "clip": "guide-gate",
-  "from": "Done+1",
+  "from": "error-1",
   "zoom": "error"
  },
  "v1-16": {
@@ -135,7 +136,7 @@
  },
  "v1-21": {
   "clip": "guide-live-check",
-  "from": "click-1",
+  "from": 5.3,
   "zoom": "result"
  },
  "v1-22": {

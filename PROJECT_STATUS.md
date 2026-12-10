@@ -227,7 +227,26 @@ Findings:
   received the bulk rows (engine behaviour, say so in narration rather than "Priya for Payments").
 - Ticket panel is opened from the issue's "View app actions" button (new issue view), not shown by default.
 
-Next action: finish the fix-it takes (execute → handover/runbook → verdict: automation sample export, checklist,
-coverage attestations → READY → LEOPS-9 Done), then `npx tsx record/encode.ts <scenes>` once Plainsight's render is
-done, write `video/edit/shots/v1.json` + `v2.json`, fix v1-09/v1-18 narration to the takes, Kokoro voice, render V1
-then V2, thumbnail, evidence screenshots, README hero/videos/screenshots, VIDEOS.md, readiness report to the human.
+More done (same evening): execute (46 of 48 "moved and checked"; 2 × "Add space admin" failed with the by-hand
+instruction), handover (runbook published to LEDEMO), verdict (sample export 5 rules / 4 name Maya → re-export fixed;
+checklist N/A "Demo: Maya is not really leaving"; coverage attested "Demo hidden page: covered by the live check (30 of
+30)"; Re-check → NOT READY, 1 item: Loose Ends Demo locks), remove-demo-hover. Evidence screenshots in
+`docs/evidence/` (12), thumbnail `docs/images/video-thumbnail.jpg`, README hero + Try it + Screenshots,
+`docs/submission/VIDEOS.md`, shot lists `video/edit/shots/v1.json` + `v2.json`, narration fixed to the takes
+(v1-07/09/11/12/17/18/22, v2-06/21). Gates green (157 tests, lint, typecheck, bench, holdout gate). Local commits
+b59eccb, 608e7fc, a9c3176 (+ the three cleanup commits) **not pushed**. Clips encoding + Kokoro voice running.
+
+**Blocked on the human (Claude's session may not do these):**
+- [!] Add **Priya Shah as space admin** of LEDEMO and SD (Confluence → space → Space settings → Permissions). Then
+  Claude records `ready` (Retry failed → Re-check → READY) and `gate-ready` (LEOPS-9 → Done), which v1-17 and v2-20 use.
+- [!] `git push` (6 local commits) and, before submission, making the repo public (privacy/support URLs need it).
+
+- [ ] Fresh-install check from the install link on a site without Loose Ends (JUDGES.md 3-minute path), then log it
+  in VERIFY-LOG. So far the link has only been opened (app page loads); it was not used to install anywhere.
+- Note: the earlier session's architecture generator script (scratchpad) is gone; `docs/architecture.drawio.svg`
+  embeds its draw.io source, so edit it in draw.io instead.
+
+Next action (Claude): after the space-admin step → `LE_SCENE_LIMIT_S=900 npx tsx record/run.ts ready gate-ready` →
+`npx tsx edit/build.ts v1` / `v2` → render V1 then V2 (one at a time, check no Plainsight render runs) → watch,
+fix, fill lengths in VIDEOS.md → commit. Optional: MCP from the production install (admin enables tools), ElevenLabs
+re-voice of V1.
