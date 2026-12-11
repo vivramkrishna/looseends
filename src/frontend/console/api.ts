@@ -46,7 +46,7 @@ export interface CaseView {
 }
 
 export interface GraphTest { ok: boolean; at: string; detail: string }
-export interface InitData { me: string; settings: Settings; seed?: SeedState; seedComplete: boolean; seedCaseId?: string; graphTest?: GraphTest; sweepRan?: boolean; guide?: { steps: GuideStep[]; prompt: string; ticketKey?: string } }
+export interface InitData { me: string; settings: Settings; seed?: SeedState; seedComplete: boolean; seedCaseId?: string; graphTest?: GraphTest; sweepRan?: boolean; guide?: { steps: GuideStep[]; prompt: string; ticketKey?: string; gateOn?: boolean } }
 export interface LiveCheck { rows: Array<Expected & { found: boolean; moved: boolean }>; extra: Array<{ surface: SurfaceId; id: string; title: string; mode: string }>; foundCount: number; movedCount: number; expectedCount: number; coverage: Coverage[] }
 
 export const api = {
@@ -88,6 +88,7 @@ export const api = {
   seedStep: () => call<{ seed: SeedState; caseId?: string }>('seed.step'),
   seedRemove: () => call<{ done: boolean; log: string[] }>('seed.remove'),
   seedCheck: () => call<LiveCheck>('seed.check'),
+  addGate: () => call<{ result: 'added' | 'present'; workflow: string; transitions: string[] }>('guide.addGate'),
 };
 
 /** Run a step call until it reports done, waiting briefly when another tab holds the lock. */

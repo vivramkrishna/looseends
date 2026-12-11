@@ -47,4 +47,11 @@ describe('judge guide', () => {
     expect(guideComplete(g)).toBe(true);
     expect(guideComplete(judgeGuide(f))).toBe(false);
   });
+  it('step 3 offers to add the gate until it is on the workflow, then says it is there', () => {
+    const f = { seedComplete: true, demoScanned: true, leaverName: 'Maya Patel', ticketKey: 'LEOPS-9' };
+    expect(judgeGuide(f)[2]!.detail).toMatch(/Add the gate for me/);
+    const on = judgeGuide({ ...f, gateOnWorkflow: { at: 'x', workflow: 'LEOPS workflow' } })[2]!.detail;
+    expect(on).toMatch(/gate is on "LEOPS workflow"/);
+    expect(on).not.toMatch(/Add the gate for me/);
+  });
 });

@@ -13,7 +13,8 @@ import { caseService, UserError } from '../service';
 import { userAri } from '../twg/client';
 import { PERSISTED_QUERIES } from '../twg/queries';
 import { startSweep, SWEEP_LAST, SWEEP_STATE, type SweepState, sweepStep } from '../sweep';
-import { GUIDE_CHECK, GUIDE_GATE, GUIDE_ROVO, type GuideFacts, judgeGuide, rovoPrompt } from '../guide';
+import { GUIDE_CHECK, GUIDE_GATE, GUIDE_GATE_ON, GUIDE_ROVO, type GuideFacts, judgeGuide, rovoPrompt } from '../guide';
+import { ensureDemoGate, gateAri, GateSetupError } from '../gate-setup';
 
 const isAdmin = cachedChecker(async () => {
   const res = await api.asUser().requestJira(route`/rest/api/3/mypermissions?permissions=ADMINISTER`);
@@ -75,9 +76,12 @@ async function guideFor(seed: SeedState | undefined) {
     repo.getKv<GuideFacts['gate']>(GUIDE_GATE), repo.getKv<GuideFacts['rovo']>(GUIDE_ROVO), repo.getKv<GuideFacts['check']>(GUIDE_CHECK),
   ]);
   if (gate && gate.key === facts.ticketKey) facts.gate = gate;
+  // Only for the demo project it was added to: a reload makes a new project with a new workflow.
+  const on = await repo.getKv<{ at: string; workflow: string; projectId: string }>(GUIDE_GATE_ON);
+  if (on && on.projectId === seed?.projectId) facts.gateOnWorkflow = { at: on.at, workflow: on.workflow };
   if (rovo) facts.rovo = rovo;
   if (check) facts.check = check;
-  return { steps: judgeGuide(facts), prompt: rovoPrompt(facts.leaverName), ...(facts.ticketKey ? { ticketKey: facts.ticketKey } : {}) };
+  return { steps: judgeGuide(facts), prompt: rovoPrompt(facts.leaverName), ...(facts.ticketKey ? { ticketKey: facts.ticketKey } : {}), gateOn: !!facts.gateOnWorkflow };
 }
 
 def('app.init', async (_p, svc, ctx) => {
@@ -257,9 +261,27 @@ def('seed.remove', async (_p, svc) => {
       await svc.deleteCase(caseId).catch(() => undefined);
       await repo.deleteKv('seed:case');
     }
+    await repo.deleteKv(GUIDE_GATE_ON);
     await svc.audit('seed.remove', caseId, { log: r.log.slice(0, 20) });
   }
   return r;
+});
+
+/** Judge guide step 3: put the gate on the demo project's workflow (never a workflow other projects use). */
+def('guide.addGate', async (_p, svc, ctx) => {
+  const seed = await repo.getKv<SeedState>(SEED_KEY);
+  if (!seed?.done || !seed.projectId) throw new UserError('Load the demo data first.');
+  const ari = gateAri(ctx.localId);
+  if (!ari) throw new UserError('Could not tell which Loose Ends install this is. Add the gate in the workflow editor.');
+  try {
+    const r = await ensureDemoGate(http, seed.projectId, ari);
+    await repo.setKv(GUIDE_GATE_ON, { at: new Date().toISOString(), workflow: r.workflow, projectId: seed.projectId });
+    await svc.audit('guide.gate', undefined, { result: r.result, workflow: r.workflow, transitions: r.transitions });
+    return r;
+  } catch (e) {
+    if (e instanceof GateSetupError) throw new UserError(e.message);
+    throw e;
+  }
 });
 
 /** Live check: expected demo findings vs what the demo case's last scan found. */

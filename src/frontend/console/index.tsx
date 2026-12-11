@@ -152,7 +152,14 @@ function FirstRun({ init, cases, reloadInit, openCase }: { init: InitData; cases
       return <Button appearance="primary" isDisabled={!!busy} onClick={() => run('Loading demo data', async () => { const id = await loadDemo((l) => setBusy(`Loading demo data: ${l[l.length - 1] ?? ''}`)); if (id) openCase(id); })}>Load demo data</Button>;
     }
     if (key === 'case' && init.seedCaseId) return <Button appearance={state === 'next' ? 'primary' : 'default'} onClick={() => openCase(init.seedCaseId!)}>Open demo case</Button>;
-    if (key === 'gate' && g?.ticketKey) return <Button appearance={state === 'next' ? 'primary' : 'default'} onClick={() => { void router.open(`/browse/${g.ticketKey}`); }}>{`Open ${g.ticketKey}`}</Button>;
+    if (key === 'gate' && g?.ticketKey) {
+      return (
+        <Inline space="space.100">
+          <Button appearance={state === 'next' ? 'primary' : 'default'} onClick={() => { void router.open(`/browse/${g.ticketKey}`); }}>{`Open ${g.ticketKey}`}</Button>
+          {state !== 'done' && !g.gateOn && <Button isDisabled={!!busy} onClick={() => run('Adding the gate to the demo workflow', async () => { await api.addGate(); })}>Add the gate for me</Button>}
+        </Inline>
+      );
+    }
     if (key === 'check' && init.seedCaseId) return <Button appearance={state === 'next' ? 'primary' : 'default'} isDisabled={!!busy} onClick={() => run('Running the live check', async () => { await api.seedCheck(); })}>Run live check</Button>;
     return null;
   };

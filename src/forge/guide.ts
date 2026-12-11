@@ -6,6 +6,8 @@ import { PRODUCT_NAME } from '../shared/brand';
 export const GUIDE_GATE = 'guide:gate';
 export const GUIDE_ROVO = 'guide:rovo';
 export const GUIDE_CHECK = 'guide:check';
+/** Set when "Add the gate for me" put the validator on the demo workflow (or found it there). */
+export const GUIDE_GATE_ON = 'guide:gate-on';
 
 export interface GuideFacts {
   seedComplete: boolean;
@@ -13,6 +15,7 @@ export interface GuideFacts {
   leaverName?: string;
   ticketKey?: string;
   gate?: { at: string; key: string; blocked: boolean };
+  gateOnWorkflow?: { at: string; workflow: string };
   rovo?: { at: string };
   check?: { at: string; found: number; expected: number };
 }
@@ -39,7 +42,9 @@ export function judgeGuide(f: GuideFacts): GuideStep[] {
     {
       key: 'gate', done: !!f.gate?.blocked,
       title: `Try to close ${ticket}`,
-      detail: `Move the ticket to Done. ${PRODUCT_NAME} blocks it while ${who} still holds things that would break. If it moves, the gate is not on the workflow yet: project settings → Workflows → Done transition → Validate details → add "${PRODUCT_NAME} - offboarding is ready", then try again.`,
+      detail: f.gateOnWorkflow
+        ? `The gate is on "${f.gateOnWorkflow.workflow}". Move the ticket to Done: ${PRODUCT_NAME} blocks it while ${who} still holds things that would break.`
+        : `Move the ticket to Done. ${PRODUCT_NAME} blocks it while ${who} still holds things that would break. If it moves, the gate is not on the workflow yet: press Add the gate for me (it changes only the demo project's own workflow), or add "${PRODUCT_NAME} - offboarding is ready" under project settings → Workflows → Done transition → Validate details.`,
     },
     {
       key: 'rovo', done: !!f.rovo, optional: true,
