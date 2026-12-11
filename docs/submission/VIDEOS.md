@@ -1,7 +1,8 @@
 # Loose Ends videos
 
-V1 is the Codegeist submission video. V2 follows the judge path step by step. Both were recorded live on the demo site
-`northwind-ops` with the **production** install (10 Dec 2026, [VERIFY-LOG](../VERIFY-LOG.md) "Recording-site reset,
+V1 is the Codegeist submission video. V2 follows the judge path step by step. V3 covers every feature, one chapter
+each. All three were recorded live on the demo site
+`northwind-ops` with the **production** install (10–11 Dec 2026, [VERIFY-LOG](../VERIFY-LOG.md) "Recording-site reset,
 sharing, V2 takes") and edited with the pipeline in [`video/`](../../video/): Playwright over Chrome DevTools for the
 takes, Kokoro (local) for the narration voice, Remotion for the cut, burned-in captions plus an `.srt`.
 
@@ -13,7 +14,7 @@ Rovo chat is not available on free developer sites, so the Rovo step is a card.
 
 | | |
 |---|---|
-| **V1 · Loose Ends in under 4 minutes** | _length after render_ (Codegeist limit: under 5:00) |
+| **V1 · Loose Ends in 4 minutes** | 4:06 (Codegeist limit: under 5:00) |
 | YouTube | _coming soon_ |
 | Thumbnail | [`docs/images/video-thumbnail.jpg`](../images/video-thumbnail.jpg): background [`docs/images/hero.jpg`](../images/hero.jpg) was generated with ChatGPT (no text or logos in it); the title is set by `video/remotion/Thumbnail.tsx` |
 | Script | [`video/scripts/v1-submission.md`](../../video/scripts/v1-submission.md) |
@@ -25,11 +26,12 @@ evidence → plan, dry run, execute with read-back → automation from an export
 refusing "Done" and a forged verdict → READY and the ticket closing → MCP → architecture → the holdout benchmark and the
 live check (30 of 30) → limits.
 
-## Supporting video
+## Supporting videos
 
 | Video | Length | For | Script | YouTube |
 |---|---|---|---|---|
 | V2 · Judge walkthrough | _after render_ | Judges following [JUDGES.md](../JUDGES.md) | [v2-judge-walkthrough.md](../../video/scripts/v2-judge-walkthrough.md) | _coming soon_ |
+| V3 · Complete feature guide | _after render_ | Admins evaluating Loose Ends; judges who want depth (14 chapters: start a case, scan and coverage, impact, successors, plan and execute, automation and verdict, runbook, the gate, ticket panel and agents, orphan sweep, team continuity, settings and audit, how it is built) | [v3-feature-guide.md](../../video/scripts/v3-feature-guide.md) | _coming soon_ |
 
 Upload V1 as **public** (Codegeist rule); V2 can be public or unlisted. Upload each `.srt` as English captions.
 
@@ -45,4 +47,5 @@ npx remotion render remotion/index.ts V1 out/v1.mp4 --concurrency=2
 npx remotion still remotion/index.ts Thumbnail out/thumbnail.png
 ```
 
-Scenes live in `video/record/scenes/app.ts`; shots per scene in `video/edit/shots/v1.json` and `v2.json`.
+Scenes live in `video/record/scenes/app.ts`; shots per scene in `video/edit/shots/v1.json`, `v2.json` and `v3.json`.
+`edit/build.ts v3` also writes `out/v3-chapters.txt` for the YouTube description.

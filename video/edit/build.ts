@@ -141,7 +141,7 @@ function main(video: string) {
 }
 
 function scriptName(video: string) {
-  const names: Record<string, string> = { v1: 'v1-submission.md', v2: 'v2-judge-walkthrough.md' };
+  const names: Record<string, string> = { v1: 'v1-submission.md', v2: 'v2-judge-walkthrough.md', v3: 'v3-feature-guide.md' };
   return names[video]!;
 }
 

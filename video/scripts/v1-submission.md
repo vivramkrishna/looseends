@@ -1,4 +1,4 @@
-# V1 · Loose Ends in under 4 minutes (target 3:40; Codegeist limit: under 5:00)
+# V1 · Loose Ends in 4 minutes (cut: 4:06; Codegeist limit: under 5:00)
 
 Audience: Codegeist judges who have never seen the app. Job: the problem in 20 seconds, then one leaver from scan to a
 gate that opens only when nothing is left, then why it can be trusted. Public on YouTube.

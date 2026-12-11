@@ -53,7 +53,7 @@ blocking was open, **600 of 600** scenarios.
 | Technological implementation | Pure TypeScript engine with no I/O, resumable 12 s scan steps, read-back executor with undo, hash-chained audit, 166 tests, a frozen holdout with a release gate, CI on every push |
 | Design | "Try Loose Ends in 3 minutes" card in the app; one-click demo data; a case reads Scan → Impact → Successors → Approve → Dry run → Execute → Handover → Verdict; every row says why |
 | Potential impact | Atlassian's own tracker: AX-1166 (484 votes), ACCESS-720 (214); on the demo, 36 things would break, lock or go dark for one person, and the live check finds 30 of 30 planted problems |
-| Innovation | Other Codegeist 2026 entries we found (public GitHub scan, 8 Dec) cover work-item handover, bus factor and shift handovers; none checks the admin config that breaks (filter owners, automation actor, page restrictions) or gates the offboarding ticket |
+| Innovation | The other Codegeist 2026 handover entries cover knowledge silos, cover plans and shift handovers; the closest Marketplace app (Leaver Guard) is Jira-only. None checks Confluence locks, automation that runs as the person, or gates the offboarding ticket ([COMPETITORS.md](docs/COMPETITORS.md)) |
 | Presentation | A 4-minute video that shows the break, the fix and the gate on a real site, plus a judge walkthrough with the same steps as the app's card |
 
 ### Bonus prizes
@@ -237,6 +237,7 @@ Logs: [DECISIONS](docs/DECISIONS.md) · [FAILURES](docs/FAILURES.md) · [VERIFY-
 - [BENCHMARK.md](docs/BENCHMARK.md) and [FAILURES.md](docs/FAILURES.md)
 - [VERIFY-LOG.md](docs/VERIFY-LOG.md): every live check, with date, site and result (failures included)
 - [DECISIONS.md](docs/DECISIONS.md): every design decision and why
+- [COMPETITORS.md](docs/COMPETITORS.md): other entries and Marketplace apps, and what differs
 - [THREAT-MODEL.md](docs/THREAT-MODEL.md) and [PRIVACY.md](docs/PRIVACY.md)
 - [MANUAL-TESTS.md](docs/MANUAL-TESTS.md): the live test checklist
 - [submission/DEVPOST.md](docs/submission/DEVPOST.md) and [submission/MARKETPLACE.md](docs/submission/MARKETPLACE.md): submission and listing drafts

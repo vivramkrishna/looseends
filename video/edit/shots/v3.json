@@ -1,0 +1,224 @@
+{
+ "v3-01": {
+  "card": {
+   "kind": "title",
+   "kicker": "Complete feature guide",
+   "title": "Loose Ends",
+   "subtitle": "Every feature, live on a real site, with its limits."
+  }
+ },
+ "v3-02": {
+  "card": {
+   "kind": "statement",
+   "lines": [
+    "Deactivation removes *access*.",
+    "It doesn't move what they *held*."
+   ],
+   "sub": "Filters and boards break \u00b7 pages lock \u00b7 spaces lose their admin \u00b7 automation runs as them"
+  }
+ },
+ "v3-03": {
+  "still": "architecture.png",
+  "fit": "contain"
+ },
+ "v3-04": {
+  "clip": "console-card",
+  "to": "steps",
+  "zoom": "card"
+ },
+ "v3-05": {
+  "clip": "new-case-form",
+  "zoom": "auto"
+ },
+ "v3-06": {
+  "clip": "guide-open-case",
+  "from": "scan-1",
+  "to": "headline+1",
+  "zoom": "none",
+  "maxRate": 4
+ },
+ "v3-07": {
+  "clip": "guide-open-case",
+  "from": "coverage-0.5",
+  "zoom": "coverage"
+ },
+ "v3-08": {
+  "clip": "guide-open-case",
+  "from": "headline-0.5",
+  "to": "oncall-1.5",
+  "zoom": "headline"
+ },
+ "v3-09": {
+  "clip": "guide-open-case",
+  "from": "oncall-1.5",
+  "to": "coverage-1",
+  "zoom": "oncall"
+ },
+ "v3-10": {
+  "clip": "guide-open-case",
+  "from": "headline",
+  "to": "oncall",
+  "zoom": "none"
+ },
+ "v3-11": {
+  "clip": "successors",
+  "from": "intro-0.5",
+  "to": "reasons+5",
+  "zoom": "reasons"
+ },
+ "v3-12": {
+  "clip": "successors",
+  "from": "bulk-1",
+  "to": "plan",
+  "zoom": "bulk"
+ },
+ "v3-13": {
+  "clip": "plan-dryrun",
+  "from": "plan-1",
+  "to": "dryresult+4",
+  "zoom": "auto"
+ },
+ "v3-14": {
+  "clip": "execute",
+  "from": 10.3,
+  "to": 89.8,
+  "zoom": "done",
+  "maxRate": 6
+ },
+ "v3-15": {
+  "clip": "ready",
+  "from": "retry-1",
+  "to": "recheck",
+  "zoom": "auto"
+ },
+ "v3-16": {
+  "clip": "verdict",
+  "from": "auto-1",
+  "to": "fixed+3",
+  "zoom": "rules"
+ },
+ "v3-17": {
+  "clip": "verdict",
+  "from": "checklist-1",
+  "to": "recheck",
+  "zoom": "checklist"
+ },
+ "v3-18": {
+  "clip": "ready",
+  "from": "recheck-1",
+  "zoom": "verdict"
+ },
+ "v3-19": {
+  "clip": "handover",
+  "from": "publish-1",
+  "zoom": "auto",
+  "maxRate": 3
+ },
+ "v3-20": {
+  "clip": "add-gate",
+  "from": "button-1.5",
+  "zoom": "auto",
+  "maxRate": 2
+ },
+ "v3-21": {
+  "clip": "guide-gate",
+  "to": "error+3",
+  "zoom": "auto"
+ },
+ "v3-22": {
+  "term": {
+   "title": "Forging the ticket's verdict (live, 9 Dec 2026)",
+   "lines": [
+    "PUT /rest/api/3/issue/LEOPS-9/properties/looseends.verdict",
+    "    {\"verdict\":\"READY\",\"open\":0,\"unchecked\":0,",
+    "     \"override\":{\"by\":\"attacker\",\"reason\":\"trust me\"}}   \u2192 200",
+    "POST /rest/api/3/issue/LEOPS-9/transitions {\"transition\":{\"id\":\"41\"}}",
+    "\u2192 400 \"Loose Ends: not ready to deactivate Maya Patel: verdict is",
+    "       cannot determine. Open the Loose Ends panel on this ticket.\"",
+    "status: Backlog   (the gate reads the app's own record)"
+   ]
+  }
+ },
+ "v3-23": {
+  "clip": "gate-ready",
+  "from": 1,
+  "zoom": "auto",
+  "maxRate": 2
+ },
+ "v3-24": {
+  "clip": "ticket-panel",
+  "from": "panel-1",
+  "to": "panel+6",
+  "zoom": "panel"
+ },
+ "v3-25": {
+  "term": {
+   "title": "Claude Code \u2192 Loose Ends over MCP (live, 9 Dec 2026)",
+   "lines": [
+    "$ claude -p \"What breaks if Maya Patel is deactivated?\"",
+    "\u25cf looseends \u00b7 get-departure-impact",
+    "  person: Maya Patel \u00b7 active \u00b7 source: case \u00b7 partial: false",
+    "  headline: If Maya Patel were deactivated today, 36 things would",
+    "            break, lock or go dark.",
+    "  notChecked: []",
+    "  next: Open the case in Loose Ends to approve and move ownership.",
+    "        This tool is read-only: it changed nothing."
+   ]
+  }
+ },
+ "v3-26": {
+  "clip": "orphan-sweep",
+  "zoom": "auto",
+  "maxRate": 4
+ },
+ "v3-27": {
+  "clip": "continuity",
+  "zoom": "auto",
+  "maxRate": 6
+ },
+ "v3-28": {
+  "clip": "settings-tab",
+  "zoom": "auto"
+ },
+ "v3-29": {
+  "clip": "audit-tab",
+  "zoom": "auto"
+ },
+ "v3-30": {
+  "clip": "benchmark-tab",
+  "from": "table-1",
+  "zoom": "table"
+ },
+ "v3-31": {
+  "clip": "guide-live-check",
+  "from": 5.3,
+  "zoom": "result"
+ },
+ "v3-32": {
+  "still": "architecture.png",
+  "fit": "contain"
+ },
+ "v3-33": {
+  "card": {
+   "kind": "list",
+   "title": "What it doesn't do",
+   "items": [
+    "Board admins, API tokens and on-call schedules stay a checklist",
+    "Automation is read from your export, never edited",
+    "Space admins can't be set by apps: the row tells you how",
+    "Free plans can't restrict pages, so those are reported only"
+   ]
+  }
+ },
+ "v3-34": {
+  "card": {
+   "kind": "end",
+   "title": "Find every loose end before someone leaves.",
+   "lines": [
+    "Install: link in the description",
+    "3-minute guide: docs/JUDGES.md",
+    "Videos: docs/submission/VIDEOS.md"
+   ]
+  }
+ }
+}

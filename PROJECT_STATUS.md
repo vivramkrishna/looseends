@@ -250,3 +250,28 @@ use `pgrep -f "bin/[r]emotion render"`.
 Next action: when out/v1.mp4 and out/v2.mp4 exist → check frames (contact sheet), fix, fill lengths in
 docs/submission/VIDEOS.md → commit + push. Upload to YouTube (V1 public) needs the user's account; then put the links
 in VIDEOS.md, README and DEVPOST.md. Before submitting: make the GitHub repo public (privacy/support URLs).
+## 11 Dec 2026 (late morning): gate button live, draw.io diagram, README parity, V3 started
+
+Done and pushed (8d5b8ac, 8bbda0c, 7df147f, c05f49a, 4f6c491):
+- [x] **"Add the gate for me"** (judge guide step 3; `src/forge/gate-setup.ts`, resolver `guide.addGate`, D-070).
+  Deployed to production as **4.2.0** and checked live (VERIFY-LOG "Add the gate for me"): validator removed by
+  REST → button → validator back on Done only (workflow v5) → LEOPS-9 In Progress → Done allowed (case READY).
+  Not live-checked: the refusal for shared workflows (offline tests only). Evidence `docs/evidence/add-gate.png`.
+- [x] **Architecture diagram in draw.io**: source `docs/architecture.drawio`, `docs/architecture.drawio.svg` (diagram
+  embedded, editable), PNG in `docs/images/architecture.png` and `video/public/architecture.png` (video/public is
+  gitignored). Export: `drawio -x -f png -s 2 -b 24 -o out.png docs/architecture.drawio --no-sandbox --disable-gpu`; SVG with
+  `-f svg -e`. ARCHITECTURE.md now shows it (mermaid removed) and lists gate-setup.ts.
+- [x] **README** in Plainsight's shape: badges, video thumbnail, "What makes this different" (4), "How it meets the
+  judging criteria" + bonus table (Teamwork Graph, Agents, MCP), "Docs in this repo", "What's next". All numbers come from
+  BENCHMARK/VERIFY-LOG. JUDGES.md step 3 now says press the button first.
+- [x] **V1 rendered**: `video/out/v1.mp4` 4:06 (245.7 s), contact sheet checked, new diagram in it.
+- [x] V2 step 3 (v2-12) now shows the button (take `add-gate`, re-voiced); V2 re-render running (out/v2.mp4).
+- [x] **V3 feature guide**: script `video/scripts/v3-feature-guide.md` (14 chapters, 34 scenes), shots
+  `video/edit/shots/v3.json`, registered in Root.tsx/build.ts, Kokoro voice done (5.4 min narration).
+
+In progress / next:
+- [ ] Record the V3-only takes once no render runs: `cd video && LE_DEFER_ENCODE=1 npx tsx record/run.ts new-case-form
+  orphan-sweep continuity settings-tab audit-tab` → `npx tsx record/encode.ts <names>` → check markers vs v3.json
+  (settings markers are generated from labels) → `npx tsx edit/build.ts v3` → render V3 → contact sheet.
+- [ ] VIDEOS.md: fill lengths (V1 4:06; V2/V3 after render), add V3 with chapters (`out/v3-chapters.txt`).
+- [ ] YouTube upload (needs the user's YouTube sign-in) and Devpost; repo public (the user's call).
