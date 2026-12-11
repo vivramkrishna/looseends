@@ -1,14 +1,68 @@
 # Loose Ends
 
+**Find every loose end before someone leaves.**
+
+[![Atlassian Forge](https://img.shields.io/badge/Atlassian-Forge-0052CC)](https://developer.atlassian.com/platform/forge/)
+[![Jira](https://img.shields.io/badge/Jira-filters%20%C2%B7%20boards%20%C2%B7%20projects%20%C2%B7%20workflows-1868DB)](#what-it-does)
+[![Confluence](https://img.shields.io/badge/Confluence-pages%20%C2%B7%20restrictions%20%C2%B7%20spaces-1868DB)](#what-it-does)
+[![Teamwork Graph](https://img.shields.io/badge/Teamwork%20Graph-3%20persisted%20queries-6554C0)](#teamwork-graph)
+[![Rovo](https://img.shields.io/badge/Rovo-agent%20%2B%203%20actions-6554C0)](#what-it-does)
+[![MCP](https://img.shields.io/badge/MCP-3%20tools-6554C0)](#what-it-does)
+[![Runs on Atlassian](https://img.shields.io/badge/Runs%20on-Atlassian-36B37E)](#trust-and-safety)
+[![Tests](https://img.shields.io/badge/tests-166%20passing-36B37E)](#development)
+[![Holdout](https://img.shields.io/badge/holdout-544%2F544%20blocking%20found-36B37E)](docs/BENCHMARK.md)
+[![MIT](https://img.shields.io/badge/licence-MIT-lightgrey)](LICENSE)
+
+Codegeist 2026 entry · **Apps for Business Teams** · bonus prizes: Teamwork Graph, Agents, MCP · Devpost: _coming soon_
+
 [![Loose Ends: someone leaves, what breaks? Watch the videos](docs/images/video-thumbnail.jpg)](docs/submission/VIDEOS.md)
 
-**Find every loose end before someone leaves.**
+**[Watch the videos](docs/submission/VIDEOS.md)**: the submission video (the problem, how it breaks, the fix, how it is
+built) and a step-by-step judge walkthrough.
 
 > Deactivating someone removes their access. Nothing moves what they were holding.
 
 Loose Ends is an Atlassian Forge app for IT and People-Ops admins. Before a person's account is deactivated, it shows everything that will **break, lock or go dark** across Jira and Confluence: filters and the boards built on them, dashboards, project and component leads, open work, user fields and approvals that name them, pages only they can edit or see, spaces only they administer, and automation rules that run as them. It suggests a successor for each item from real collaboration (Teamwork Graph, with a labelled REST fallback), moves ownership in one approved, dry-run, read-back-verified batch, publishes a handover runbook, and gives a deterministic **READY / NOT READY / CANNOT DETERMINE** verdict that can gate the offboarding ticket.
 
-Built for Atlassian Codegeist 2026 (Apps for Business Teams).
+## What makes this different
+
+### 1. It finds what breaks, not just what is assigned
+Most handovers reassign open work items. Loose Ends reads 24 surfaces across Jira and Confluence: filters behind boards,
+dashboards, project and component leads, page restrictions only they hold, spaces they alone administer, automation that
+runs as them. On the frozen holdout, "assignee = leaver" finds **0 of 544** blocking objects; Loose Ends finds **544 of 544**
+([BENCHMARK](docs/BENCHMARK.md)).
+
+### 2. It fixes, then proves it
+Every change goes plan → approve → dry run → execute, and a row turns "moved and checked" only after a fresh read from
+Jira or Confluence. Undo works while the person is still active. On the demo site: 48 changes, all read back
+([VERIFY-LOG](docs/VERIFY-LOG.md)).
+
+### 3. The ticket can't close early
+A workflow validator refuses "Done" on the offboarding ticket until the case is READY. It decides from the app's own
+storage, so a hand-edited "READY" on the ticket is refused too (checked live). Judges can add it with one click.
+
+### 4. Honest about what it can't see
+Every surface reports complete, partial, denied or skipped. If a core surface couldn't be read, the verdict is
+CANNOT DETERMINE, never "nothing found". Verdict safety on the benchmark: READY never returned while something
+blocking was open, **600 of 600** scenarios.
+
+## How it meets the judging criteria
+
+| Criteria | Evidence |
+|---|---|
+| Technological implementation | Pure TypeScript engine with no I/O, resumable 12 s scan steps, read-back executor with undo, hash-chained audit, 166 tests, a frozen holdout with a release gate, CI on every push |
+| Design | "Try Loose Ends in 3 minutes" card in the app; one-click demo data; a case reads Scan → Impact → Successors → Approve → Dry run → Execute → Handover → Verdict; every row says why |
+| Potential impact | Atlassian's own tracker: AX-1166 (484 votes), ACCESS-720 (214); on the demo, 36 things would break, lock or go dark for one person, and the live check finds 30 of 30 planted problems |
+| Innovation | Other Codegeist 2026 entries we found (public GitHub scan, 8 Dec) cover work-item handover, bus factor and shift handovers; none checks the admin config that breaks (filter owners, automation actor, page restrictions) or gates the offboarding ticket |
+| Presentation | A 4-minute video that shows the break, the fix and the gate on a real site, plus a judge walkthrough with the same steps as the app's card |
+
+### Bonus prizes
+
+| Bonus | Evidence |
+|---|---|
+| Teamwork Graph | Three persisted Cypher queries (owned pages, co-authors, teammates); REST + graph lifts successors in the top 3 from 1,355 to 1,452 of 1,481 on the holdout ([BENCHMARK](docs/BENCHMARK.md)) |
+| Agents | `rovo:agent` with three read-only actions; checked live in Rovo chat ([VERIFY-LOG](docs/VERIFY-LOG.md)) |
+| MCP | The same three tools over `rovo:mcp`, plus `external/skill.md`; checked live from Claude Code on the development install ([VERIFY-LOG](docs/VERIFY-LOG.md)) |
 
 ## Try it
 
@@ -57,7 +111,7 @@ Admins work around it by hand: [update filter owners in bulk](https://support.at
 | **Handover** | Confluence runbook (what moved, kept, who to ask, what only they knew, what couldn't be checked), CSV of the plan and the audit, walkthrough tasks for knowledge only they hold. |
 | **Automation** | The admin's automation export is read in the browser; rules that run as, assign to, notify or name the person get exact fix steps. A re-export verifies the fixes. |
 | **Gate** | A workflow validator refuses "Deactivate"/"Done" on the offboarding ticket until the case is READY (or an admin overrides with a reason); a workflow condition can hide the transition instead. |
-| **Successors** | An *Incoming handovers* page shows each person what is planned for them; they accept, or decline with a reason that goes back to the admin. Optionally Execute waits for acceptance. |
+| **Incoming handovers** | An *Incoming handovers* page shows each person what is planned for them; they accept, or decline with a reason that goes back to the admin. Optionally Execute waits for acceptance. |
 | **Team view** | *Continuity*: for a project's people, what would break if any one of them left tomorrow (in-memory checks, nothing stored per person). *Role change*: a case limited to the projects and spaces someone moves away from, keeping their account. |
 | **Agents** | The Rovo actions are also an MCP server; `external/skill.md` tells an agent to check before deactivating anyone. |
 | **Tickets** | An offboarding ticket naming the person can open the case by itself (auto-start, off by default). Old cases are purged after the retention period. |
@@ -173,6 +227,27 @@ npm run bench:report   # rewrite docs/BENCHMARK.md and bench/results/latest.json
 CI (`.github/workflows/ci.yml`) runs the same checks with a read-only token and actions pinned to commit SHAs.
 
 Logs: [DECISIONS](docs/DECISIONS.md) · [FAILURES](docs/FAILURES.md) · [VERIFY-LOG](docs/VERIFY-LOG.md) · [MANUAL-TESTS](docs/MANUAL-TESTS.md).
+
+## Docs in this repo
+
+- [JUDGES.md](docs/JUDGES.md): the 3-minute path, with troubleshooting
+- [submission/VIDEOS.md](docs/submission/VIDEOS.md): the videos, scripts and how to rebuild them
+- [ARCHITECTURE.md](docs/ARCHITECTURE.md): modules, code layout, data flow
+- [SURFACES.md](docs/SURFACES.md): every surface, its break mode and how it is read
+- [BENCHMARK.md](docs/BENCHMARK.md) and [FAILURES.md](docs/FAILURES.md)
+- [VERIFY-LOG.md](docs/VERIFY-LOG.md): every live check, with date, site and result (failures included)
+- [DECISIONS.md](docs/DECISIONS.md): every design decision and why
+- [THREAT-MODEL.md](docs/THREAT-MODEL.md) and [PRIVACY.md](docs/PRIVACY.md)
+- [MANUAL-TESTS.md](docs/MANUAL-TESTS.md): the live test checklist
+- [submission/DEVPOST.md](docs/submission/DEVPOST.md) and [submission/MARKETPLACE.md](docs/submission/MARKETPLACE.md): submission and listing drafts
+
+## What's next
+
+1. Marketplace listing, as a separate app id so the shared install link keeps working
+2. Write handovers into the Teamwork Graph, so other agents can answer "who owns this now?"
+3. Read automation rules directly once Atlassian offers an API (today: from an export)
+4. Board administrators and on-call schedules as collectors when their APIs allow (today: checklist items)
+5. A benchmark built from real, anonymised org exports, not only our synthetic orgs
 
 ## License
 
