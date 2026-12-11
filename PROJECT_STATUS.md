@@ -236,21 +236,17 @@ checklist N/A "Demo: Maya is not really leaving"; coverage attested "Demo hidden
 (v1-07/09/11/12/17/18/22, v2-06/21). Gates green (157 tests, lint, typecheck, bench, holdout gate). Local commits
 b59eccb, 608e7fc, a9c3176 (+ the three cleanup commits) **not pushed**. Clips encoding + Kokoro voice running.
 
-**Blocked on the human (Claude's session may not do these):**
-- [!] Add **Priya Shah as space admin** of LEDEMO and SD (Confluence → space → Space settings → Permissions). Then
-  Claude records `ready` (Retry failed → Re-check → READY) and `gate-ready` (LEOPS-9 → Done), which v1-17 and v2-20 use.
-- [!] `git push` (6 local commits) and, before submission, making the repo public (privacy/support URLs need it).
+11 Dec 2026: Claude did the former human steps at the user's request: `git push` (works) and Priya Shah as space
+admin of LEDEMO and SD through the Confluence UI (works). Recorded `ready` (Retry failed → both rows moved and checked →
+Re-check → READY: 48 moved and checked, 3 not needed) and `gate-ready` (LEOPS-9 → Done allowed). Logged in VERIFY-LOG
+"READY and the gate opening". Evidence verdict-ready.png, gate-done.png. Timelines: V1 4.09 min, V2 3.30 min, no
+missing takes. Pushed be3779d. The demo case on northwind is now closed READY (reload demo data to show the block).
 
-- [ ] Fresh-install check from the install link on a site without Loose Ends (JUDGES.md 3-minute path), then log it
-  in VERIFY-LOG. So far the link has only been opened (app page loads); it was not used to install anywhere.
-- Note: the earlier session's architecture generator script (scratchpad) is gone; `docs/architecture.drawio.svg`
-  embeds its draw.io source, so edit it in draw.io instead.
+Render: the first V1 render died while a Redline render ran at the same time (machine out of memory, swap full).
+A queued job renders V1 then V2 once no other `bin/remotion render` runs; logs in the session scratchpad.
+Pitfall: a wait loop using `ps aux | grep -c '[r]emotion render'` matches its own bash command line and waits forever;
+use `pgrep -f "bin/[r]emotion render"`.
 
-State 21:00: Kokoro voice done (V1 3.73 min, V2 2.90 min narration); timelines build (V1 4.06 min, V2 3.22 min;
-only `gate-ready` missing). Clip encoding paused itself while Plainsight renders (2 of 17 clips encoded; the loop
-resumes on its own; if it was killed, rerun `npx tsx record/encode.ts <scene>` for each folder left in raw/frames).
-
-Next action (Claude): after the space-admin step → `LE_SCENE_LIMIT_S=900 npx tsx record/run.ts ready gate-ready` →
-`npx tsx edit/build.ts v1` / `v2` → render V1 then V2 (one at a time, check no Plainsight render runs) → watch,
-fix, fill lengths in VIDEOS.md → commit. Optional: MCP from the production install (admin enables tools), ElevenLabs
-re-voice of V1.
+Next action: when out/v1.mp4 and out/v2.mp4 exist → check frames (contact sheet), fix, fill lengths in
+docs/submission/VIDEOS.md → commit + push. Upload to YouTube (V1 public) needs the user's account; then put the links
+in VIDEOS.md, README and DEVPOST.md. Before submitting: make the GitHub repo public (privacy/support URLs).
