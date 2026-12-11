@@ -33,7 +33,7 @@ All taken from the production install on the demo site, 10 Dec 2026 ([VERIFY-LOG
 
 More: [ticket panel](docs/evidence/ticket-panel.png) · [coverage](docs/evidence/coverage.png) ·
 [dry run](docs/evidence/dry-run.png) · [automation](docs/evidence/automation.png) · [runbook](docs/evidence/runbook.png) ·
-[validator](docs/evidence/gate-validator.png) · [benchmark](docs/evidence/benchmark.png) · [judge guide](docs/evidence/judge-guide.png)
+[validator](docs/evidence/gate-validator.png) · [READY verdict](docs/evidence/verdict-ready.png) · [gate opens: Done](docs/evidence/gate-done.png) · [benchmark](docs/evidence/benchmark.png) · [judge guide](docs/evidence/judge-guide.png)
 
 ## Why
 

@@ -27,7 +27,7 @@ Columns as in V1.
 | v2-17 | Thirty of thirty planted problems found, on your own site. | rec:guide-live-check (result) | 30 of 30 | result | 6 |
 | v2-18 | With five more minutes: Successors to pick who takes over, a dry run, then Execute. Rows turn "moved and checked" only after a fresh read. Undo puts everything back. | rec:more-fix-it (successors → dry run → execute) | More to try · Fix it | rows | 14 |
 | v2-19 | The verdict step checks automation from a sample export, and Handover publishes the runbook to Confluence. | rec:more-automation-handover | Automation · Handover | — | 9 |
-| v2-20 | Once nothing is left, the verdict is READY and LEOPS-9 can move to Done. | rec:more-ready (verdict READY, Done allowed) | READY → allowed | verdict | 7 |
+| v2-20 | Once nothing is left, the verdict is READY and LEOPS-9 can move to Done. | rec:gate-ready (panel READY, status → Done) | READY → allowed | verdict | 7 |
 | v2-21 | When you're done, Remove demo data, at the bottom of the Cases tab, cleans up. | rec:settings-remove-demo (hover only, no click) | Remove demo data | button | 6 |
 | v2-22 | That's the whole path. If something doesn't match, the troubleshooting notes in JUDGES dot md cover the usual causes. | card:end (install link · JUDGES.md · repo) | — | — | 7 |
 

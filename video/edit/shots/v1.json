@@ -108,7 +108,9 @@
  },
  "v1-17": {
   "clip": "gate-ready",
-  "zoom": "auto"
+  "from": 1,
+  "zoom": "auto",
+  "maxRate": 2
  },
  "v1-18": {
   "term": {

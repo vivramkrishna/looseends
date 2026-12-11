@@ -122,7 +122,9 @@
  },
  "v2-20": {
   "clip": "gate-ready",
-  "zoom": "auto"
+  "from": 1,
+  "zoom": "auto",
+  "maxRate": 2
  },
  "v2-21": {
   "clip": "remove-demo-hover",

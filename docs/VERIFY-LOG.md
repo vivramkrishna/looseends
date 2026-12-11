@@ -327,3 +327,16 @@ Site `northwind-ops.atlassian.net`: free Cloud Developer Bundle (Jira, Confluenc
   rows (C1–C3: one page found by the graph is restricted from the admin) attested "Demo hidden page: covered by the
   live check (30 of 30)". Re-check now → **NOT READY: 1 item(s) still break… Loose Ends Demo: locks (high)** (the
   space-admin row above).
+
+## READY and the gate opening (11 Dec 2026, northwind-ops, production 4.1.0)
+
+- Human-side step (done by Claude in the browser at the user's request): Confluence → Loose Ends Demo and Software
+  Development → Space settings → Users → Add people → Priya Shah, role Admin → Save → "Access added" in both.
+- **PASS:** Execute step → Retry failed → the two "Add space admin" rows now read **moved and checked** (the read-back
+  finds Priya as admin). Verdict → Re-check now → **READY: 48 moved and checked, 0 kept as is, 3 not needed.**
+  (21 of 24 surfaces scanned completely; the 3 partial ones were attested on 10 Dec.)
+- **PASS:** LEOPS-9 ticket panel: "Maya Patel READY · 20 flagged · nothing blocks deactivation · 48 moved and checked".
+  Change status → Done → status **Done**, no "Transition failed" (the same validator blocked it on 10 Dec).
+- Evidence: `docs/evidence/verdict-ready.png`, `docs/evidence/gate-done.png`. Recorded as the `ready` and `gate-ready`
+  takes for V1 scene 17 / V2 scene 20.
+- Note: the demo case is now closed READY. To show the blocked gate again, Remove demo data then Load demo data.
