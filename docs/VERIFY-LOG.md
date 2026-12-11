@@ -340,3 +340,16 @@ Site `northwind-ops.atlassian.net`: free Cloud Developer Bundle (Jira, Confluenc
 - Evidence: `docs/evidence/verdict-ready.png`, `docs/evidence/gate-done.png`. Recorded as the `ready` and `gate-ready`
   takes for V1 scene 17 / V2 scene 20.
 - Note: the demo case is now closed READY. To show the blocked gate again, Remove demo data then Load demo data.
+
+## "Add the gate for me" (11 Dec 2026, northwind-ops, production 4.2.0)
+
+- Set-up: removed the Loose Ends validator from the Done transition of "Software Simplified Workflow for Project LEOPS
+  (1)" through `POST /rest/api/3/workflows/update` (as Maya, the site admin), so the workflow had no gate.
+- **PASS:** Console → Cases → "Try Loose Ends in 3 minutes" step 3 → **Add the gate for me** → the step reads
+  *The gate is on "Software Simplified Workflow for Project LEOPS (1)"*. A fresh read of the workflow (version 5) shows
+  `forge:expression-validator` with key `…/4362ab76-…/static/looseends-ready-gate` on **Done** only; the other
+  transitions are unchanged. Recorded as the `add-gate` take.
+- **PASS:** the re-added gate evaluates: LEOPS-9 → In Progress (204) → Done (204) with the case READY.
+- Not checked live: the refusal when the workflow scheme serves other projects or another scheme uses the workflow
+  (only offline tests; northwind has no shared demo workflow). The blocked case was last checked live on 10 Dec with the
+  same validator.

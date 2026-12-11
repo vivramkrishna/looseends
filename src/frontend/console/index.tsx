@@ -156,7 +156,7 @@ function FirstRun({ init, cases, reloadInit, openCase }: { init: InitData; cases
       return (
         <Inline space="space.100">
           <Button appearance={state === 'next' ? 'primary' : 'default'} onClick={() => { void router.open(`/browse/${g.ticketKey}`); }}>{`Open ${g.ticketKey}`}</Button>
-          {state !== 'done' && !g.gateOn && <Button isDisabled={!!busy} onClick={() => run('Adding the gate to the demo workflow', async () => { await api.addGate(); })}>Add the gate for me</Button>}
+          {!g.gateOn && <Button isDisabled={!!busy} onClick={() => run('Adding the gate to the demo workflow', async () => { await api.addGate(); })}>Add the gate for me</Button>}
         </Inline>
       );
     }
