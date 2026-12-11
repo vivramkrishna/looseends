@@ -6,10 +6,10 @@ import { join } from 'node:path';
 import { emulate, launch } from './browser';
 import { prepare, RAW, Rec } from './kit';
 import { openPage } from './scenes/common';
-import { app, fixIt } from './scenes/app';
+import { app, features, fixIt } from './scenes/app';
 
 const LIMIT_S = Number(process.env.LE_SCENE_LIMIT_S ?? 300);
-const ALL = { ...app, ...fixIt };
+const ALL = { ...app, ...fixIt, ...features };
 const want = process.argv.slice(2);
 if (!want.length) {
   console.log(Object.keys(ALL).join('\n'));

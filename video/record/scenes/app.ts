@@ -583,3 +583,125 @@ export const fixIt: Record<string, Scene> = {
     },
   },
 };
+
+/** V3 (feature guide): the tabs and features the other videos don't show. */
+export const features: Record<string, Scene> = {
+  'add-gate': {
+    url: CONSOLE,
+    run: async (rec) => {
+      const page = rec.page;
+      await consoleReady(page);
+      const btn = page.getByRole('button', { name: 'Add the gate for me' });
+      await rec.focus(btn, 'step 3', true);
+      rec.mark('button', await rec.box(btn));
+      await rec.hold(2000);
+      await rec.click(btn, 'Add the gate for me', { hold: 500 });
+      await rec.park();
+      const on = page.getByText(/^The gate is on "/);
+      await until(on, 60000);
+      rec.mark('on', await rec.box(on).catch(() => undefined));
+      await rec.hold(4000);
+      return await on.innerText().catch(() => (page.getByText(/won't change it|Load the demo|Something went wrong/).first().innerText().catch(() => '?')));
+    },
+  },
+  'orphan-sweep': {
+    url: CONSOLE,
+    run: async (rec) => {
+      const page = rec.page;
+      await consoleReady(page);
+      await openTab(rec, 'Orphan sweep');
+      rec.mark('tab');
+      const run = page.getByRole('button', { name: 'Run sweep now' });
+      await rec.click(run, 'Run sweep now', { hold: 1000 });
+      await rec.park();
+      for (let i = 0; i < 5 && (await run.isEnabled().catch(() => true)); i++) await page.waitForTimeout(500);
+      for (let i = 0; i < 300 && !(await run.isEnabled().catch(() => false)); i++) await page.waitForTimeout(1000);
+      await page.waitForTimeout(1500);
+      const result = page.getByText(/object\(s\) owned by/).first();
+      rec.mark('result', await rec.box(result).catch(() => undefined));
+      await rec.hold(5000);
+      return await result.innerText().catch(() => '?');
+    },
+  },
+  continuity: {
+    url: CONSOLE,
+    run: async (rec) => {
+      const page = rec.page;
+      await consoleReady(page);
+      await openTab(rec, 'Continuity');
+      const key = page.getByPlaceholder('Project key, e.g. OPS');
+      await rec.click(key, 'project key', { hold: 300 });
+      await rec.type(key, 'LEOPS');
+      const check = page.getByRole('button', { name: 'Check the team' });
+      await rec.click(check, 'Check the team', { hold: 1000 });
+      await rec.park();
+      await until(page.getByRole('button', { name: 'Check the team' }), 400000);
+      await page.waitForTimeout(1500);
+      const head = page.getByText(/people checked/).first();
+      rec.mark('result', await rec.box(head).catch(() => undefined));
+      await rec.hold(3000);
+      const table = page.getByRole('table').first();
+      if (await table.isVisible().catch(() => false)) { rec.mark('table', await rec.focus(table, 'team table')); await rec.hold(5000); }
+      return (await head.innerText().catch(() => '?')) + ' | ' + (await page.getByText(/would leave something/).first().innerText().catch(() => ''));
+    },
+  },
+  'settings-tab': {
+    url: CONSOLE,
+    run: async (rec) => {
+      const page = rec.page;
+      await consoleReady(page);
+      await openTab(rec, 'Settings');
+      rec.mark('top');
+      await rec.hold(3000);
+      for (const label of [/offboarding project/i, /auto-start/i, /Teamwork Graph/i, /retention|Retention/]) {
+        const l = page.getByText(label).first();
+        if (await l.isVisible().catch(() => false) || await l.count()) {
+          rec.mark(String(label).replace(/[^a-z-]/gi, '').slice(0, 14), await rec.focus(l, String(label)).catch(() => undefined));
+          await rec.hold(2500);
+        }
+      }
+      return 'ok';
+    },
+  },
+  'audit-tab': {
+    url: CONSOLE,
+    run: async (rec) => {
+      const page = rec.page;
+      await consoleReady(page);
+      await openTab(rec, 'Audit');
+      await page.getByRole('table').first().waitFor({ timeout: 30000 }).catch(() => undefined);
+      rec.mark('log', await rec.box(page.getByRole('table').first()).catch(() => undefined));
+      await rec.hold(3000);
+      await rec.click(page.getByRole('button', { name: 'Verify chain' }), 'Verify chain', { hold: 500 });
+      const ok = page.getByText(/^Chain (intact|broken)/);
+      await until(ok, 30000);
+      rec.mark('chain', await rec.box(ok).catch(() => undefined));
+      await rec.hold(4000);
+      return await ok.innerText().catch(() => '?');
+    },
+  },
+  'about-tab': {
+    url: CONSOLE,
+    run: async (rec) => {
+      const page = rec.page;
+      await consoleReady(page);
+      await openTab(rec, 'About');
+      rec.mark('about');
+      await rec.hold(6000);
+      return 'ok';
+    },
+  },
+  'new-case-form': {
+    url: CONSOLE,
+    run: async (rec) => {
+      const page = rec.page;
+      await consoleReady(page);
+      const who = page.getByText('Who is leaving?').first();
+      rec.mark('form', await rec.focus(who, 'New case'));
+      await rec.hold(3000);
+      const mode = page.getByText(/role change|Role change/).first();
+      if (await mode.count()) { rec.mark('mode', await rec.focus(mode, 'role change', true)); await rec.hold(3000); }
+      return 'ok';
+    },
+  },
+};

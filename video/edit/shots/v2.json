@@ -3,13 +3,14 @@
   "card": {
    "kind": "title",
    "kicker": "Judge walkthrough",
-   "title": "5 steps · about 3 minutes",
+   "title": "5 steps \u00b7 about 3 minutes",
    "subtitle": "The same steps as the card in the app and docs/JUDGES.md."
   }
  },
  "v2-02": {
   "clip": "install-listing",
-  "zoom": "auto",
+  "from": "listing-0.5",
+  "zoom": "none",
   "maxRate": 2
  },
  "v2-03": {
@@ -63,9 +64,10 @@
   "zoom": "error"
  },
  "v2-12": {
-  "clip": "workflow-validator",
+  "clip": "add-gate",
+  "from": "button-1.5",
   "zoom": "auto",
-  "maxRate": 3
+  "maxRate": 2
  },
  "v2-13": {
   "clip": "guide-card-ticks",
@@ -76,7 +78,7 @@
    "kind": "list",
    "title": "Optional: ask the Loose Ends agent",
    "items": [
-    "Rovo chat → pick the Loose Ends agent",
+    "Rovo chat \u2192 pick the Loose Ends agent",
     "Paste the question from the card",
     "Is Maya Patel ready to be deactivated? What would break?",
     "Read-only: same engine, changes nothing"
@@ -85,11 +87,11 @@
  },
  "v2-15": {
   "term": {
-   "title": "Claude Code → Loose Ends over MCP (live, 9 Dec 2026)",
+   "title": "Claude Code \u2192 Loose Ends over MCP (live, 9 Dec 2026)",
    "lines": [
     "$ claude -p \"What breaks if Maya Patel is deactivated?\"",
-    "● looseends · get-departure-impact",
-    "  person: Maya Patel · active · source: case · partial: false",
+    "\u25cf looseends \u00b7 get-departure-impact",
+    "  person: Maya Patel \u00b7 active \u00b7 source: case \u00b7 partial: false",
     "  headline: If Maya Patel were deactivated today, 36 things would",
     "            break, lock or go dark.",
     "  notChecked: []",

@@ -19,7 +19,7 @@ Columns as in V1.
 | v2-09 | Each row has a reason, and the coverage table shows every surface that was checked. | rec:guide-open-case (reasons, coverage) | Why each row matters | coverage | 8 |
 | v2-10 | Step three: try to close the demo ticket. The card names it: LEOPS-9. Move it to Done. | rec:guide-gate (Open LEOPS-9 → Done) | Step 3 · Try to close the demo ticket | transition | 9 |
 | v2-11 | Loose Ends blocks it: not ready to deactivate, nine items still break, lock, go dark or misroute. | rec:guide-gate (error message) | Blocked | message | 9 |
-| v2-12 | If the ticket moves instead, the gate isn't on the workflow yet. Project settings, Workflows, the Done transition, add "Loose Ends - offboarding is ready", and try again. | rec:workflow-validator (add the validator) | If it moves: add the validator | validator picker | 14 |
+| v2-12 | If the ticket moves instead, the gate isn't on the workflow yet. Press "Add the gate for me": it adds the validator to the demo project's own workflow, and nothing else. Then try again. | rec:add-gate (Add the gate for me → "The gate is on …") | If it moves: Add the gate for me | button | 13 |
 | v2-13 | Back in Loose Ends, step three is done. The card noticed the blocked transition by itself. | rec:guide-gate (card ticks step 3) | Ticks itself | step 3 | 7 |
 | v2-14 | Step four is optional, for sites with Rovo: pick the Loose Ends agent and paste the question from the card. It answers from the same engine and changes nothing. | rec:rovo-chat (if recorded) or card:rovo-optional | Step 4 · Optional: ask the agent | question | 12 |
 | v2-15 | Free developer sites have no Rovo chat; skip it there. The same tools also work from Claude Code over MCP. | rec:mcp-claude-code (short) | Optional | — | 8 |
