@@ -1,27 +1,10 @@
 # Architecture
 
-```mermaid
-flowchart LR
-  subgraph Jira
-    AP[jira:adminPage<br/>Console]
-    IP[jira:issuePanel<br/>Offboarding ticket]
-    WV[jira:workflowValidator<br/>Deactivation gate]
-  end
-  RV[rovo:agent + 3 read-only actions]
-  AP & IP --> R[UI resolvers<br/>client-driven steps, 12 s each]
-  R --> COL[Collectors<br/>Jira REST · Confluence REST · Teamwork Graph]
-  COL --> SNAP[(OrgSnapshot per case<br/>Forge SQL)]
-  SNAP --> ENG[Engine, pure TS<br/>findings · severity · successors<br/>plan · verdict · explain]
-  AUTO[Automation export<br/>parsed in the browser] --> ENG
-  ENG --> DB[(Forge SQL<br/>cases · plan · executions · audit chain)]
-  R --> EXE[Executor<br/>precheck · write · read-back · undo]
-  EXE --> W[Jira / Confluence writes]
-  ENG -->|verdict| PROP[Issue property<br/>looseends.verdict]
-  PROP --> WV
-  S[Weekly orphan sweep<br/>scheduledTrigger, asApp] --> DB
-  RV -->|quick scan in memory| ENG
-  ENG --> RB[Runbook] --> CP[Confluence page]
-```
+![Loose Ends architecture](architecture.drawio.svg)
+
+Source: [`architecture.drawio`](architecture.drawio) (open it in draw.io; the SVG also embeds it). Callers on top; the
+Forge modules; `caseService`, the one service behind every module; collectors, the pure engine, the executor, the
+runbook and scheduled jobs; storage inside Forge; the Atlassian APIs, read and written as the signed-in admin.
 
 ## Modules (`manifest.yml`)
 
@@ -55,6 +38,7 @@ flowchart LR
 | `src/forge/service.ts` | `caseService`: the one service behind the console, the panel, the gate property and Rovo |
 | `src/forge/store/` | Repository interface, Forge SQL implementation and migrations, in-memory implementation |
 | `src/forge/seed/` | Demo data: create, remove, expected findings for the live check |
+| `src/forge/gate-setup.ts` | Judge guide step 3: puts the validator on the demo project's Done transitions (refuses shared workflows) |
 | `src/forge/sweep.ts`, `triggers.ts` | Orphan sweep; the weekly, daily and issue-created triggers |
 | `src/forge/continuity.ts` | Team continuity map: a project's people, one in-memory scan each |
 | `src/engine/scope.ts` | Role change: narrows a snapshot to projects and spaces |
