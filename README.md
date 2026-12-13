@@ -9,7 +9,7 @@
 [![Rovo](https://img.shields.io/badge/Rovo-agent%20%2B%203%20actions-6554C0)](#what-it-does)
 [![MCP](https://img.shields.io/badge/MCP-3%20tools-6554C0)](#what-it-does)
 [![Runs on Atlassian](https://img.shields.io/badge/Runs%20on-Atlassian-36B37E)](#trust-and-safety)
-[![Tests](https://img.shields.io/badge/tests-166%20passing-36B37E)](#development)
+[![Tests](https://img.shields.io/badge/tests-168%20passing-36B37E)](#development)
 [![Holdout](https://img.shields.io/badge/holdout-544%2F544%20blocking%20found-36B37E)](docs/BENCHMARK.md)
 [![MIT](https://img.shields.io/badge/licence-MIT-lightgrey)](LICENSE)
 
@@ -18,11 +18,21 @@ Codegeist 2026 entry · **Apps for Business Teams** · bonus prizes: Teamwork Gr
 [![Loose Ends: someone leaves, what breaks? Watch the videos](docs/images/video-thumbnail.jpg)](docs/submission/VIDEOS.md)
 
 **[Watch the videos](docs/submission/VIDEOS.md)**: the submission video (the problem, how it breaks, the fix, how it is
-built) and a step-by-step judge walkthrough.
+built), a step-by-step judge walkthrough and a complete feature guide.
 
 > Deactivating someone removes their access. Nothing moves what they were holding.
 
 Loose Ends is an Atlassian Forge app for IT and People-Ops admins. Before a person's account is deactivated, it shows everything that will **break, lock or go dark** across Jira and Confluence: filters and the boards built on them, dashboards, project and component leads, open work, user fields and approvals that name them, pages only they can edit or see, spaces only they administer, and automation rules that run as them. It suggests a successor for each item from real collaboration (Teamwork Graph, with a labelled REST fallback), moves ownership in one approved, dry-run, read-back-verified batch, publishes a handover runbook, and gives a deterministic **READY / NOT READY / CANNOT DETERMINE** verdict that can gate the offboarding ticket.
+
+## Overview
+
+| Step | What happens |
+|---|---|
+| 1. Scan | 24 surfaces across Jira and Confluence, read as the admin, with coverage per surface |
+| 2. Impact | What breaks, locks or goes dark if the person were deactivated today, and why, row by row |
+| 3. Successors | Who should take over each item, from evidence only (roles, recent work, shares, Teamwork Graph) |
+| 4. Move | Approve → dry run → execute; every change read back; undo while the person is still active |
+| 5. Gate | The offboarding ticket can't move to Done until the case is READY |
 
 ## What makes this different
 
@@ -50,7 +60,7 @@ blocking was open, **600 of 600** scenarios.
 
 | Criteria | Evidence |
 |---|---|
-| Technological implementation | Pure TypeScript engine with no I/O, resumable 12 s scan steps, read-back executor with undo, hash-chained audit, 166 tests, a frozen holdout with a release gate, CI on every push |
+| Technological implementation | Pure TypeScript engine with no I/O, resumable 12 s scan steps, read-back executor with undo, hash-chained audit, 168 tests, a frozen holdout with a release gate, CI on every push |
 | Design | "Try Loose Ends in 3 minutes" card in the app; one-click demo data; a case reads Scan → Impact → Successors → Approve → Dry run → Execute → Handover → Verdict; every row says why |
 | Potential impact | Atlassian's own tracker: AX-1166 (484 votes), ACCESS-720 (214); on the demo, 36 things would break, lock or go dark for one person, and the live check finds 30 of 30 planted problems |
 | Innovation | The other Codegeist 2026 handover entries cover knowledge silos, cover plans and shift handovers; the closest Marketplace app (Leaver Guard) is Jira-only. None checks Confluence locks, automation that runs as the person, or gates the offboarding ticket ([COMPETITORS.md](docs/COMPETITORS.md)) |
@@ -74,7 +84,7 @@ blocking was open, **600 of 600** scenarios.
 
 ## Screenshots
 
-All taken from the production install on the demo site, 10 Dec 2026 ([VERIFY-LOG](docs/VERIFY-LOG.md)).
+All taken from the production install on the demo site, 10–13 Dec 2026 ([VERIFY-LOG](docs/VERIFY-LOG.md)).
 
 | | |
 |---|---|
@@ -84,10 +94,14 @@ All taken from the production install on the demo site, 10 Dec 2026 ([VERIFY-LOG
 | **Successors:** evidence only, every reason with its points. | **Execute:** written, read back, undoable; what apps can't do says how to do it by hand. |
 | ![The gate refuses Done](docs/evidence/gate-blocked.png) | ![Live check 30 of 30](docs/evidence/live-check.png) |
 | **Gate:** the workflow validator refuses "Done" while anything still breaks. | **Live check:** the scan against everything the demo planted: 30 of 30. |
+| ![Verdict READY](docs/evidence/verdict-ready.png) | ![Team continuity: three of three people would leave something behind](docs/evidence/team-continuity.png) |
+| **READY:** every item moved and checked, kept with a reason, or not needed; now the ticket can close. | **Continuity:** what would break if any one person on a project left tomorrow (11 Dec). |
+| ![Audit log with Verify chain](docs/evidence/audit-chain.png) | ![Add the gate for me](docs/evidence/add-gate.png) |
+| **Audit:** every scan, decision and write, hash-chained; *Verify chain* checks nothing was edited. | **Judge guide:** one click adds the gate to the demo project's workflow (11 Dec). |
 
 More: [ticket panel](docs/evidence/ticket-panel.png) · [coverage](docs/evidence/coverage.png) ·
 [dry run](docs/evidence/dry-run.png) · [automation](docs/evidence/automation.png) · [runbook](docs/evidence/runbook.png) ·
-[validator](docs/evidence/gate-validator.png) · [READY verdict](docs/evidence/verdict-ready.png) · [gate opens: Done](docs/evidence/gate-done.png) · [benchmark](docs/evidence/benchmark.png) · [judge guide](docs/evidence/judge-guide.png)
+[validator](docs/evidence/gate-validator.png) · [gate opens: Done](docs/evidence/gate-done.png) · [benchmark](docs/evidence/benchmark.png) · [judge guide](docs/evidence/judge-guide.png) · [orphan sweep](docs/evidence/orphan-sweep.png) · [settings](docs/evidence/settings.png) · [new case](docs/evidence/new-case.png)
 
 ## Why
 
@@ -238,8 +252,9 @@ Logs: [DECISIONS](docs/DECISIONS.md) · [FAILURES](docs/FAILURES.md) · [VERIFY-
 - [VERIFY-LOG.md](docs/VERIFY-LOG.md): every live check, with date, site and result (failures included)
 - [DECISIONS.md](docs/DECISIONS.md): every design decision and why
 - [COMPETITORS.md](docs/COMPETITORS.md): other entries and Marketplace apps, and what differs
-- [THREAT-MODEL.md](docs/THREAT-MODEL.md) and [PRIVACY.md](docs/PRIVACY.md)
+- [THREAT-MODEL.md](docs/THREAT-MODEL.md), [PRIVACY.md](docs/PRIVACY.md) and [SECURITY.md](SECURITY.md)
 - [MANUAL-TESTS.md](docs/MANUAL-TESTS.md): the live test checklist
+- Build records (historical, not current state): [HUMAN-TODO.md](docs/HUMAN-TODO.md), [SUBMISSION.md](docs/SUBMISSION.md)
 - [submission/DEVPOST.md](docs/submission/DEVPOST.md) and [submission/MARKETPLACE.md](docs/submission/MARKETPLACE.md): submission and listing drafts
 
 ## What's next

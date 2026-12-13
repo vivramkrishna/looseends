@@ -1,5 +1,8 @@
 # Human to-do
 
+> **Historical build record.** This was the human to-do list during the build (21 Nov – 9 Dec 2026). It is not the
+> current state: see [PROJECT_STATUS.md](../PROJECT_STATUS.md).
+
 Things only a person can do. The builder can't log in, create accounts, publish or submit.
 
 | When | Task | Status |
