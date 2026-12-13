@@ -28,7 +28,7 @@
  },
  "v3-05": {
   "clip": "new-case-form",
-  "zoom": "auto"
+  "zoom": "form"
  },
  "v3-06": {
   "clip": "guide-open-case",
@@ -168,21 +168,25 @@
  },
  "v3-26": {
   "clip": "orphan-sweep",
-  "zoom": "auto",
-  "maxRate": 4
+  "from": "tab-1",
+  "zoom": "none",
+  "maxRate": 3
  },
  "v3-27": {
   "clip": "continuity",
-  "zoom": "auto",
+  "zoom": "none",
   "maxRate": 6
  },
  "v3-28": {
   "clip": "settings-tab",
-  "zoom": "auto"
+  "from": "top-1",
+  "to": "top+9",
+  "zoom": "none"
  },
  "v3-29": {
   "clip": "audit-tab",
-  "zoom": "auto"
+  "from": "log-1",
+  "zoom": "none"
  },
  "v3-30": {
   "clip": "benchmark-tab",

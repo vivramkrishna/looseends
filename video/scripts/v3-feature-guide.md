@@ -85,13 +85,13 @@ Columns as in V1. **Numbers rule:** say only numbers the take shows or VERIFY-LO
 
 | id | narration | screen | caption | zoom | sec |
 |---|---|---|---|---|---|
-| v3-26 | People who already left still own things. The orphan sweep runs weekly and on demand, and lists what deactivated accounts still hold, with a rescue case for each. | rec:orphan-sweep | Weekly orphan sweep | result | 11 |
+| v3-26 | People who already left can still own things. The orphan sweep runs every week, or now, and lists filters, dashboards and leads that deactivated accounts still hold, with a rescue case for each. This site comes back clean. | rec:orphan-sweep | Weekly orphan sweep | result | 12 |
 
 ## Chapter 12 · Team continuity
 
 | id | narration | screen | caption | zoom | sec |
 |---|---|---|---|---|---|
-| v3-27 | Before anyone resigns: pick a project, and Loose Ends checks what would break if any one of its people left tomorrow. Nothing is stored per person and nothing changes. | rec:continuity | What if they left tomorrow? | result | 12 |
+| v3-27 | Before anyone resigns: pick a project, and Loose Ends checks what would break if any one of its people left tomorrow. Here, all three people on LEOPS would leave something behind. Nothing is stored per person and nothing changes. | rec:continuity | What if they left tomorrow? | result | 14 |
 
 ## Chapter 13 · Settings, audit and proof
 

@@ -675,6 +675,10 @@ export const features: Record<string, Scene> = {
       await rec.click(page.getByRole('button', { name: 'Verify chain' }), 'Verify chain', { hold: 500 });
       const ok = page.getByText(/^Chain (intact|broken)/);
       await until(ok, 30000);
+      // The wide audit table lets the click scroll the page sideways; put it back before showing the result.
+      await page.evaluate(() => { for (const el of [document.scrollingElement, ...document.querySelectorAll('*')]) if (el && el.scrollLeft) el.scrollLeft = 0; });
+      for (const f of page.frames()) await f.evaluate(() => { for (const el of [document.scrollingElement, ...document.querySelectorAll('*')]) if (el && el.scrollLeft) el.scrollLeft = 0; }).catch(() => undefined);
+      await page.waitForTimeout(500);
       rec.mark('chain', await rec.box(ok).catch(() => undefined));
       await rec.hold(4000);
       return await ok.innerText().catch(() => '?');
