@@ -353,3 +353,18 @@ Site `northwind-ops.atlassian.net`: free Cloud Developer Bundle (Jira, Confluenc
 - Not checked live: the refusal when the workflow scheme serves other projects or another scheme uses the workflow
   (only offline tests; northwind has no shared demo workflow). The blocked case was last checked live on 10 Dec with the
   same validator.
+
+## V3 takes: orphan sweep, continuity, settings, audit (13 Dec 2026, northwind-ops, production; the audit fix deployed the same day)
+
+- **PASS (no orphans):** Orphan sweep → Run sweep now → "0 object(s) owned by 0 deactivated account(s)". Checked: 4
+  filters, 2 dashboards, 1 project lead, 2 component leads. The site has no deactivated owner, so the rescue path was
+  not shown live.
+- **PASS:** Continuity → `LEOPS` → Check the team → "LEOPS: 3 of 3 people checked · 3 of 3 would leave something
+  broken, locked, dark or misrouted if they left tomorrow" (Leo Park 3 blocking / 18 flagged, Maya Patel 1 / 20,
+  Priya Shah 1 / 16). Took about 60 s for three people. No case was created.
+- **PASS:** Audit → Verify chain → "Chain intact (108 entries)".
+- **Bug found and fixed:** the Audit tab's Details column printed raw JSON with no spaces, so long payloads widened the
+  table and the page scrolled sideways. Now `key: value · key: value` that wraps (`src/shared/audit-text.ts`, test
+  `test/forge/audit-details.test.ts`). Deployed to production (13 Dec) and re-recorded: the table fits the page.
+- Settings tab and the New case form shown as they are (no changes saved).
+- Evidence: `docs/evidence/orphan-sweep.png`, `team-continuity.png`, `audit-chain.png`, `settings.png`, `new-case.png`.
