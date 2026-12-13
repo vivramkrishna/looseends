@@ -275,3 +275,34 @@ In progress / next:
   (settings markers are generated from labels) → `npx tsx edit/build.ts v3` → render V3 → contact sheet.
 - [ ] VIDEOS.md: fill lengths (V1 4:06; V2/V3 after render), add V3 with chapters (`out/v3-chapters.txt`).
 - [ ] YouTube upload (needs the user's YouTube sign-in) and Devpost; repo public (the user's call).
+
+## 13 Dec 2026: Plainsight gap pass, V3 takes, Devpost draft
+
+Human: "loop over yourself and check whats still pending, take reference from plainsight and complete everything".
+
+Done and pushed (b0f007b, e852b74, a12ae68, e38b35b):
+- [x] V3 takes recorded on production: new-case-form, orphan-sweep (0 owners: the site has no deactivated owner;
+  narration says "comes back clean"), continuity (LEOPS 3 of 3 would leave something), settings-tab, audit-tab.
+  v3.json/v3 script match them; V3 timeline builds (6.39 min, 34 scenes).
+- [x] **Bug fixed:** the Audit tab's raw-JSON details widened the page (sideways scroll). Now `auditDetails()` in
+  `src/shared/audit-text.ts` (browser-safe; `src/shared/audit.ts` imports node:crypto and can't be bundled into the
+  console). Test `test/forge/audit-details.test.ts` (168 tests). Deployed to production 13 Dec.
+- [x] Gap pass against Plainsight: `SECURITY.md`; `docs/submission/DEVPOST.md` rewritten paste-ready field by field
+  (pitch, thumbnail, built-with, gallery order, story, testing steps, technology explanation, category answer, Forge
+  experience, AI tools, three bonus write-ups; recommended single bonus: **Teamwork Graph**, the human chooses);
+  `docs/images/video-thumbnail-3x2.jpg` (1500×1000); README Overview table, test badge 168, 4 new screenshots, docs list
+  with SECURITY.md and build records; HUMAN-TODO marked historical; GitHub topics added (gh).
+- [x] VERIFY-LOG "V3 takes … (13 Dec 2026)".
+- [~] Renders: one background job renders V2 (re-render with the Add-the-gate scene), then V3. Logs:
+  `/tmp/claude-1000/s/237337393403/scratchpad/v2-render.log`, `v3-render.log`. The 11 Dec V2 render was cut off when
+  the session ended, so `video/out/v2.mp4` was the old cut until this job finishes.
+
+Left for the human (only they can):
+- Make the repo public (author email is in commit metadata; Plainsight's human did this for Plainsight). Until then
+  the app's privacy/support links, README links on Devpost and raw.githubusercontent images don't resolve.
+- YouTube upload of V1 (public, `v1.srt` captions, thumbnail) and V2/V3; then replace `{{YOUTUBE}}` in DEVPOST.md and
+  "coming soon" in README/VIDEOS.md.
+- Devpost form (bonus choice, personal fields, eligibility boxes).
+
+Next action (Claude): when the render job finishes → contact sheets for V2 and V3 → fix and re-render if needed → fill
+lengths and V3 chapters (`video/out/v3-chapters.txt`) into VIDEOS.md → commit, push.
