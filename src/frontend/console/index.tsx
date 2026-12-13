@@ -8,6 +8,7 @@ import { router } from '@forge/bridge';
 import { PRODUCT_NAME } from '../../shared/brand';
 import type { CaseRow } from '../../forge/store/repo';
 import type { AuditEntry, ChainCheck } from '../../shared/audit';
+import { auditDetails } from '../../shared/audit-text';
 import type { SweepState } from '../../forge/sweep';
 import { api, type InitData, type LiveCheck } from './api';
 import { guideComplete } from '../../forge/guide';
@@ -527,7 +528,7 @@ function AuditTab() {
             { key: 'a', content: e.at.replace('T', ' ').slice(0, 19) },
             { key: 'w', content: <User accountId={e.actor} /> },
             { key: 't', content: e.type },
-            { key: 'p', content: <Text>{JSON.stringify(e.payload).slice(0, 300)}</Text> },
+            { key: 'p', content: <Text>{auditDetails(e.payload)}</Text> },
           ],
         }))}
       />
