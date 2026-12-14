@@ -255,7 +255,7 @@ Logs: [DECISIONS](docs/DECISIONS.md) · [FAILURES](docs/FAILURES.md) · [VERIFY-
 - [THREAT-MODEL.md](docs/THREAT-MODEL.md), [PRIVACY.md](docs/PRIVACY.md) and [SECURITY.md](SECURITY.md)
 - [MANUAL-TESTS.md](docs/MANUAL-TESTS.md): the live test checklist
 - Build records (historical, not current state): [HUMAN-TODO.md](docs/HUMAN-TODO.md), [SUBMISSION.md](docs/SUBMISSION.md)
-- [submission/DEVPOST.md](docs/submission/DEVPOST.md) and [submission/MARKETPLACE.md](docs/submission/MARKETPLACE.md): submission and listing drafts
+- [submission/DEVPOST.md](docs/submission/DEVPOST.md) and [submission/MARKETPLACE.md](docs/submission/MARKETPLACE.md): submission and listing drafts; [submission/FINAL-CHECKLIST.md](docs/submission/FINAL-CHECKLIST.md): the last steps before submitting
 
 ## What's next
 
