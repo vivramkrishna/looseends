@@ -4,17 +4,17 @@
 
 Source: [`architecture.drawio`](architecture.drawio) (open it in draw.io; the SVG also embeds it). Callers on top; the
 Forge modules; `caseService`, the one service behind every module; collectors, the pure engine, the executor, the
-runbook and scheduled jobs; storage inside Forge; the Atlassian APIs, read and written as the signed-in admin.
+runbook, and the jobs and triggers (weekly sweep, retention, auto-start); storage inside Forge; the Atlassian APIs, read and written as the signed-in admin.
 
 ## Modules (`manifest.yml`)
 
 | Module | Function | What |
 |---|---|---|
-| `jira:adminPage` looseends-console | `ui-resolver` | Console: Cases, Orphan sweep, Settings, Audit, Benchmark, About |
+| `jira:adminPage` looseends-console | `ui-resolver` | Console: Cases, Orphan sweep, Continuity, Settings, Audit, Benchmark, About |
 | `jira:issuePanel` looseends-panel | `ui-resolver` | Offboarding ticket: verdict for everyone; counts, start case (leaver pre-filled from the configured field), comment for admins |
 | `jira:globalPage` looseends-incoming | `ui-resolver` | Incoming handovers: a successor's own items in announced cases; Accept / Decline with a reason |
-| `jira:workflowValidator` looseends-ready-gate | `ready-gate` | Blocks a transition unless the ticket's verdict property is READY (or overridden with a reason) |
-| `jira:workflowCondition` looseends-ready-condition | (Jira expression) | Hides the transition on the same rule |
+| `jira:workflowValidator` looseends-ready-gate | `ready-gate` | Blocks a transition unless the linked case is READY in the app's own storage (or an admin overrode it with a reason); the ticket's issue property only points to the case, so editing it doesn't open the gate |
+| `jira:workflowCondition` looseends-ready-condition | (Jira expression) | Optional: hides the transition while the ticket's property isn't READY. Display only (a Jira expression can't read app storage); the validator is what enforces |
 | `scheduledTrigger` orphan-sweep-weekly | `orphan-sweep` | Weekly sweep of objects owned by deactivated accounts (900 s, asApp) |
 | `scheduledTrigger` maintenance-daily | `maintenance` | Purges cases older than the retention setting |
 | `trigger` offboarding-created (`avi:jira:created:issue`) | `on-issue-created` | Auto-start: opens a case for a configured offboarding ticket naming the person |
