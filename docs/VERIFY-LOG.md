@@ -368,3 +368,13 @@ Site `northwind-ops.atlassian.net`: free Cloud Developer Bundle (Jira, Confluenc
   `test/forge/audit-details.test.ts`). Deployed to production (13 Dec) and re-recorded: the table fits the page.
 - Settings tab and the New case form shown as they are (no changes saved).
 - Evidence: `docs/evidence/orphan-sweep.png`, `team-continuity.png`, `audit-chain.png`, `settings.png`, `new-case.png`.
+
+## Security-fix deploy (14 Dec 2026, production 4.4.0, commit 44e93dc)
+
+- `forge deploy -e production` (run by the human): forge lint clean, **Deployed 4.4.0**. The CLI reported the version
+  eligible for the Runs on Atlassian program.
+- `forge install list -e production`: northwind-ops, looseends-judge1 and looseends-clean (Jira + Confluence) all
+  **Up-to-date** on major version 4, so no new scopes and no re-consent.
+- What changed: dependency overrides only (css-what 8.1.0, glob 14.0.9, domutils 4.1.2; `npm audit` 0). App code is
+  unchanged since the 13 Dec Audit-tab fix.
+- **Not checked live** (human's instruction for this pass): the app was not opened on any site after this deploy.

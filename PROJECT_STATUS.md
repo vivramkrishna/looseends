@@ -4,8 +4,8 @@ _Created 2026-11-27 by Claude. Updated 2026-12-14 (final-submission pass, see th
 
 ## 14 Dec 2026, latest (Claude): final-submission pass (no live-site checks, by the human's instruction)
 
-**Exact state:** `main` pushed at `f124ead`; CI to check. **Production still runs the 13 Dec build**: `forge deploy -e production`
-was refused by the auto-mode safety check; the human must run it (command below). Nothing in this pass was checked live.
+**Exact state:** `main` pushed; CI green on `44e93dc`. **Production 4.4.0 deployed 14 Dec by the human** (security overrides);
+all three production installs Up-to-date (VERIFY-LOG). Nothing in this pass was checked live on a site.
 
 Done and pushed:
 - **Security** (`a611be8`): `package.json` overrides css-what ^8.1.0, glob ^14.0.6, domutils ^4.1.0 (CVE-2026-145165,
@@ -37,7 +37,7 @@ Found, not changed:
 **Ecoscanner reply text** (if AMS tickets arrive for Loose Ends):
 > Fixed. The affected packages (css-what, glob, domutils and minimatch) come in only through @forge/manifest and cheerio, which the app uses for types at build time; neither is loaded at runtime. We have pinned patched versions with npm overrides (css-what 8.1.0, glob 14.0.9, domutils 4.1.2), `npm audit` reports 0 vulnerabilities, and the fixed build is deployed to production.
 
-**Next action (human):** run `forge deploy -e production` in `~/Work/code/looseends`; then FINAL-CHECKLIST.md steps
+**Next action (human):** FINAL-CHECKLIST.md steps
 1–5 (repo public, upload V1–V3, send URLs, Devpost). Claude then runs `scripts/fill-links.ts` and pushes. Optional:
 OK to build V4 (no live recording), yes/no on V5.
 
