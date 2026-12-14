@@ -84,3 +84,19 @@ Append-only. Wrong behaviour → root cause → fix → measured effect.
 - **Root cause:** Confluence v2 returns `errors` as a list of objects; the error text joined them as strings.
 - **Fix:** use each error's `detail`, `title`, `message` or `code`.
 - **Effect:** test `http error text`; message now "…: Page 1 was not found".
+
+### F-015 (2026-12-13) Audit tab scrolled the page sideways
+
+- **Behaviour:** the Details column printed each payload as raw JSON with no spaces; long payloads (scan coverage,
+  item hashes) could not wrap, so the table grew wider than the page and the admin page scrolled sideways.
+- **Root cause:** `JSON.stringify(payload)` straight into the cell.
+- **Fix:** `auditDetails()` (`src/shared/audit-text.ts`): `key: value · key: value`, spaces after commas, capped at 300.
+- **Effect:** test `test/forge/audit-details.test.ts`; re-recorded live 13 Dec, the table fits.
+
+### F-016 (2026-12-13) Deploy failed: node:crypto in the console bundle
+
+- **Behaviour:** `forge deploy` stopped with "Reading from node:crypto is not handled by plugins".
+- **Root cause:** the first version of `auditDetails()` lived in `src/shared/audit.ts`, which hashes with
+  `node:crypto`; importing it from the console pulled that into the browser bundle.
+- **Fix:** moved it to its own module with no imports; the console imports only types from `audit.ts`.
+- **Effect:** deploy passed the same day. Rule kept: browser code imports types only from modules that use Node APIs.

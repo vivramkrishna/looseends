@@ -118,7 +118,7 @@ Admins work around it by hand: [update filter owners in bulk](https://support.at
 
 | Step | What happens |
 |---|---|
-| **Scan** | 20+ surfaces read as the admin, one page per call (no time-outs on big sites), with a coverage row per surface: complete, partial, denied, skipped or not on this site. Never "nothing found" when something couldn't be read. |
+| **Scan** | 24 surfaces read as the admin, one page per call (no time-outs on big sites), with a coverage row per surface: complete, partial, denied, skipped or not on this site. Never "nothing found" when something couldn't be read. |
 | **Impact** | One finding per object and break mode, a 0–100 severity where every point is a reason, and a headline: "If Maya Patel were deactivated today, 36 things would break, lock or go dark" (the demo, live). |
 | **Successors** | Ranked from evidence only (co-authored, commented, shares, owns the board on the filter, same team, role member, recent work), with eligibility checks (can they be assigned, can they see the space) and load spreading. Bulk decisions by project or space. |
 | **Approve → dry run → execute** | Prechecks only, then precheck again, write and read back per item. Drifted items are skipped, never overwritten. Undo while the person is still active. |

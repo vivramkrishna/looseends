@@ -3,6 +3,14 @@
   "version": "0.1.0",
   "private": true,
   "description": "Loose Ends: find every loose end before someone leaves (Atlassian Forge app)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vivramkrishna/looseends.git"
+  },
+  "homepage": "https://github.com/vivramkrishna/looseends#readme",
+  "bugs": {
+    "url": "https://github.com/vivramkrishna/looseends/issues"
+  },
   "type": "module",
   "license": "MIT",
   "engines": {

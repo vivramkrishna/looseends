@@ -22,7 +22,7 @@ Deactivating someone removes their access. It doesn't move what they were holdin
 do the boards and dashboards built on them. Pages only they could edit lock, spaces only they administered have no
 admin, and automation keeps running as them.
 
-Loose Ends reads 20+ ownership surfaces in Jira and Confluence as the admin and reports coverage per surface, so a
+Loose Ends reads 24 ownership surfaces in Jira and Confluence as the admin and reports coverage per surface, so a
 check it couldn't run never reads as "nothing found". It ranks successors from evidence (co-authored pages, comments,
 shared filters, the Teamwork Graph), moves ownership in one approved batch with a dry run first, publishes a handover
 runbook to Confluence, and gives the offboarding ticket a READY / NOT READY / CANNOT DETERMINE verdict that a workflow

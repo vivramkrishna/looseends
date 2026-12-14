@@ -189,7 +189,7 @@ Loose Ends is built entirely on **Atlassian Forge** and integrates with **Jira, 
 - **Teamwork Graph:** three persisted Cypher queries (owned pages, co-authors, teammates) feed successor evidence.
 - **Rovo:** a read-only `rovo:agent` with three actions, also exposed over `rovo:mcp`.
 - **Forge platform:** Forge SQL (cases, plan, hash-chained audit), KVS (settings), scheduled triggers (weekly orphan
-  sweep, auto-start, retention). No external hosts and no LLM: nothing leaves Atlassian.
+  sweep, daily retention) and an issue-created trigger (auto-start from an offboarding ticket). No external hosts and no LLM: nothing leaves Atlassian.
 
 Source and manifest: https://github.com/vivramkrishna/looseends (MIT).
 
