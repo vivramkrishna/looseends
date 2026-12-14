@@ -308,3 +308,29 @@ Left for the human (only they can):
 **Recommended next action (human):** make the repo public, upload V1 (public) + V2/V3 to YouTube with the `.srt`
 files and `docs/images/video-thumbnail.jpg`, then tell Claude the URLs: Claude replaces `{{YOUTUBE}}` in
 docs/submission/DEVPOST.md and "coming soon" in README.md/VIDEOS.md, and helps fill the Devpost form.
+
+## 14 Dec 2026: pre-submission cross-check (repo, docs, tests; not the live site)
+
+Human: "cross check everything, not the live website: docs, tests, updates, fixes, anything to improve, before the
+final submission". Result, all pushed (77e481a, 8303efd, 47571db):
+
+- Gates: 168 tests, typecheck, lint, bench, holdout release gate, video tsc, `forge lint`: all pass. CI green on main.
+- Links: 0 broken relative links or anchors in 24 tracked Markdown files; 30 external links return 200.
+- Numbers: test counts, 24 surfaces, 36/9, 48, 30 of 30, 484/214, 544/2,143/1,452/600, 28 things, 331 objects: all
+  match VERIFY-LOG or BENCHMARK. "20+ surfaces" → "24" in README and MARKETPLACE (V1 video caption still says 20+).
+- Fixed: stale validator header comment (it said the gate reads the issue property; it reads app storage), stale
+  "VERIFY spike S12" in the automation parser (keys were checked against a real rule 21 Nov), internal plan codes in
+  comments, ARCHITECTURE (Continuity tab, gate row, condition is display-only), diagram/DEVPOST said auto-start is
+  scheduled (it is the issue-created trigger; the diagram box is now "Jobs and triggers"; the rendered videos keep the
+  old "Scheduled jobs" label, acceptable), MANUAL-TESTS statuses (Rovo/MCP were "open", both live 9 Dec; gate button,
+  continuity, sweep, audit 11–13 Dec), FAILURES F-015/F-016, package.json repository/homepage/bugs, add-gate.png 4K →
+  1920.
+- Checked, no change needed: secrets/personal emails in tracked files and history (none), .gitignore, `skill.md` vs
+  manifest inputs, admin checks (only panel.view, incoming.view, incoming.respond are open; respond refuses rows not
+  planned for the caller), codespell (0).
+- Coverage (one-off, not added to the repo): engine/service/collectors/executor 88–100%; 0% only for UI files,
+  resolvers glue, seed, triggers and sql.ts (thin I/O; covered by live checks).
+- Not done (by request): a fresh-site run of the judge path on a brand-new site with the current production build.
+  The last full fresh-site run was 21 Nov; the button and steps were checked live on northwind 11 Dec.
+
+Next action: unchanged. Human: repo public, YouTube uploads, Devpost form (see the 13 Dec section).
