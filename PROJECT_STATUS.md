@@ -1,6 +1,45 @@
 # Loose Ends: project status
 
-_Created 2026-11-27 by Claude from the repo docs. Updated 2026-12-09 (Steps 1–2 of the 9 Dec brief: review, site/name/rules risks). No code has changed since 21 Nov (last code commit `53d3672`). Single source of truth for resuming without chat history._
+_Created 2026-11-27 by Claude. Updated 2026-12-14 (final-submission pass, see the first section). Single source of truth for resuming without chat history._
+
+## 14 Dec 2026, latest (Claude): final-submission pass (no live-site checks, by the human's instruction)
+
+**Exact state:** `main` pushed at `f124ead`; CI to check. **Production still runs the 13 Dec build**: `forge deploy -e production`
+was refused by the auto-mode safety check; the human must run it (command below). Nothing in this pass was checked live.
+
+Done and pushed:
+- **Security** (`a611be8`): `package.json` overrides css-what ^8.1.0, glob ^14.0.6, domutils ^4.1.0 (CVE-2026-145165,
+  same as Plainsight's Ecoscanner tickets); vitest 4 → 5.1.2 (dev only; tinypool critical, @vitest/mocker). `npm audit`
+  → **0** (all deps, not only prod). Proof nothing loads cheerio/`@forge/manifest` at runtime: `grep` of `src/` finds
+  neither; `@forge/bridge` and `@forge/api` reference `@forge/manifest` only in `.d.ts` files.
+- **Link filler** (`3d3b69a`, 3 tests): `npx tsx scripts/fill-links.ts v1=… v2=… v3=… devpost=…` fills
+  `<!--link:KEY-->…<!--/link-->` markers (README, VIDEOS.md), `{{YOUTUBE_V1}}`-style tokens (DEVPOST.md) and points the
+  README thumbnail at V1. Re-runnable. 171 tests.
+- **Docs** (`39722b8`, `bb70481`, `f124ead`): PRIVACY/README access lines exact (ticket panel + Incoming handovers are
+  the two non-admin places; "Add the gate for me" listed as a write); surface codes (X2, J2, J16, X3, C9) out of README
+  limits; DEVPOST adds V2/V3 links, labels the graph numbers as our synthetic holdout and adds the 21 Nov live graph
+  evidence; new `docs/submission/FINAL-CHECKLIST.md` (repo public, YouTube titles/descriptions, URL swap, Devpost, checks).
+- **Scripts** (`62a195e`): `video/scripts/v4-architecture.md` (18 scenes, ~3:00, no new recording needed; code line
+  refs checked) and `v5-without-loose-ends.md` (needs a test-user deactivation on the human's yes). Neither built.
+- Install link: identical in README, JUDGES.md, DEVPOST.md and `video/raw/install-link.txt`.
+- History scan: no secrets; the commit author email is on all 112 commits (shown once public; human's call).
+- Gates on `f124ead`: 171 tests, typecheck, lint, bench, bench:holdout ("release gate passed"), forge lint clean, 0 broken links in 26 files.
+
+Found, not changed:
+- YouTube Studio (human's screenshot, 14 Dec): drafts v2 2:56, v3 8:57, v4 3:16, v5 3:38 are **Plainsight's** videos,
+  not Loose Ends'. No Loose Ends video is uploaded.
+- "Maya Patel" account name: Plainsight's install page shows "By Maya Patel (Plainsight)", i.e. account name + the
+  Distribution company field, so Loose Ends' page most likely reads "By Maya Patel (Loose Ends)" (not opened: no live checks).
+  Recommendation to the human: rename the account back to the real name (Atlassian account → Profile). Cost: the
+  northwind demo case shows the real name after a rescan; recorded videos are unaffected; judges' own sites use their
+  own names. Reason: Marketplace partner verification (Plainsight) checks a real identity.
+
+**Ecoscanner reply text** (if AMS tickets arrive for Loose Ends):
+> Fixed. The affected packages (css-what, glob, domutils and minimatch) come in only through @forge/manifest and cheerio, which the app uses for types at build time; neither is loaded at runtime. We have pinned patched versions with npm overrides (css-what 8.1.0, glob 14.0.9, domutils 4.1.2), `npm audit` reports 0 vulnerabilities, and the fixed build is deployed to production.
+
+**Next action (human):** run `forge deploy -e production` in `~/Work/code/looseends`; then FINAL-CHECKLIST.md steps
+1–5 (repo public, upload V1–V3, send URLs, Devpost). Claude then runs `scripts/fill-links.ts` and pushes. Optional:
+OK to build V4 (no live recording), yes/no on V5.
 
 ## Plainsight parity plan (9 Dec, human: "everything I gave Plainsight, run on this too")
 
