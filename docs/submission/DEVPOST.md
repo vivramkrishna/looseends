@@ -1,14 +1,14 @@
 # Loose Ends: Devpost submission (paste-ready)
 
 Field by field, in the order Devpost's form asks. Deadline: **22 Dec 2026, 12:00 PT**. Every number below is backed by
-[VERIFY-LOG.md](../VERIFY-LOG.md) (live) or [BENCHMARK.md](../BENCHMARK.md) (offline). `{{YOUTUBE}}` is filled in
-after the upload. Images and links into the repo work once the repository is public.
+[VERIFY-LOG.md](../VERIFY-LOG.md) (live) or [BENCHMARK.md](../BENCHMARK.md) (offline). The `{{…}}` tokens are filled
+by `npx tsx scripts/fill-links.ts v1=… v2=… v3=… devpost=…` after the upload. Images and links into the repo work once the repository is public.
 
 | Requirement | Where |
 |---|---|
 | Forge app integrating an Atlassian product | Jira + Confluence + Rovo + Teamwork Graph, [Technology explanation](#technology-explanation) |
 | Category and bonus prize | [Additional info](#additional-info) |
-| Public YouTube video under 5 minutes | V1, 4:06 (`video/out/v1.mp4`) → `{{YOUTUBE}}` |
+| Public YouTube video under 5 minutes | V1, 4:06 (`video/out/v1.mp4`) → `{{YOUTUBE_V1}}` |
 | Installation link plus all setup steps | [Installation link](#installation-link) and [Testing instructions](#testing-instructions) |
 | Text description of features | [About the project](#about-the-project) |
 | Bonus write-up | [Bonus prizes](#bonus-prizes) |
@@ -29,7 +29,7 @@ Before someone leaves, find what breaks in Jira and Confluence, move it to the r
 
 ## Video demo link
 
-`{{YOUTUBE}}` (V1, 4:06, public)
+`{{YOUTUBE_V1}}` (V1, 4:06, public)
 
 ## Built with
 
@@ -39,7 +39,9 @@ forge, typescript, react, forge-ui-kit, forge-sql, forge-kvs, teamwork-graph, ro
 
 - https://github.com/vivramkrishna/looseends
 - https://github.com/vivramkrishna/looseends/blob/main/docs/JUDGES.md
-- `{{YOUTUBE}}`
+- {{YOUTUBE_V1}}
+- {{YOUTUBE_V2}} (judge walkthrough, 3:19)
+- {{YOUTUBE_V3}} (complete feature guide, 6:23)
 
 ## Image gallery (upload in this order; captions in brackets)
 
@@ -70,7 +72,7 @@ leaver, has left the company in every test run and never once actually gone.
 **Before someone leaves, Loose Ends finds what will break, lock or go dark in Jira and Confluence, moves it to the right
 people with your approval, checks every change, and keeps the offboarding ticket open until nothing is left.**
 
-🎬 [Demo video (4:06)]({{YOUTUBE}}) · 🧭 [Judge guide](https://github.com/vivramkrishna/looseends/blob/main/docs/JUDGES.md) · 💻 [Source code (MIT)](https://github.com/vivramkrishna/looseends)
+🎬 [Demo video (4:06)]({{YOUTUBE_V1}}) · ▶️ [Judge walkthrough (3:19)]({{YOUTUBE_V2}}) · 📖 [Every feature (6:23)]({{YOUTUBE_V3}}) · 🧭 [Judge guide](https://github.com/vivramkrishna/looseends/blob/main/docs/JUDGES.md) · 💻 [Source code (MIT)](https://github.com/vivramkrishna/looseends)
 
 ### Inspiration
 
@@ -106,7 +108,7 @@ a time, usually after something has already broken.
 
 Forge UI Kit modules (`jira:adminPage`, `jira:globalPage`, `jira:issuePanel`, `jira:workflowValidator`, `rovo:agent`,
 `rovo:mcp`, scheduled triggers), Forge SQL and KVS, Jira and Confluence REST, and three persisted Teamwork Graph Cypher
-queries. Every decision comes from a pure TypeScript engine with no I/O: 168 unit, property, invariant and fake-site
+queries. Every decision comes from a pure TypeScript engine with no I/O: 171 unit, property, invariant and fake-site
 tests. A benchmark of synthetic orgs with a frozen holdout (15 orgs, 2,143 planted objects, never tuned on) gates every
 release, and CI runs it on every push.
 

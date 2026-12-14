@@ -9,15 +9,15 @@
 [![Rovo](https://img.shields.io/badge/Rovo-agent%20%2B%203%20actions-6554C0)](#what-it-does)
 [![MCP](https://img.shields.io/badge/MCP-3%20tools-6554C0)](#what-it-does)
 [![Runs on Atlassian](https://img.shields.io/badge/Runs%20on-Atlassian-36B37E)](#trust-and-safety)
-[![Tests](https://img.shields.io/badge/tests-168%20passing-36B37E)](#development)
+[![Tests](https://img.shields.io/badge/tests-171%20passing-36B37E)](#development)
 [![Holdout](https://img.shields.io/badge/holdout-544%2F544%20blocking%20found-36B37E)](docs/BENCHMARK.md)
 [![MIT](https://img.shields.io/badge/licence-MIT-lightgrey)](LICENSE)
 
-Codegeist 2026 entry · **Apps for Business Teams** · bonus prizes: Teamwork Graph, Agents, MCP · Devpost: _coming soon_
+Codegeist 2026 entry · **Apps for Business Teams** · bonus prizes: Teamwork Graph, Agents, MCP · Devpost: <!--link:devpost-->_coming soon_<!--/link-->
 
 [![Loose Ends: someone leaves, what breaks? Watch the videos](docs/images/video-thumbnail.jpg)](docs/submission/VIDEOS.md)
 
-**[Watch the videos](docs/submission/VIDEOS.md)**: the submission video (the problem, how it breaks, the fix, how it is
+**Submission video (4:06):** <!--link:v1-->_coming soon_<!--/link--> · **[All videos](docs/submission/VIDEOS.md)**: the submission video (the problem, how it breaks, the fix, how it is
 built), a step-by-step judge walkthrough and a complete feature guide.
 
 > Deactivating someone removes their access. Nothing moves what they were holding.
@@ -60,7 +60,7 @@ blocking was open, **600 of 600** scenarios.
 
 | Criteria | Evidence |
 |---|---|
-| Technological implementation | Pure TypeScript engine with no I/O, resumable 12 s scan steps, read-back executor with undo, hash-chained audit, 168 tests, a frozen holdout with a release gate, CI on every push |
+| Technological implementation | Pure TypeScript engine with no I/O, resumable 12 s scan steps, read-back executor with undo, hash-chained audit, 171 tests, a frozen holdout with a release gate, CI on every push |
 | Design | "Try Loose Ends in 3 minutes" card in the app; one-click demo data; a case reads Scan → Impact → Successors → Approve → Dry run → Execute → Handover → Verdict; every row says why |
 | Potential impact | Atlassian's own tracker: AX-1166 (484 votes), ACCESS-720 (214); on the demo, 36 things would break, lock or go dark for one person, and the live check finds 30 of 30 planted problems |
 | Innovation | The other Codegeist 2026 handover entries cover knowledge silos, cover plans and shift handovers; the closest Marketplace app (Leaver Guard) is Jira-only. None checks Confluence locks, automation that runs as the person, or gates the offboarding ticket ([COMPETITORS.md](docs/COMPETITORS.md)) |
@@ -202,7 +202,7 @@ Graph rows are candidates and evidence; ownership is always confirmed with REST 
 
 ## Trust and safety
 
-- Every screen and action requires the global *Administer Jira* permission (except *Incoming handovers*, which shows people only their own items); reads and writes run as that admin, so Atlassian's own permissions apply.
+- Every screen and action requires the global *Administer Jira* permission (except *Incoming handovers*, which shows people only their own items, and the ticket panel, which shows non-admins only the verdict); reads and writes run as that admin, so Atlassian's own permissions apply.
 - Every write goes plan → approve → dry run → execute → read-back; idempotent (sha256 per item), drift-safe, page body unchanged on owner change (hash checked), widening access is always labelled.
 - Confidential by default: no runbook, ticket comment or walkthrough task until an admin presses Announce; reassignments send no email.
 - Hash-chained audit log of every scan, decision, approval, write, undo, attestation, upload and setting; **Verify chain** in the Audit tab.
@@ -220,8 +220,8 @@ Deactivating or deleting accounts (that's Atlassian Admin or your IdP) · leave 
 - Pages only the leaver can view are invisible to anyone else; the coverage panel says so.
 - The Teamwork Graph needs an org admin to approve scopes and can lag.
 - Space admins are added by hand from a link (Confluence's API refused it); the app verifies.
-- Goals and projects in Atlassian Home (X2) are not collected. Group email subscriptions (J2) and per-person notification and security scheme entries (J16) are read from Jira's API but have not been seen on a live site.
-- Assets (X3) finds objects whose *User* attribute names the person; schemas that point to a separate "People" object type instead are not followed. Whiteboards and databases (C9) are reported only (no owner API).
+- Goals and projects in Atlassian Home are not collected. Group email subscriptions and per-person notification and security scheme entries are read from Jira's API but have not been seen on a live site.
+- Assets finds objects whose *User* attribute names the person; schemas that point to a separate "People" object type instead are not followed. Whiteboards and databases are reported only (no owner API).
 - The continuity check gives each person one call (about 18 s); people with a lot of objects show *partial* (a lower bound).
 - Once an account is deactivated, Jira won't let it own things, so Undo stops working.
 - Successor suggestions are evidence, not judgement: a human approves every one.

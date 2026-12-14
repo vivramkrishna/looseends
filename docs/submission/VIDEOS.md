@@ -15,7 +15,7 @@ Rovo chat is not available on free developer sites, so the Rovo step is a card.
 | | |
 |---|---|
 | **V1 · Loose Ends in 4 minutes** | 4:06 (Codegeist limit: under 5:00) |
-| YouTube | _coming soon_ |
+| YouTube | <!--link:v1-->_coming soon_<!--/link--> |
 | Thumbnail | [`docs/images/video-thumbnail.jpg`](../images/video-thumbnail.jpg): background [`docs/images/hero.jpg`](../images/hero.jpg) was generated with ChatGPT (no text or logos in it); the title is set by `video/remotion/Thumbnail.tsx` |
 | Script | [`video/scripts/v1-submission.md`](../../video/scripts/v1-submission.md) |
 | Local file | `video/out/v1.mp4` + `v1.srt` (git-ignored; rebuild with the commands below) |
@@ -30,8 +30,8 @@ live check (30 of 30) → limits.
 
 | Video | Length | For | Script | YouTube |
 |---|---|---|---|---|
-| V2 · Judge walkthrough | 3:19 | Judges following [JUDGES.md](../JUDGES.md) | [v2-judge-walkthrough.md](../../video/scripts/v2-judge-walkthrough.md) | _coming soon_ |
-| V3 · Complete feature guide | 6:23 | Admins evaluating Loose Ends; judges who want depth (14 chapters: start a case, scan and coverage, impact, successors, plan and execute, automation and verdict, runbook, the gate, ticket panel and agents, orphan sweep, team continuity, settings and audit, how it is built) | [v3-feature-guide.md](../../video/scripts/v3-feature-guide.md) | _coming soon_ |
+| V2 · Judge walkthrough | 3:19 | Judges following [JUDGES.md](../JUDGES.md) | [v2-judge-walkthrough.md](../../video/scripts/v2-judge-walkthrough.md) | <!--link:v2-->_coming soon_<!--/link--> |
+| V3 · Complete feature guide | 6:23 | Admins evaluating Loose Ends; judges who want depth (14 chapters: start a case, scan and coverage, impact, successors, plan and execute, automation and verdict, runbook, the gate, ticket panel and agents, orphan sweep, team continuity, settings and audit, how it is built) | [v3-feature-guide.md](../../video/scripts/v3-feature-guide.md) | <!--link:v3-->_coming soon_<!--/link--> |
 
 V3 chapters (paste into the YouTube description):
 
