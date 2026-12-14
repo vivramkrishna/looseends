@@ -1,6 +1,7 @@
 // Deactivation gate: a workflow validator that blocks the transition unless the linked case is
-// READY (or an admin overrode the gate with a reason). It reads the issue property the case service writes
-// whenever the verdict is published (S11: one REST call, well inside the validator's time limit).
+// READY (or an admin overrode the gate with a reason). The issue property the case service writes only points to
+// the case; the verdict and any override come from the app's own storage (see trustedGate). One REST read plus one
+// storage read, well inside the validator's time limit.
 import api, { route } from '@forge/api';
 import { PRODUCT_NAME, VERDICT_PROPERTY_KEY } from '../shared/brand';
 import type { VerdictProperty } from './service';

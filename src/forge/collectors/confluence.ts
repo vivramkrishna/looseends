@@ -268,7 +268,7 @@ export const collectTasks: Collector = async (ctx) => {
 };
 
 /**
- * C9 (P2): whiteboards and databases the leaver owns. Search finds what they contributed to (`type` and
+ * C9: whiteboards and databases the leaver owns. Search finds what they contributed to (`type` and
  * `contributor` work in CQL, VERIFY-LOG C9); the v2 item gives the owner. Report only: there is no owner API.
  */
 export const collectBoardsAndDatabases: Collector = async (ctx, cursor) => {

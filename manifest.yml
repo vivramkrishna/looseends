@@ -198,15 +198,15 @@ permissions:
     - manage:jira-configuration
     - manage:jira-project
     - storage:app
-    - read:board-scope:jira-software       # J5 boards (spike: agile API refused without it)
+    - read:board-scope:jira-software       # J5 boards (the agile API refuses without it)
     - read:board-scope.admin:jira-software # J5 board configuration
     - write:board-scope:jira-software      # demo seed: create the LEOPS board
     - read:project:jira                    # agile API also needs this granular scope
     - read:servicedesk-request             # S10 JSM (also lists the Assets workspace)
-    - read:cmdb-object:jira                # X3 Assets (P2)
+    - read:cmdb-object:jira                # X3 Assets
     - read:cmdb-schema:jira
     - read:cmdb-attribute:jira
-    - read:servicemanagement-insight-objects # S10 Assets (P2)
+    - read:servicemanagement-insight-objects # S10 Assets
     - read:page:confluence
     - write:page:confluence
     - read:space:confluence
@@ -216,11 +216,11 @@ permissions:
     - read:confluence-space.summary
     - write:confluence-content
     - write:confluence-space
-    - write:space.permission:confluence   # v1 space permission add (spike S6)
+    - write:space.permission:confluence   # v1 space permission add
     - search:confluence
     - read:task:confluence
-    - read:whiteboard:confluence           # C9 (P2)
-    - read:database:confluence             # C9 (P2)
+    - read:whiteboard:confluence           # C9
+    - read:database:confluence             # C9
     - read:label:confluence                # C1 labels (v2)
     - read:hierarchical-content:confluence # C1 child pages (v2)
     - delete:page:confluence               # demo removal: pages to the trash (v2)

@@ -1,6 +1,7 @@
 // Automation export analyser. Reads the JSON an admin exports from
 // Jira settings → System → Automation rules → Export. Never executes or renders rule content.
-// ⚠ VERIFY (spike S12): the real export's key names. Unknown keys fall through to "references".
+// Key names match a real rule from Jira's rule API (fixture test/fixtures/api/automation-rule-real.json, checked
+// 21 Nov 2026). Unknown keys fall through to "references", so a new export shape degrades to a weaker finding.
 import type { AutomationHit, AutomationHitKind, AutomationRuleHit, AutomationScan } from '../../shared/types';
 import { cmpStr } from '../util';
 

@@ -241,7 +241,7 @@ function Cases({ init, reloadInit }: { init: InitData; reloadInit: () => Promise
   );
 }
 
-/** Team continuity map (P2): what would break if any one of a project's people left tomorrow. */
+/** Team continuity map: what would break if any one of a project's people left tomorrow. */
 function ContinuityTab() {
   const [st, setSt] = useState<ContinuityState>();
   const [key, setKey] = useState('');
