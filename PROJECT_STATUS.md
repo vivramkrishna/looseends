@@ -1,6 +1,30 @@
 # Loose Ends: project status
 
-_Created 2026-11-27 by Claude. Updated 2026-12-14 (final-submission pass, see the first section). Single source of truth for resuming without chat history._
+_Created 2026-11-27 by Claude. Updated 2026-12-14 evening (V4 built, see the first section). Single source of truth for resuming without chat history._
+
+## 14 Dec 2026, evening (Claude): repo public confirmed, V4 built
+
+**Exact state:** repo `vivramkrishna/looseends` is **PUBLIC** (checked with `gh repo view`; repo page, JUDGES.md and README
+images return 200 signed out), so checklist step 1 is done. YouTube Studio (read 14 Dec evening): **no Loose Ends video
+uploaded yet**; the channel has only Plainsight's five and older unrelated videos.
+
+Done:
+- **V4 "How Loose Ends is built" rendered**: `video/out/v4.mp4` + `v4.srt` (3:18, 18 scenes, Kokoro voice). No new
+  recording: diagram stills with a spotlight per scene (new zoom in `video/remotion/Clip.tsx` `Still`: fits the box,
+  scale capped at 2×, dims the rest, accent outline; shot field `size` in `edit/types.ts`), real code inserts
+  (steps.ts 99–117, engine/index.ts 60–70, executor/runner.ts 70–74, shared/audit.ts 37–49, validator.ts 30–44), the
+  Cypher queries as a wrapped terminal card (README lines are too long for the code view), the 9 Dec tamper and MCP
+  cards, and takes guide-open-case (coverage), benchmark-tab (table), execute (done). v4-11 uses the audit.ts code,
+  not the audit-tab take. V4 registered in `edit/build.ts` and `remotion/Root.tsx`; shots in `video/edit/shots/v4.json`.
+  Script header no longer says DRAFT. Numbers checked: 544/544 and 600/600 (README/BENCHMARK), 24 surfaces,
+  `STEP_BUDGET_MS = 12_000`, tamper test VERIFY-LOG "Gate tamper check (9 Dec)".
+- Docs: V4 row + chapters in `docs/submission/VIDEOS.md`; V4 title/description/chapters in FINAL-CHECKLIST (step 1
+  marked done); `{{YOUTUBE_V4}}` in DEVPOST (link list + story header); README mentions the architecture video.
+  `scripts/fill-links.ts` already accepts `v4=`.
+
+**Next action:** upload V1–V4 to YouTube (V1 Public; titles/descriptions in FINAL-CHECKLIST step 2), then
+`npx tsx scripts/fill-links.ts v1=… v2=… v3=… v4=…` and push; then Devpost (step 4). V5 still needs the human's yes to
+deactivate a test user on northwind-ops.
 
 ## 14 Dec 2026, latest (Claude): final-submission pass (no live-site checks, by the human's instruction)
 

@@ -1,4 +1,4 @@
-# V4 · How Loose Ends is built (target 3:00) · DRAFT, waiting for the human's OK
+# V4 · How Loose Ends is built (target 3:00)
 
 Audience: judges scoring Technological Implementation, and developers. Job: how a scan becomes a verdict the gate can
 trust, built around the draw.io diagram (`still:architecture` with a highlight box per scene) and short code inserts

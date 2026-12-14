@@ -32,6 +32,7 @@ live check (30 of 30) → limits.
 |---|---|---|---|---|
 | V2 · Judge walkthrough | 3:19 | Judges following [JUDGES.md](../JUDGES.md) | [v2-judge-walkthrough.md](../../video/scripts/v2-judge-walkthrough.md) | <!--link:v2-->_coming soon_<!--/link--> |
 | V3 · Complete feature guide | 6:23 | Admins evaluating Loose Ends; judges who want depth (14 chapters: start a case, scan and coverage, impact, successors, plan and execute, automation and verdict, runbook, the gate, ticket panel and agents, orphan sweep, team continuity, settings and audit, how it is built) | [v3-feature-guide.md](../../video/scripts/v3-feature-guide.md) | <!--link:v3-->_coming soon_<!--/link--> |
+| V4 · How Loose Ends is built | 3:18 | Judges scoring technical implementation; developers (one service, resumable scan, Teamwork Graph, pure engine and benchmark, executor precheck and read-back, hash-chained audit, a gate that trusts app storage, read-only agents, jobs) | [v4-architecture.md](../../video/scripts/v4-architecture.md) | <!--link:v4-->_coming soon_<!--/link--> |
 
 V3 chapters (paste into the YouTube description):
 
@@ -50,6 +51,24 @@ V3 chapters (paste into the YouTube description):
 4:54 Team continuity
 5:09 Settings, audit and proof
 5:49 How it is built
+```
+
+V4 was built on 14 Dec 2026 with no new recording: the architecture diagram with a spotlight per scene, real code
+from this repository (line numbers on screen), the 9 Dec terminal cards and takes from 10–13 Dec.
+
+V4 chapters:
+
+```
+0:00 One Forge app
+0:13 Five entry points, one service
+0:36 Resumable scans and coverage
+0:56 Teamwork Graph
+1:10 A pure engine, tested hard
+1:38 Executor: precheck, read back, undo
+2:02 Hash-chained audit
+2:13 The deactivation gate
+2:43 Read-only agents
+2:52 Jobs and triggers
 ```
 
 Upload V1 as **public** (Codegeist rule); V2 can be public or unlisted. Upload each `.srt` as English captions.

@@ -2,7 +2,9 @@
 
 In order. Deadline **22 Dec 2026, 12:00 PT** (23 Dec 01:30 IST); target 19 Dec. Each step says who does it.
 
-## 1. Make the repository public (you)
+## 1. Make the repository public (you) · DONE
+
+Checked 14 Dec: `gh repo view` reports PUBLIC; the repo, JUDGES.md and README images return 200 without signing in.
 
 Scanned 14 Dec: no tokens, keys or passwords in any commit or file. The only personal detail is the **commit author
 email on all 112 commits** (GitHub shows it once public). Leave it (common), or ask Claude to rewrite the history
@@ -77,13 +79,35 @@ Every feature of Loose Ends, one chapter each. Source: https://github.com/vivram
 5:49 How it is built
 ```
 
-V4 (architecture) and V5 (without Loose Ends) are scripts only (`video/scripts/v4-architecture.md`,
-`v5-without-loose-ends.md`); V5 needs a test user deactivated on your yes.
+### V4 · `video/out/v4.mp4` (3:18) · Public or Unlisted · captions `v4.srt`
+
+Title: `How Loose Ends works: a Forge app from scan to a gate you can't edit open`
+
+Description:
+```
+How Loose Ends is built, from a scan to a deactivation gate that can't be edited open. One Forge app, everything inside Atlassian, no outside hosts and no AI model.
+
+0:00 One Forge app
+0:13 Five entry points, one service
+0:36 Resumable scans and coverage
+0:56 Teamwork Graph
+1:10 A pure engine, tested hard
+1:38 Executor: precheck, read back, undo
+2:02 Hash-chained audit
+2:13 The deactivation gate
+2:43 Read-only agents
+2:52 Jobs and triggers
+
+Source, benchmark and verify log: https://github.com/vivramkrishna/looseends
+```
+
+V5 (without Loose Ends) is a script only (`video/scripts/v5-without-loose-ends.md`); it needs a test user deactivated
+on your yes.
 
 ## 3. Send Claude the URLs (you); Claude swaps them in and pushes
 
 ```bash
-npx tsx scripts/fill-links.ts v1=https://youtu.be/… v2=https://youtu.be/… v3=https://youtu.be/…
+npx tsx scripts/fill-links.ts v1=https://youtu.be/… v2=https://youtu.be/… v3=https://youtu.be/… v4=https://youtu.be/…
 ```
 
 This fills README (link and thumbnail), `docs/submission/VIDEOS.md` and every `{{…}}` token in `DEVPOST.md`. After you

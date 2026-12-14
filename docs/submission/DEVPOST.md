@@ -42,6 +42,7 @@ forge, typescript, react, forge-ui-kit, forge-sql, forge-kvs, teamwork-graph, ro
 - {{YOUTUBE_V1}}
 - {{YOUTUBE_V2}} (judge walkthrough, 3:19)
 - {{YOUTUBE_V3}} (complete feature guide, 6:23)
+- {{YOUTUBE_V4}} (how it is built, 3:18)
 
 ## Image gallery (upload in this order; captions in brackets)
 
@@ -72,7 +73,7 @@ leaver, has left the company in every test run and never once actually gone.
 **Before someone leaves, Loose Ends finds what will break, lock or go dark in Jira and Confluence, moves it to the right
 people with your approval, checks every change, and keeps the offboarding ticket open until nothing is left.**
 
-🎬 [Demo video (4:06)]({{YOUTUBE_V1}}) · ▶️ [Judge walkthrough (3:19)]({{YOUTUBE_V2}}) · 📖 [Every feature (6:23)]({{YOUTUBE_V3}}) · 🧭 [Judge guide](https://github.com/vivramkrishna/looseends/blob/main/docs/JUDGES.md) · 💻 [Source code (MIT)](https://github.com/vivramkrishna/looseends)
+🎬 [Demo video (4:06)]({{YOUTUBE_V1}}) · ▶️ [Judge walkthrough (3:19)]({{YOUTUBE_V2}}) · 📖 [Every feature (6:23)]({{YOUTUBE_V3}}) · 🏗️ [How it's built (3:18)]({{YOUTUBE_V4}}) · 🧭 [Judge guide](https://github.com/vivramkrishna/looseends/blob/main/docs/JUDGES.md) · 💻 [Source code (MIT)](https://github.com/vivramkrishna/looseends)
 
 ### Inspiration
 

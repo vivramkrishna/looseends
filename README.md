@@ -18,7 +18,7 @@ Codegeist 2026 entry · **Apps for Business Teams** · bonus prizes: Teamwork Gr
 [![Loose Ends: someone leaves, what breaks? Watch the videos](docs/images/video-thumbnail.jpg)](docs/submission/VIDEOS.md)
 
 **Submission video (4:06):** <!--link:v1-->_coming soon_<!--/link--> · **[All videos](docs/submission/VIDEOS.md)**: the submission video (the problem, how it breaks, the fix, how it is
-built), a step-by-step judge walkthrough and a complete feature guide.
+built), a step-by-step judge walkthrough, a complete feature guide and an architecture walkthrough.
 
 > Deactivating someone removes their access. Nothing moves what they were holding.
 

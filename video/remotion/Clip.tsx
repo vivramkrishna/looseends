@@ -58,10 +58,27 @@ const SpeedChip: React.FC<{ rate: number }> = ({ rate }) => (
   </div>
 );
 
-export const Still: React.FC<{ src: string; zoom?: Box; fit?: 'contain' | 'cover' }> = ({ src, fit = 'contain' }) => {
+export const Still: React.FC<{ src: string; zoom?: Box; fit?: 'contain' | 'cover'; size?: { width: number; height: number } }> = ({ src, zoom, fit = 'contain', size }) => {
   const frame = useCurrentFrame();
-  const { durationInFrames } = useVideoConfig();
+  const { durationInFrames, width: W, height: H } = useVideoConfig();
   const s = interpolate(frame, [0, durationInFrames], [1, 1.06]);
+  if (zoom && size) {
+    // Spotlight one part of a diagram: fit the box (with some context around it) above the caption band,
+    // dim everything else, and draw an accent outline that fades in.
+    const pad = 1.3;
+    const scale = Math.min(2, (W - 160) / (zoom.width * pad), (H - 300) / (zoom.height * pad)) * s;
+    const cx = W / 2, cy = (H - 140) / 2 + 10;
+    const left = cx - (zoom.x + zoom.width / 2) * scale;
+    const top = cy - (zoom.y + zoom.height / 2) * scale;
+    const o = interpolate(frame, [4, 16], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+    return (
+      <AbsoluteFill style={{ background: '#fff', overflow: 'hidden' }}>
+        <img src={staticFile(src)} style={{ position: 'absolute', left, top, width: size.width * scale, height: size.height * scale }} />
+        <div style={{ position: 'absolute', left: left + zoom.x * scale - 12, top: top + zoom.y * scale - 12, width: zoom.width * scale + 24, height: zoom.height * scale + 24,
+          borderRadius: 18, border: `6px solid ${C.accent}`, boxShadow: `0 0 0 4000px rgba(11,15,23,${0.45 * o})`, opacity: o }} />
+      </AbsoluteFill>
+    );
+  }
   return (
     <AbsoluteFill style={{ background: C.bg, justifyContent: 'center', alignItems: 'center', padding: 60 }}>
       <img src={staticFile(src)} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: fit, transform: `scale(${s})`, borderRadius: 14, boxShadow: '0 30px 80px rgba(0,0,0,.5)' }} />

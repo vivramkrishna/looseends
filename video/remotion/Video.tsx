@@ -24,7 +24,7 @@ export const VideoFromTimeline: React.FC<{ timeline: Timeline }> = ({ timeline }
 const Picture: React.FC<{ scene: TimelineScene }> = ({ scene }) => {
   const sh = scene.shot;
   if ('clip' in sh) return scene.clip ? <Clip scene={scene} /> : <Missing text={`clip ${sh.clip} not recorded yet`} />;
-  if ('still' in sh) return <Still src={sh.still} zoom={sh.zoom} fit={sh.fit} />;
+  if ('still' in sh) return <Still src={sh.still} zoom={sh.zoom} fit={sh.fit} size={sh.size} />;
   if ('card' in sh) return <Card spec={sh.card} />;
   if ('diagram' in sh) return <Missing text={`diagram ${sh.diagram}`} />;
   if ('code' in sh) return <CodeView {...sh.code} />;

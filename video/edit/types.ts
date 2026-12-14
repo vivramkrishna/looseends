@@ -20,7 +20,7 @@ export type CardSpec =
 
 export type Shot =
   | { clip: string; from?: ClipPoint; to?: ClipPoint; zoom?: 'auto' | 'none' | Box | string; maxRate?: number; split?: string }
-  | { still: string; zoom?: Box; fit?: 'contain' | 'cover' }
+  | { still: string; zoom?: Box; fit?: 'contain' | 'cover'; size?: { width: number; height: number } }
   | { video: string; from?: number; to?: number; zoom?: Box; maxRate?: number; audio?: boolean }
   | { card: CardSpec }
   | { diagram: string }
