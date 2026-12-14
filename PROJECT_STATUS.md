@@ -293,9 +293,9 @@ Done and pushed (b0f007b, e852b74, a12ae68, e38b35b):
   `docs/images/video-thumbnail-3x2.jpg` (1500×1000); README Overview table, test badge 168, 4 new screenshots, docs list
   with SECURITY.md and build records; HUMAN-TODO marked historical; GitHub topics added (gh).
 - [x] VERIFY-LOG "V3 takes … (13 Dec 2026)".
-- [~] Renders: one background job renders V2 (re-render with the Add-the-gate scene), then V3. Logs:
-  `/tmp/claude-1000/s/237337393403/scratchpad/v2-render.log`, `v3-render.log`. The 11 Dec V2 render was cut off when
-  the session ended, so `video/out/v2.mp4` was the old cut until this job finishes.
+- [x] Renders done and checked with contact sheets (14 Dec): `video/out/v1.mp4` 4:06, `v2.mp4` 3:19 (Add the gate
+  scene in), `v3.mp4` 6:23 (14 chapters, `v3-chapters.txt`), each with an `.srt`. Lengths and V3 chapters are in
+  docs/submission/VIDEOS.md.
 
 Left for the human (only they can):
 - Make the repo public (author email is in commit metadata; Plainsight's human did this for Plainsight). Until then
@@ -304,5 +304,7 @@ Left for the human (only they can):
   "coming soon" in README/VIDEOS.md.
 - Devpost form (bonus choice, personal fields, eligibility boxes).
 
-Next action (Claude): when the render job finishes → contact sheets for V2 and V3 → fix and re-render if needed → fill
-lengths and V3 chapters (`video/out/v3-chapters.txt`) into VIDEOS.md → commit, push.
+**Exact state (14 Dec):** everything Claude can do is done and pushed. Code, docs, three videos, Devpost draft.
+**Recommended next action (human):** make the repo public, upload V1 (public) + V2/V3 to YouTube with the `.srt`
+files and `docs/images/video-thumbnail.jpg`, then tell Claude the URLs: Claude replaces `{{YOUTUBE}}` in
+docs/submission/DEVPOST.md and "coming soon" in README.md/VIDEOS.md, and helps fill the Devpost form.

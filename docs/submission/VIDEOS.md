@@ -30,8 +30,27 @@ live check (30 of 30) → limits.
 
 | Video | Length | For | Script | YouTube |
 |---|---|---|---|---|
-| V2 · Judge walkthrough | _after render_ | Judges following [JUDGES.md](../JUDGES.md) | [v2-judge-walkthrough.md](../../video/scripts/v2-judge-walkthrough.md) | _coming soon_ |
-| V3 · Complete feature guide | _after render_ | Admins evaluating Loose Ends; judges who want depth (14 chapters: start a case, scan and coverage, impact, successors, plan and execute, automation and verdict, runbook, the gate, ticket panel and agents, orphan sweep, team continuity, settings and audit, how it is built) | [v3-feature-guide.md](../../video/scripts/v3-feature-guide.md) | _coming soon_ |
+| V2 · Judge walkthrough | 3:19 | Judges following [JUDGES.md](../JUDGES.md) | [v2-judge-walkthrough.md](../../video/scripts/v2-judge-walkthrough.md) | _coming soon_ |
+| V3 · Complete feature guide | 6:23 | Admins evaluating Loose Ends; judges who want depth (14 chapters: start a case, scan and coverage, impact, successors, plan and execute, automation and verdict, runbook, the gate, ticket panel and agents, orphan sweep, team continuity, settings and audit, how it is built) | [v3-feature-guide.md](../../video/scripts/v3-feature-guide.md) | _coming soon_ |
+
+V3 chapters (paste into the YouTube description):
+
+```
+0:00 What Loose Ends does
+0:32 Start a case
+0:55 The scan and its coverage
+1:18 Impact
+1:48 Successors
+2:14 Plan, dry run, execute, undo
+2:46 Automation, checklist and verdict
+3:41 Handover runbook
+3:52 The deactivation gate
+4:24 Where else it shows up
+4:38 Orphan sweep
+4:54 Team continuity
+5:09 Settings, audit and proof
+5:49 How it is built
+```
 
 Upload V1 as **public** (Codegeist rule); V2 can be public or unlisted. Upload each `.srt` as English captions.
 
