@@ -15,10 +15,11 @@
 
 Codegeist 2026 entry · **Apps for Business Teams** · bonus prizes: Teamwork Graph, Agents, MCP · Devpost: <!--link:devpost-->_coming soon_<!--/link-->
 
-[![Loose Ends: someone leaves, what breaks? Watch the videos](docs/images/video-thumbnail.jpg)](docs/submission/VIDEOS.md)
+[![Loose Ends: someone leaves, what breaks? Watch the videos](docs/images/video-thumbnail.jpg)](https://youtu.be/IN_x4nMTcKE)
 
-**Submission video (4:06):** <!--link:v1-->_coming soon_<!--/link--> · **[All videos](docs/submission/VIDEOS.md)**: the submission video (the problem, how it breaks, the fix, how it is
-built), a step-by-step judge walkthrough, a complete feature guide and an architecture walkthrough.
+**Submission video (4:06):** <!--link:v1-->[youtu.be/IN_x4nMTcKE](https://youtu.be/IN_x4nMTcKE)<!--/link--> · **[All videos](docs/submission/VIDEOS.md)**: the submission video (the problem, how it breaks, the fix, how it is
+built), a step-by-step [judge walkthrough](https://youtu.be/VxPEugdfaj0), a [complete feature guide](https://youtu.be/oInfJUa896k)
+and an [architecture walkthrough](https://youtu.be/vqsQG5DssNY).
 
 > Deactivating someone removes their access. Nothing moves what they were holding.
 

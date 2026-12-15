@@ -19,7 +19,11 @@ gh repo edit vivramkrishna/looseends --visibility public --accept-visibility-cha
 
 After this, the privacy and support links on the install page and the images in DEVPOST.md work.
 
-## 2. Upload the videos to YouTube (you)
+## 2. Upload the videos to YouTube (you) · DONE 15 Dec
+
+All four Public with captions and thumbnails: V1 https://youtu.be/IN_x4nMTcKE · V2 https://youtu.be/VxPEugdfaj0 ·
+V3 https://youtu.be/oInfJUa896k · V4 https://youtu.be/vqsQG5DssNY (checked signed out with oEmbed; captions show
+"Published" in Studio → Subtitles). V1's description lists the other three.
 
 Files are on this machine only (`video/out/`, git-ignored). For each: Visibility as below, "No, it's not made for
 kids", Subtitles → Upload file → *With timing* → the `.srt`. Devpost refuses unlisted videos, so **V1 must be Public**.
@@ -104,7 +108,7 @@ Source, benchmark and verify log: https://github.com/vivramkrishna/looseends
 V5 (without Loose Ends) is a script only (`video/scripts/v5-without-loose-ends.md`); it needs a test user deactivated
 on your yes.
 
-## 3. Send Claude the URLs (you); Claude swaps them in and pushes
+## 3. Send Claude the URLs (you); Claude swaps them in and pushes · DONE 15 Dec (Devpost URL still to add)
 
 ```bash
 npx tsx scripts/fill-links.ts v1=https://youtu.be/… v2=https://youtu.be/… v3=https://youtu.be/… v4=https://youtu.be/…

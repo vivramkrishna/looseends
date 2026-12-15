@@ -1,6 +1,32 @@
 # Loose Ends: project status
 
-_Created 2026-11-27 by Claude. Updated 2026-12-14 evening (V4 built, see the first section). Single source of truth for resuming without chat history._
+_Created 2026-11-27 by Claude. Updated 2026-12-15 (videos on YouTube, see the first section). Single source of truth for resuming without chat history._
+
+## 15 Dec 2026 (Claude): V1–V4 on YouTube, links filled
+
+**Exact state:** all four videos are **Public** on the human's channel (human's yes on 15 Dec: "everything should be
+public for devpost"): **V1** https://youtu.be/IN_x4nMTcKE · **V2** https://youtu.be/VxPEugdfaj0 · **V3**
+https://youtu.be/oInfJUa896k · **V4** https://youtu.be/vqsQG5DssNY. Confirmed public signed out via oEmbed; English
+`.srt` captions show "Published" on each video's Subtitles page. Titles/descriptions from FINAL-CHECKLIST (V3/V4 with
+chapters); not made for kids, no paid promotion, altered content No, English, Science and technology. V1 description
+got a "More videos" block. Description links are plain text until the channel does YouTube's one-off phone
+verification (Studio → Settings → Channel → Feature eligibility; human only).
+
+How it was done (for next time): the human picked the four mp4s in YouTube's upload dialog (the Chrome extension's
+`file_upload` caps a call at 10 MB, and only reads session folders, so captions and thumbnails were copied to the session
+scratchpad first; a localhost fetch from the Studio page is held by Chrome's local-network permission, which we didn't
+grant). Captions: subtitle editor → ⋮ → Upload file → With timing → hand the `.srt` to the hidden `captions-file-loader`
+input (don't click Continue: it opens the native picker).
+
+New thumbnails `docs/images/videos/v2.jpg`, `v3.jpg`, `v4.jpg` (1920×1080) from `video/remotion/Thumbnail.tsx`, which now
+takes optional props `tag`, `line1`, `line2`, `sub` (no props = V1's thumbnail, byte-identical). Repo: `fill-links.ts`
+run for v1–v4 (README, VIDEOS.md, DEVPOST.md); README links V2–V4; JUDGES.md "Prefer to watch first?" line; VIDEOS.md
+and FINAL-CHECKLIST steps 2–3 marked done.
+
+**Next action:** Devpost (FINAL-CHECKLIST step 4): create/fill the project from DEVPOST.md (Claude can fill it in the
+human's Chrome; the human fills personal/eligibility fields, picks the one bonus prize and presses Submit), then
+`npx tsx scripts/fill-links.ts devpost=https://devpost.com/software/…` and push. Optional: V5 needs a yes to deactivate
+a test user on northwind-ops.
 
 ## 14 Dec 2026, evening (Claude): repo public confirmed, V4 built
 

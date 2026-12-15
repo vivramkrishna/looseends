@@ -1,7 +1,7 @@
 # Loose Ends videos
 
 V1 is the Codegeist submission video. V2 follows the judge path step by step. V3 covers every feature, one chapter
-each. All three were recorded live on the demo site
+each. V4 shows how it is built. V1–V3 were recorded live on the demo site
 `northwind-ops` with the **production** install (10–11 Dec 2026, [VERIFY-LOG](../VERIFY-LOG.md) "Recording-site reset,
 sharing, V2 takes") and edited with the pipeline in [`video/`](../../video/): Playwright over Chrome DevTools for the
 takes, Kokoro (local) for the narration voice, Remotion for the cut, burned-in captions plus an `.srt`.
@@ -15,7 +15,7 @@ Rovo chat is not available on free developer sites, so the Rovo step is a card.
 | | |
 |---|---|
 | **V1 · Loose Ends in 4 minutes** | 4:06 (Codegeist limit: under 5:00) |
-| YouTube | <!--link:v1-->_coming soon_<!--/link--> |
+| YouTube | <!--link:v1-->[youtu.be/IN_x4nMTcKE](https://youtu.be/IN_x4nMTcKE)<!--/link--> |
 | Thumbnail | [`docs/images/video-thumbnail.jpg`](../images/video-thumbnail.jpg): background [`docs/images/hero.jpg`](../images/hero.jpg) was generated with ChatGPT (no text or logos in it); the title is set by `video/remotion/Thumbnail.tsx` |
 | Script | [`video/scripts/v1-submission.md`](../../video/scripts/v1-submission.md) |
 | Local file | `video/out/v1.mp4` + `v1.srt` (git-ignored; rebuild with the commands below) |
@@ -30,9 +30,9 @@ live check (30 of 30) → limits.
 
 | Video | Length | For | Script | YouTube |
 |---|---|---|---|---|
-| V2 · Judge walkthrough | 3:19 | Judges following [JUDGES.md](../JUDGES.md) | [v2-judge-walkthrough.md](../../video/scripts/v2-judge-walkthrough.md) | <!--link:v2-->_coming soon_<!--/link--> |
-| V3 · Complete feature guide | 6:23 | Admins evaluating Loose Ends; judges who want depth (14 chapters: start a case, scan and coverage, impact, successors, plan and execute, automation and verdict, runbook, the gate, ticket panel and agents, orphan sweep, team continuity, settings and audit, how it is built) | [v3-feature-guide.md](../../video/scripts/v3-feature-guide.md) | <!--link:v3-->_coming soon_<!--/link--> |
-| V4 · How Loose Ends is built | 3:18 | Judges scoring technical implementation; developers (one service, resumable scan, Teamwork Graph, pure engine and benchmark, executor precheck and read-back, hash-chained audit, a gate that trusts app storage, read-only agents, jobs) | [v4-architecture.md](../../video/scripts/v4-architecture.md) | <!--link:v4-->_coming soon_<!--/link--> |
+| V2 · Judge walkthrough | 3:19 | Judges following [JUDGES.md](../JUDGES.md) | [v2-judge-walkthrough.md](../../video/scripts/v2-judge-walkthrough.md) | <!--link:v2-->[youtu.be/VxPEugdfaj0](https://youtu.be/VxPEugdfaj0)<!--/link--> |
+| V3 · Complete feature guide | 6:23 | Admins evaluating Loose Ends; judges who want depth (14 chapters: start a case, scan and coverage, impact, successors, plan and execute, automation and verdict, runbook, the gate, ticket panel and agents, orphan sweep, team continuity, settings and audit, how it is built) | [v3-feature-guide.md](../../video/scripts/v3-feature-guide.md) | <!--link:v3-->[youtu.be/oInfJUa896k](https://youtu.be/oInfJUa896k)<!--/link--> |
+| V4 · How Loose Ends is built | 3:18 | Judges scoring technical implementation; developers (one service, resumable scan, Teamwork Graph, pure engine and benchmark, executor precheck and read-back, hash-chained audit, a gate that trusts app storage, read-only agents, jobs) | [v4-architecture.md](../../video/scripts/v4-architecture.md) | <!--link:v4-->[youtu.be/vqsQG5DssNY](https://youtu.be/vqsQG5DssNY)<!--/link--> |
 
 V3 chapters (paste into the YouTube description):
 
@@ -71,7 +71,9 @@ V4 chapters:
 2:52 Jobs and triggers
 ```
 
-Upload V1 as **public** (Codegeist rule); V2 can be public or unlisted. Upload each `.srt` as English captions.
+All four are on YouTube as **Public** (15 Dec 2026; Devpost refuses unlisted videos), each with English `.srt`
+captions and a thumbnail (V1: `docs/images/video-thumbnail.jpg`; V2–V4: `docs/images/videos/v2–v4.jpg`, made by
+`video/remotion/Thumbnail.tsx` with props `tag`, `line1`, `line2`, `sub`). Upload V1 as **public** (Codegeist rule); V2 can be public or unlisted. Upload each `.srt` as English captions.
 
 ## Rebuild a video
 

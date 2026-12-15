@@ -8,7 +8,7 @@ by `npx tsx scripts/fill-links.ts v1=… v2=… v3=… devpost=…` after the up
 |---|---|
 | Forge app integrating an Atlassian product | Jira + Confluence + Rovo + Teamwork Graph, [Technology explanation](#technology-explanation) |
 | Category and bonus prize | [Additional info](#additional-info) |
-| Public YouTube video under 5 minutes | V1, 4:06 (`video/out/v1.mp4`) → `{{YOUTUBE_V1}}` |
+| Public YouTube video under 5 minutes | V1, 4:06 (`video/out/v1.mp4`) → `https://youtu.be/IN_x4nMTcKE` |
 | Installation link plus all setup steps | [Installation link](#installation-link) and [Testing instructions](#testing-instructions) |
 | Text description of features | [About the project](#about-the-project) |
 | Bonus write-up | [Bonus prizes](#bonus-prizes) |
@@ -29,7 +29,7 @@ Before someone leaves, find what breaks in Jira and Confluence, move it to the r
 
 ## Video demo link
 
-`{{YOUTUBE_V1}}` (V1, 4:06, public)
+`https://youtu.be/IN_x4nMTcKE` (V1, 4:06, public)
 
 ## Built with
 
@@ -39,10 +39,10 @@ forge, typescript, react, forge-ui-kit, forge-sql, forge-kvs, teamwork-graph, ro
 
 - https://github.com/vivramkrishna/looseends
 - https://github.com/vivramkrishna/looseends/blob/main/docs/JUDGES.md
-- {{YOUTUBE_V1}}
-- {{YOUTUBE_V2}} (judge walkthrough, 3:19)
-- {{YOUTUBE_V3}} (complete feature guide, 6:23)
-- {{YOUTUBE_V4}} (how it is built, 3:18)
+- https://youtu.be/IN_x4nMTcKE
+- https://youtu.be/VxPEugdfaj0 (judge walkthrough, 3:19)
+- https://youtu.be/oInfJUa896k (complete feature guide, 6:23)
+- https://youtu.be/vqsQG5DssNY (how it is built, 3:18)
 
 ## Image gallery (upload in this order; captions in brackets)
 
@@ -73,7 +73,7 @@ leaver, has left the company in every test run and never once actually gone.
 **Before someone leaves, Loose Ends finds what will break, lock or go dark in Jira and Confluence, moves it to the right
 people with your approval, checks every change, and keeps the offboarding ticket open until nothing is left.**
 
-🎬 [Demo video (4:06)]({{YOUTUBE_V1}}) · ▶️ [Judge walkthrough (3:19)]({{YOUTUBE_V2}}) · 📖 [Every feature (6:23)]({{YOUTUBE_V3}}) · 🏗️ [How it's built (3:18)]({{YOUTUBE_V4}}) · 🧭 [Judge guide](https://github.com/vivramkrishna/looseends/blob/main/docs/JUDGES.md) · 💻 [Source code (MIT)](https://github.com/vivramkrishna/looseends)
+🎬 [Demo video (4:06)](https://youtu.be/IN_x4nMTcKE) · ▶️ [Judge walkthrough (3:19)](https://youtu.be/VxPEugdfaj0) · 📖 [Every feature (6:23)](https://youtu.be/oInfJUa896k) · 🏗️ [How it's built (3:18)](https://youtu.be/vqsQG5DssNY) · 🧭 [Judge guide](https://github.com/vivramkrishna/looseends/blob/main/docs/JUDGES.md) · 💻 [Source code (MIT)](https://github.com/vivramkrishna/looseends)
 
 ### Inspiration
 
