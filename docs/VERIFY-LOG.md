@@ -429,3 +429,25 @@ Verdict step, after Execute).
   falls back to the project's default assignee" for J8, and "goes to someone else, or to nobody" for other MISROUTES
   rows; the README break-mode line matches. Tests: `test/engine/explain.test.ts` (2 new, 173 pass). **Needs a
   production deploy** before the V5 Loose Ends scene is re-recorded.
+
+## 15 Dec 2026 (later): production re-checks, V5 case re-recorded, a fresh-site seed bug fixed
+
+- **V5 case scene re-recorded on production** (deploy 2026-12-15T01:41Z, after the J8 wording fix). The J8 row now
+  reads "After deactivation, new work stops reaching Sam Rivera and silently falls back to the project's default
+  assignee." V5 rendered (1:54, 1920×1080).
+- **looseends-judge1** (production, Jira + Confluence): console loads; **live check 30 of 30**.
+- **looseends-clean** (production, Jira only, no demo data since its last removal): **Load demo data failed**:
+  `400 on /rest/api/3/filter: Field 'component' does not exist or you do not have permission to view it.`
+  Root cause: this site has **no Components field at all** (`GET /rest/api/3/field` lists no `components`; the
+  project's components exist via `/project/{key}/components`, but JQL can't name them, and new work items came out
+  with no component). judge1 and northwind-ops both list `components` (clause `component`). The seed's "LEOPS open
+  payments" filter used `component = Payments`, so Jira refused it and the seed stopped at the filter step.
+  A judge on such a site would have been stuck at step 2 of the guide.
+- **Fix** (`src/forge/seed/index.ts`, step 4): read `/rest/api/3/field` first; with no Components field the filter
+  matches `summary ~ "payment*"` instead, and the seed log says so. Test-first: `test/forge/seed.test.ts` (2 tests;
+  the no-Components one failed with the same 400 before the fix). 175 tests pass, typecheck and lint clean.
+- **Proved live on the same site** (development deploy, DEV install upgraded to the latest major): Load demo data
+  completes (project LEOPS3); scan headline "33 things would break, lock or go dark"; **live check 18 of 18**;
+  "Add the gate for me" → moving LEOPS3-9 to Done is refused: "Loose Ends: not ready to deactivate Vivek Ramakrishna:
+  7 item(s) still break, lock, go dark or misroute, 1 check(s) not done." The production install on looseends-clean
+  stays stuck at the filter step until production is deployed; then "Load demo data" resumes there.

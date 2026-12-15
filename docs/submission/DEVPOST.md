@@ -37,6 +37,7 @@ forge, typescript, react, forge-ui-kit, forge-sql, forge-kvs, teamwork-graph, ro
 
 ## "Try it out" links
 
+- https://vivramkrishna.github.io/looseends/ (install button and all videos)
 - https://github.com/vivramkrishna/looseends
 - https://github.com/vivramkrishna/looseends/blob/main/docs/JUDGES.md
 - https://youtu.be/IN_x4nMTcKE
@@ -73,7 +74,7 @@ leaver, has left the company in every test run and never once actually gone.
 **Before someone leaves, Loose Ends finds what will break, lock or go dark in Jira and Confluence, moves it to the right
 people with your approval, checks every change, and keeps the offboarding ticket open until nothing is left.**
 
-🎬 [Demo video (4:06)](https://youtu.be/IN_x4nMTcKE) · ▶️ [Judge walkthrough (3:19)](https://youtu.be/VxPEugdfaj0) · 📖 [Every feature (6:23)](https://youtu.be/oInfJUa896k) · 🏗️ [How it's built (3:18)](https://youtu.be/vqsQG5DssNY) · 🧭 [Judge guide](https://github.com/vivramkrishna/looseends/blob/main/docs/JUDGES.md) · 💻 [Source code (MIT)](https://github.com/vivramkrishna/looseends)
+🎬 [Demo video (4:06)](https://youtu.be/IN_x4nMTcKE) · ▶️ [Judge walkthrough (3:19)](https://youtu.be/VxPEugdfaj0) · 📖 [Every feature (6:23)](https://youtu.be/oInfJUa896k) · 🏗️ [How it's built (3:18)](https://youtu.be/vqsQG5DssNY) · 🧪 [Live test, without Loose Ends (1:54)]({{YOUTUBE_V5}}) · 🌐 [Website](https://vivramkrishna.github.io/looseends/) · 🧭 [Judge guide](https://github.com/vivramkrishna/looseends/blob/main/docs/JUDGES.md) · 💻 [Source code (MIT)](https://github.com/vivramkrishna/looseends)
 
 ### Inspiration
 
@@ -109,7 +110,7 @@ a time, usually after something has already broken.
 
 Forge UI Kit modules (`jira:adminPage`, `jira:globalPage`, `jira:issuePanel`, `jira:workflowValidator`, `rovo:agent`,
 `rovo:mcp`, scheduled triggers), Forge SQL and KVS, Jira and Confluence REST, and three persisted Teamwork Graph Cypher
-queries. Every decision comes from a pure TypeScript engine with no I/O: 171 unit, property, invariant and fake-site
+queries. Every decision comes from a pure TypeScript engine with no I/O: 175 unit, property, invariant and fake-site
 tests. A benchmark of synthetic orgs with a frozen holdout (15 orgs, 2,143 planted objects, never tuned on) gates every
 release, and CI runs it on every push.
 

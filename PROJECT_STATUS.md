@@ -1,6 +1,70 @@
 # Loose Ends: project status
 
-_Created 2026-11-27 by Claude. Updated 2026-12-15 (V5 filmed, waiting on a production deploy; see the first section). Single source of truth for resuming without chat history._
+_Created 2026-11-27 by Claude. Updated 2026-12-15 (account renamed to Vivek Ramakrishna; V5 filmed, waiting on a production deploy; see the first sections). Single source of truth for resuming without chat history._
+
+## 15 Dec 2026, evening (Claude): "do all of these" pass (V5, Devpost, production checks, seed fix)
+
+Human: "DO ALL OF THESE" (V5 finish + upload, Devpost form, pre-submit check, push, optional items).
+
+**Done:**
+- [x] Production deploy at 2026-12-15T01:41Z had the J8 wording fix. `v5-case` re-recorded (the first run was killed
+  while encoding; re-encoded from the saved frames with `record/encode.ts v5-case`); `edit/build.ts v5`; rendered
+  `video/out/v5.mp4` (1:54). Upload copy (CRF 25, 8 MB, SSIM 0.997 vs the render) in the session scratchpad only.
+- [x] **Devpost project created and filled** (draft): https://devpost.com/software/loose-ends-h83unt (manage URL
+  `devpost.com/submit-to/31572-…/manage/submissions/1349998-loose-ends`). Overview (name, pitch, thumbnail), Project
+  details (story, 15 built-with tags, 7 try-it links, V1 video, 9 gallery images with captions) saved. Additional info
+  filled in the human's Chrome tab but **not saved** (Devpost won't save until the human's required fields are in).
+- [x] looseends-judge1 production: live check 30/30.
+- [x] **Bug found on looseends-clean (production): Load demo data failed** (site has no Components field; the seed's
+  filter JQL named `component`). Fixed test-first (`src/forge/seed/index.ts` step 4, `test/forge/seed.test.ts`), 175
+  tests. Proved live on looseends-clean's DEV install: seed completes, live check 18/18, gate blocks LEOPS3-9.
+  Details in docs/VERIFY-LOG.md (15 Dec, later). Test counts 173→175 in README, index.html, DEVPOST.md.
+- [x] Rovo agent and MCP were already checked live on 9 Dec (DEVPOST bonus sections); the old tracker lines are stale.
+
+**Blocked on the human [!]:**
+1. **YouTube "Daily upload limit reached"** (other videos went up today). V5 upload needs the channel's one-time phone
+   verification (Studio → Settings → Channel → Feature eligibility, or the "Verify" link in the upload dialog) or a 24 h
+   wait. Verification also makes description links clickable.
+2. **`forge deploy -e production`** for the seed fix (safety check refuses it for Claude). No new scopes.
+3. **Devpost Additional info:** submitter type, country, Canada province ("N/A"), organization ("N/A"), bonus prize
+   (recommended: Teamwork Graph), two survey ratings, three eligibility checkboxes, then Save; then Submit.
+
+**Next action:** after (1): upload `v5-upload.mp4` (re-make with the ffmpeg line below if the scratchpad is gone),
+title/description from FINAL-CHECKLIST V5, captions `video/out/v5.srt`, thumbnail `docs/images/videos/v5.jpg`, Public →
+`npx tsx scripts/fill-links.ts v5=… devpost=https://devpost.com/software/loose-ends-h83unt` → V5 card in docs/index.html
+→ add the V5 link to the Devpost story and try-it links → push. After (2): re-run Load demo data on looseends-clean
+production (it resumes at the filter step) and its live check.
+`ffmpeg -i video/out/v5.mp4 -c:v libx264 -preset slow -crf 25 -tune stillimage -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart v5-upload.mp4`
+
+## 15 Dec 2026 (Claude): repo About, landing page, README parity with Plainsight
+
+Human: "keep here in the right install link and also youtube link … see plainsight for reference … readme or docs or
+presentation or whatever".
+- [x] **GitHub Pages** on (main, `/docs`, `docs/.nojekyll` so Markdown with `{{…}}` tokens isn't run through Jekyll):
+  **https://vivramkrishna.github.io/looseends/** = `docs/index.html`, one self-contained page (no outside fonts or
+  scripts): Install button (production install link), demo video, how it works, measured numbers (544/544, 24 surfaces,
+  48/48 read back, 173 tests), video cards V5/V2/V3/V4, three screenshots, doc links.
+- [x] Repo About: website = the Pages URL (GitHub allows one link, so the page carries both install and videos);
+  description ends "Install link and videos on the website"; topics + `people-ops`, `atlassian-forge`.
+- [x] README top like Plainsight's: Install and YouTube badges, one line "Install · Videos · Try it in 3 minutes · Site",
+  a thumbnail table of V2/V5/V3/V4 (V5 uses `{{YOUTUBE_V5}}` until uploaded), `[install-link]` reference at the end;
+  tests badge 173. DEVPOST.md "Try it out" + quick links get the site and V5.
+- [ ] After V5 upload: `npx tsx scripts/fill-links.ts v5=…` (README, VIDEOS.md, DEVPOST.md) and point the V5 card in
+  `docs/index.html` (id `v5`) at the YouTube URL.
+- Not done (Plainsight had them): a YouTube playlist; end screens.
+
+## 15 Dec 2026 (Claude): Atlassian account renamed to the real name
+
+Human: "change the name from Maya Patel to Vivek Ramakrishna in Atlassian". Done on id.atlassian.com → Profile and
+visibility: **Full name and Public name are now "Vivek Ramakrishna"** (both confirmed by Atlassian's "You've updated…"
+messages and still showing after a page reload). This was the recommendation from 14 Dec (the Marketplace install page
+shows "By <account name> (<company>)", and partner verification checks a real identity).
+Knock-on effects (nothing changed for these yet):
+- Products pick the new name up after a short delay (on 9 Dec, Jira `/myself` took about 15 min).
+- The northwind-ops demo case (LEOPS-9) shows the new name after a rescan ("If Vivek Ramakrishna were deactivated
+  today…"). Videos already recorded keep "Maya Patel". Any new recording of the owner's case shows the real name.
+- Docs and scripts that say "Maya Patel" (README, DEVPOST.md, video/scripts/v1, v3, v5, shots JSON, VERIFY-LOG) describe
+  the recorded demo persona; they were left as they are. The owner's personal space on LEDEMO is still named "Maya Patel".
 
 ## 15 Dec 2026, later (Claude): V5 filmed live; one wording bug fixed, waiting on a production deploy
 
@@ -24,7 +88,9 @@ Human: "Yes, do V5" (deactivate a test user on northwind-ops and film what break
   the project default instead. `src/engine/explain.ts` (+2 tests, README break-mode line). Not deployed yet.
 
 **Blocked on the human [!]:** `forge deploy -e production` (the safety check refuses it for Claude, as on 14 Dec). No new
-scopes, so installs update in place.
+scopes, so installs update in place. **Update 15 Dec (pending-work check):** `forge deploy list` shows a production
+deploy at 2026-12-15T01:41Z, two minutes after the fix commit (01:39Z), so this blocker looks cleared; the rescan in the
+next action confirms it (the J8 row should say new work goes to the project default).
 
 **Next action (after the deploy):** `cd video && LE_SCENE_LIMIT_S=600 npx tsx record/run.ts v5-case` (reopens Sam's case
 and rescans, so the row shows the new sentence) → `npx tsx edit/build.ts v5` → `npx remotion render remotion/index.ts V5

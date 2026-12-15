@@ -186,8 +186,13 @@ export async function seedStep(http: Http, repo: Repo, me: string, now: () => nu
         break;
       }
       case 4: { // 4–6. filters
+        // Some sites have no Components field, and Jira then refuses any JQL that names it (looseends-clean, 15 Dec 2026).
+        const fields = await http.json<Array<{ id?: string }>>('jira', 'GET', '/rest/api/3/field');
+        const hasComponents = fields.some((f) => f.id === 'components');
+        if (!hasComponents) st.log.push('Note: this site has no Components field, so "LEOPS open payments" matches by summary instead.');
+        const payments = hasComponents ? 'component = Payments' : 'summary ~ "payment*"';
         const specs = [
-          { name: 'LEOPS open payments', jql: `project = ${pk()} AND component = Payments AND statusCategory != Done`, share: [{ type: 'project', project: { id: st.projectId } }] },
+          { name: 'LEOPS open payments', jql: `project = ${pk()} AND ${payments} AND statusCategory != Done`, share: [{ type: 'project', project: { id: st.projectId } }] },
           { name: 'My triage (private)', jql: `project = ${pk()} AND assignee = currentUser() ORDER BY priority DESC`, share: [] },
           { name: 'Exec weekly', jql: `project = ${pk()} AND updated >= -7d`, share: [{ type: 'authenticated' }] },
         ];
