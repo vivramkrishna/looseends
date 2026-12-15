@@ -8,7 +8,7 @@ const MODE_TEXT: Record<BreakMode, string> = {
   BREAKS: 'stops working',
   LOCKS: 'nobody else can change it',
   DARK: 'nobody else can see it',
-  MISROUTES: 'new work keeps going to them',
+  MISROUTES: 'new work meant for them goes to someone else',
   ORPHANS: 'keeps working with no owner',
   KNOWLEDGE: 'only they know it',
   STALE: 'still names them',
@@ -37,7 +37,13 @@ export function rowSentence(f: Finding, snapshot: OrgSnapshot, lastDay?: string)
       return `${f.title}: locked to ${name} only. Nobody else can change it ${when}.`;
     case 'DARK': return `${f.title}: visible to ${name} only. Nobody else can see it ${when}.`;
     case 'BREAKS': return `${f.title}: ${f.reasons[0]?.text ?? 'stops working'}. It stops working ${when}.`;
-    case 'MISROUTES': return `${f.title}: ${f.reasons[0]?.text ?? 'routes work to them'}. New work keeps going to ${name}.`;
+    case 'MISROUTES': {
+      const why = `${f.title}: ${f.reasons[0]?.text ?? 'routes work to them'}.`;
+      // Observed on a live site (15 Dec 2026): with the component lead deactivated, Jira silently falls back to the
+      // project's default assignee, so new work lands on whoever that is rather than on the right person.
+      if (f.surface === 'J8') return `${why} ${when[0]!.toUpperCase()}${when.slice(1)}, new work stops reaching ${name} and silently falls back to the project's default assignee.`;
+      return `${why} ${when[0]!.toUpperCase()}${when.slice(1)}, new work meant for ${name} goes to someone else, or to nobody.`;
+    }
     default: return `${f.title}: ${f.reasons[0]?.text ?? MODE_TEXT[f.mode]}.`;
   }
 }

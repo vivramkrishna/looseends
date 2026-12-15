@@ -1,35 +1,33 @@
-# V5 · Without Loose Ends: what deactivation actually breaks (target 3:00) · DRAFT, needs the human's yes
+# V5 · Without Loose Ends: what suspending someone actually did (target 2:10)
 
-Audience: anyone who asks "is this a real problem?". Job: show, live, what breaks when a person is deactivated and
-nothing checks first. **Real results only**: lines marked ⟲ are rewritten after filming to match what actually
-happened, including anything that did *not* break.
+Audience: anyone who asks "is this a real problem?". Job: show, live, what happens when a person's access is suspended
+and nothing checks first. **Real results only**, filmed on northwind-ops on 15 Dec 2026, including what did *not*
+break. Every result is logged in `docs/VERIFY-LOG.md` (V5 section).
 
-**Needs the human first:**
-1. A yes to deactivate one test user on northwind-ops (reversible: Atlassian Administration → Directory → Users →
-   Reactivate). Proposed: **Sam Rivera** (invited test account, owns nothing real).
-2. Loose Ends not used on camera (it stays installed; we never open it until the last scene).
-3. No email address in frame: the admin user list shows emails, so that screen is cropped or blurred.
+Test account: **Sam Rivera** (invited, owns nothing real), suspended and then restored. Set-up as Maya (site admin):
+filter "Sam's open payments work" owned by Sam behind the "Payments team board"; component "Payments API" with Sam as
+lead and default assignee; automation flow "Auto-triage new payment work" with Sam as the actor. No email address in
+frame: the recording kit blurs email-shaped text.
 
-Set-up as Maya (admin), all demo objects, before filming:
-- Filter "Sam's open payments" owned by Sam, behind a board column and a dashboard gadget; Sam subscribed to it daily.
-- Component "Payments API" in LEOPS with Sam as component lead and default assignee.
-- Automation rule "Auto-triage payment incidents" with **Sam as the actor**.
-- Page "Payments on-call notes" restricted to Sam only (edit), in LEDEMO.
+Not filmed, and why: the Confluence page only Sam can edit (Confluence won't let an admin set a restriction that leaves
+the admin out); the dashboard gadget and filter subscription from the draft were not set up.
 
 Columns as in V1.
 
 | id | narration | screen | caption | zoom | sec |
 |---|---|---|---|---|---|
-| v5-01 | Sam is leaving. IT does what IT always does: deactivate the account. Nothing else was checked. | rec:admin-deactivate (email blurred) | Deactivate, and nothing else | — | 9 |
-| v5-02 | ⟲ The next day, the team's board still loads, but the column built on Sam's filter shows … | rec:board-after | ⟲ | board | 10 |
-| v5-03 | ⟲ The dashboard gadget that used Sam's filter says … | rec:dashboard-after | ⟲ | gadget | 8 |
-| v5-04 | ⟲ A new work item in Payments API is assigned to … , because Sam is still the component's default assignee. | rec:create-issue-after | ⟲ | assignee | 10 |
-| v5-05 | ⟲ The automation rule that runs as Sam: its audit log shows … | rec:automation-audit-after | ⟲ | audit log | 10 |
-| v5-06 | ⟲ The on-call page restricted to Sam: Maya, a site admin, opens it and sees … | rec:page-after | ⟲ | message | 9 |
-| v5-07 | ⟲ And to fix any of it, Jira now refuses to make a deactivated account the owner of anything, so undo is gone too. | rec:filter-owner-after | Can't undo | — | 9 |
-| v5-08 | Four objects, four different screens, found only when someone hit them. Loose Ends finds them before the account goes. | card:statement | Found before, not after | — | 8 |
-| v5-09 | Reactivated, and the same check with Loose Ends: ⟲ N things would break, lock or go dark, each with a reason. | rec:case-headline | ⟲ | headline | 10 |
-| v5-10 | Recorded live on our demo site on ⟲ date. Results as filmed. | card:end | — | — | 5 |
+| v5-01 | Sam Rivera is a test account on our demo site. Sam is the actor on this automation rule: new payment work that Leo reports goes straight to Priya. | rec:v5-before-rule | Before: the rule runs as Sam | actor | 10 |
+| v5-02 | Sam also leads the Payments API component, so new Payments API work lands with Sam. | rec:v5-before-ticket | Before: new work goes to Sam | assignee | 7 |
+| v5-03 | Sam is leaving. The admin does what admins do: suspend access. One click, no confirmation, and nothing says that anything depends on Sam. | rec:v5-suspend | Suspend access: one click | suspended | 10 |
+| v5-04 | A new Payments API ticket. It doesn't reach Sam, or whoever took over from Sam. Jira quietly falls back to the project's default assignee, Leo. No message. | rec:v5-ticket-after | Misrouted, silently | assignee | 11 |
+| v5-05 | Leo reports a payment incident. The rule should hand it to Priya. It stays with Leo. | rec:v5-rule-ticket-after | The rule didn't run | assignee | 7 |
+| v5-06 | The rule's audit log says why: some errors. The actor, Sam, no longer has permission to see the event. It now fails on every new ticket, and only someone who opens this log will know. | rec:v5-audit-after | Fails on every new ticket | error | 12 |
+| v5-07 | Not everything broke. The team board still loads, because Sam's filter still runs. But it now belongs to an inactive account, so only an admin can take it over. | rec:v5-board-after | Still works, no owner | — | 10 |
+| v5-08 | Two silent failures, found only by digging after the fact. | card:statement | Found after, by digging | — | 5 |
+| v5-09 | So we restored Sam's access, and asked Loose Ends first. | rec:v5-restore | Restore, then check | restore | 5 |
+| v5-10 | Four things would break, lock or go dark: the filter and the board on it, the component that routes new work, and an open ticket only Sam has worked on. | rec:v5-case (scan → findings) | 4 found before the click | findings | 13 |
+| v5-11 | And it won't call Sam ready. Apps can't read automation rules, so until someone uploads the automation export, the verdict is Cannot determine. That export is where the failing rule lives. | rec:v5-case (verdict chip) | Automation: export needed | verdict | 12 |
+| v5-12 | Recorded live on our demo site on 15 December 2026. Results as filmed, including what didn't break. | card:end | — | — | 6 |
 
-After filming: log every result (including "did not break") in `docs/VERIFY-LOG.md`, rewrite the ⟲ lines, then build
-and render alone.
+Retakes: `npx tsx record/run.ts v5-before-rule v5-before-ticket` (Sam active), `v5-suspend`, then the `*-after`
+scenes, then `v5-restore` and `v5-case`. A retake of `v5-suspend` needs Sam restored first (Restore access).

@@ -84,3 +84,21 @@ describe('panelSummary (issue panel line)', () => {
       .toBe('4 flagged · nothing blocks deactivation · 4 moved and checked');
   });
 });
+
+describe('rowSentence for MISROUTES', () => {
+  const s = snap([
+    obj('J8', 'OPS:10', { title: 'Payments API (OPS)', leadId: L, defaultAssigneeIsLead: true }),
+    obj('J7', 'OPS', { title: 'Ops (OPS)', leadId: L, defaultAssigneeIsLead: true }),
+  ]);
+  const a = analyse(s);
+  const sentence = (surface: string) => rowSentence(a.findings.find((f) => f.surface === surface)!, s);
+
+  // Filmed on a live site (V5, 15 Dec 2026): Jira does not keep sending work to a deactivated component lead.
+  it('J8 says new work falls back to the project default, not that it keeps going to the leaver', () => {
+    expect(sentence('J8')).toBe("Payments API (OPS): new work defaults to the component lead. After deactivation, new work stops reaching Maya Leaver and silently falls back to the project's default assignee.");
+  });
+
+  it('other routes say the work goes to someone else, or to nobody', () => {
+    expect(sentence('J7')).toBe('Ops (OPS): new work defaults to the project lead. After deactivation, new work meant for Maya Leaver goes to someone else, or to nobody.');
+  });
+});

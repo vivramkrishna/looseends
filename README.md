@@ -160,7 +160,7 @@ Editable in draw.io (the diagram is embedded in the SVG). Module-by-module notes
 
 ## How it works
 
-**Break modes** (one per finding): `BREAKS` stops working · `LOCKS` nobody else can edit · `DARK` nobody else can see · `MISROUTES` new work keeps going to them · `ORPHANS` keeps working with no owner · `KNOWLEDGE` only they know it · `STALE` still names them. Catalogue and status: [docs/SURFACES.md](docs/SURFACES.md). Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+**Break modes** (one per finding): `BREAKS` stops working · `LOCKS` nobody else can edit · `DARK` nobody else can see · `MISROUTES` new work meant for them goes to someone else · `ORPHANS` keeps working with no owner · `KNOWLEDGE` only they know it · `STALE` still names them. Catalogue and status: [docs/SURFACES.md](docs/SURFACES.md). Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 **Severity** (0–100, every term is a reason): base by surface + reach (shares, boards and dashboards using it, new items in 90 days) + criticality (runbook, priority, due before the last day, in progress) + exclusivity (sole editor/admin with no group +15, co-authored −20). Tiers: ≥70 critical, 45–69 high, 25–44 medium.
 

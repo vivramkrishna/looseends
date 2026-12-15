@@ -7,9 +7,10 @@ import { emulate, launch } from './browser';
 import { prepare, RAW, Rec } from './kit';
 import { openPage } from './scenes/common';
 import { app, features, fixIt } from './scenes/app';
+import { v5 } from './scenes/v5';
 
 const LIMIT_S = Number(process.env.LE_SCENE_LIMIT_S ?? 300);
-const ALL = { ...app, ...fixIt, ...features };
+const ALL = { ...app, ...fixIt, ...features, ...v5 };
 const want = process.argv.slice(2);
 if (!want.length) {
   console.log(Object.keys(ALL).join('\n'));

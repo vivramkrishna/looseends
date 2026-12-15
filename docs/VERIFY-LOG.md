@@ -378,3 +378,54 @@ Site `northwind-ops.atlassian.net`: free Cloud Developer Bundle (Jira, Confluenc
 - What changed: dependency overrides only (css-what 8.1.0, glob 14.0.9, domutils 4.1.2; `npm audit` 0). App code is
   unchanged since the 13 Dec Audit-tab fix.
 - **Not checked live** (human's instruction for this pass): the app was not opened on any site after this deploy.
+
+## V5 "Without Loose Ends": what suspending a user actually did (15 Dec 2026, northwind-ops, filmed)
+
+Test account **Sam Rivera** (invited, owns nothing real). Set-up as Maya (site admin), `video/record/v5-setup.ts` plus
+the Automation import:
+- Filter "Sam's open payments work" (id 10037, shared with LEOPS), owner moved to Sam; board "Payments team board"
+  (id 36) built on it.
+- Component "Payments API" (LEOPS, id 10035): lead Sam, default assignee = component lead.
+- Automation flow "Auto-triage new payment work" (LEOPS only, enabled): work item created + reporter is Leo → assign to
+  Priya. Imported from JSON; **the import resets the actor to "Automation for Jira"** even with "Import flow owners"
+  ticked, so the actor was set to Sam afterwards (Edit → ••• → Settings → Actor → Update flow).
+- **Not set up:** the Confluence page only Sam can edit. Confluence refuses a restriction that leaves out the admin who
+  sets it (400 "Must include yourself in user sections"), so it can't be staged without signing in as Sam. The
+  dashboard gadget and the daily filter subscription in the draft were not set up either.
+
+Before (Sam active): LEOPS-26 (component Payments API) → **assigned to Sam**; LEOPS-27 (reported by Leo) → **assigned
+to Priya** by the rule (audit log: Success).
+
+Suspend: Atlassian Administration → Directory → Users → Sam Rivera → ••• → **Suspend access**. **There is no
+confirmation dialog** and no warning about anything Sam holds; the page says "Suspended … They can't access your apps".
+Jira then reports Sam `active: false`.
+- Incident: while probing the menu I clicked Suspend access expecting a dialog; Sam was suspended off camera and restored
+  ("Restore access", also no dialog) within a minute, before any after-test. The filmed suspend is the second one.
+- Frames: the admin page shows the user's email; the recording kit now blurs any email-shaped text on the page
+  (`video/record/kit.ts`, BLUR_EMAILS_JS). Checked on the first and last frames of `v5-suspend`.
+
+After (Sam suspended):
+- **MISROUTES, silently:** LEOPS-28 (Payments API) → **Leo Park**, the project's default assignee. The component API
+  now reports `realAssigneeType: PROJECT_DEFAULT`, `isAssigneeTypeValid: false`. No message anywhere.
+- **BREAKS, silently:** LEOPS-29 (reported by Leo) stays with **Leo Park** instead of going to Priya. The rule's audit
+  log: "Some errors", "The flow actor doesn't have permission to view the event that triggered this flow". It fails on
+  every new work item (both after-tickets logged it).
+- **Did not break:** the Payments team board loads and its filter still runs (owner shown inactive, `owner.active:
+  false`).
+- Assigning LEOPS-28 to Sam is refused: 400 "User '…' cannot be assigned issues."
+- **Draft claim dropped:** the draft said Jira refuses to make a deactivated account the owner of anything ("can't
+  undo"). False: Jira still accepted the suspended Sam as lead of a new component (temp component, deleted at once).
+
+Restore, then Loose Ends (production 4.4.0): new case for Sam → scan → "If Sam Rivera were deactivated today, 4 things
+would break, lock or go dark": filter (J1 ORPHANS), board on it (J5 ORPHANS), Payments API (J8 MISROUTES), LEOPS-26
+(J9 KNOWLEDGE). Verdict **CANNOT DETERMINE** (automation not checked: needs the export, which is uploaded on the
+Verdict step, after Execute).
+- The rule's JSON from the internal rule API the export uses (`GET …/pro/rest/GLOBAL/rule/{uuid}`, from the rule page;
+  saved as `video/raw/automation-export-northwind.json`, not committed): `parseAutomationExport` reads 1 rule and it
+  names Sam. The Export flows wizard itself still hands the file over as a browser download that Playwright doesn't
+  see (no download event), as on 21 Nov.
+- **Bug found and fixed (wording):** the J8 row said "New work keeps going to Sam Rivera". Filmed: Jira doesn't do that,
+  it falls back to the project default. `src/engine/explain.ts` now says new work "stops reaching {name} and silently
+  falls back to the project's default assignee" for J8, and "goes to someone else, or to nobody" for other MISROUTES
+  rows; the README break-mode line matches. Tests: `test/engine/explain.test.ts` (2 new, 173 pass). **Needs a
+  production deploy** before the V5 Loose Ends scene is re-recorded.

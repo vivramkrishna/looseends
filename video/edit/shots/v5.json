@@ -1,0 +1,14 @@
+{
+  "v5-01": { "clip": "v5-before-rule", "from": "flow-0.5", "zoom": "auto", "maxRate": 2 },
+  "v5-02": { "clip": "v5-before-ticket", "from": "assignee-1.5", "zoom": "auto" },
+  "v5-03": { "clip": "v5-suspend", "from": 1, "zoom": "auto", "maxRate": 2 },
+  "v5-04": { "clip": "v5-ticket-after", "from": "assignee-1.5", "zoom": "auto" },
+  "v5-05": { "clip": "v5-rule-ticket-after", "from": "assignee-1.5", "zoom": "auto" },
+  "v5-06": { "clip": "v5-audit-after", "zoom": "auto", "maxRate": 2 },
+  "v5-07": { "clip": "v5-board-after", "zoom": "none" },
+  "v5-08": { "card": { "kind": "statement", "lines": ["The account was *suspended*.", "The work around it *failed quietly*."], "sub": "Misrouted work · a rule failing on every ticket · a board with no owner" } },
+  "v5-09": { "clip": "v5-restore", "zoom": "auto" },
+  "v5-10": { "clip": "v5-case", "from": "findings-0.5", "to": "verdict-0.5", "zoom": "none" },
+  "v5-11": { "clip": "v5-case", "from": "verdict-0.5", "to": "verdict+4", "zoom": "verdict" },
+  "v5-12": { "card": { "kind": "end", "title": "Find every loose end before someone leaves.", "lines": ["Recorded live on northwind-ops, 15 Dec 2026", "Every result: docs/VERIFY-LOG.md", "github.com/vivramkrishna/looseends"] } }
+}

@@ -1,6 +1,40 @@
 # Loose Ends: project status
 
-_Created 2026-11-27 by Claude. Updated 2026-12-15 (videos on YouTube, see the first section). Single source of truth for resuming without chat history._
+_Created 2026-11-27 by Claude. Updated 2026-12-15 (V5 filmed, waiting on a production deploy; see the first section). Single source of truth for resuming without chat history._
+
+## 15 Dec 2026, later (Claude): V5 filmed live; one wording bug fixed, waiting on a production deploy
+
+Human: "Yes, do V5" (deactivate a test user on northwind-ops and film what breaks).
+
+**Done:**
+- [x] Set-up on northwind-ops as Maya: filter "Sam's open payments work" (10037) owned by **Sam Rivera** behind
+  "Payments team board" (36); component "Payments API" (10035) led by Sam, default assignee = lead; automation flow
+  "Auto-triage new payment work" (actor Sam, LEOPS, enabled). Script: `video/record/v5-setup.ts`.
+- [x] Filmed (`video/record/scenes/v5.ts`, run via `record/run.ts`): before-rule, before-ticket, suspend, ticket-after,
+  rule-ticket-after, audit-after, board-after, restore, case. Sam is **restored** (active) now.
+- [x] Real results in `docs/VERIFY-LOG.md` (V5 section). Short version: new Payments API work silently goes to Leo
+  (project default); the rule fails on every new ticket ("flow actor doesn't have permission…"); the board still works;
+  Loose Ends finds 4 (filter, board, component, open ticket) and says CANNOT DETERMINE until the automation export is
+  uploaded. The draft's "can't undo" claim was false and is dropped.
+- [x] Recording kit blurs email-shaped text on every page (`video/record/kit.ts` BLUR_EMAILS_JS); checked on the admin
+  page frames.
+- [x] Script rewritten to the filmed results (`video/scripts/v5-without-loose-ends.md`), shots `video/edit/shots/v5.json`,
+  voice `public/voice/v5.json`, timeline built (1:54). V5 registered in `edit/build.ts` and `remotion/Root.tsx`.
+- [x] **Bug fixed:** the J8 (component lead) row said "New work keeps going to Sam Rivera". Filmed: Jira falls back to
+  the project default instead. `src/engine/explain.ts` (+2 tests, README break-mode line). Not deployed yet.
+
+**Blocked on the human [!]:** `forge deploy -e production` (the safety check refuses it for Claude, as on 14 Dec). No new
+scopes, so installs update in place.
+
+**Next action (after the deploy):** `cd video && LE_SCENE_LIMIT_S=600 npx tsx record/run.ts v5-case` (reopens Sam's case
+and rescans, so the row shows the new sentence) → `npx tsx edit/build.ts v5` → `npx remotion render remotion/index.ts V5
+out/v5.mp4 --concurrency=2` → thumbnail (`Thumbnail` with `tag: 'LIVE TEST'`) → upload Public with captions (human picks
+the mp4 in YouTube's dialog) → `npx tsx scripts/fill-links.ts v5=…` → VIDEOS.md / FINAL-CHECKLIST → push. Then the
+Devpost step below.
+
+Pitfalls learned: Admin "Suspend access" and "Restore access" act **with no confirmation dialog**; Automation import
+resets the actor to "Automation for Jira"; the shared `dismissNoise` clicks any "Close" button, which closes the
+automation editor and its audit-log panel; named zooms on full-width boxes do nothing (`frameBox` pads 1.5×).
 
 ## 15 Dec 2026 (Claude): V1–V4 on YouTube, links filled
 

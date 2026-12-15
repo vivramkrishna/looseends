@@ -32,8 +32,32 @@ const CURSOR_JS = `(() => {
   document.addEventListener('DOMContentLoaded', make);
 })();`;
 
+// Blurs any on-screen text that looks like an email address (admin pages show them), so none reaches a frame.
+export const BLUR_EMAILS_JS = `(() => {
+  const re = /[\\w.+-]+@[\\w-]+\\.[\\w.]+/;
+  const scan = () => {
+    const root = document.body || document.documentElement;
+    if (!root) return 0;
+    let hit = 0;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      const el = n.parentElement;
+      if (!el || el.tagName === 'STYLE' || el.tagName === 'SCRIPT') continue;
+      if (re.test(n.nodeValue || '')) { hit++; if (el.style.filter !== 'blur(7px)') el.style.setProperty('filter', 'blur(7px)', 'important'); }
+    }
+    return hit;
+  };
+  window.__psBlurScan = scan;
+  // Timers, not requestAnimationFrame: rAF pauses in background tabs. The interval also catches re-renders.
+  let queued = false;
+  const queue = () => { if (!queued) { queued = true; setTimeout(() => { queued = false; scan(); }, 0); } };
+  new MutationObserver(queue).observe(document, { subtree: true, childList: true, characterData: true });
+  setInterval(scan, 200);
+})();`;
+
 export async function prepare(ctx: BrowserContext): Promise<void> {
   await ctx.addInitScript(CURSOR_JS);
+  await ctx.addInitScript(BLUR_EMAILS_JS);
 }
 
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);

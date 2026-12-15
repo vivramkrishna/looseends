@@ -105,8 +105,8 @@ How Loose Ends is built, from a scan to a deactivation gate that can't be edited
 Source, benchmark and verify log: https://github.com/vivramkrishna/looseends
 ```
 
-V5 (without Loose Ends) is a script only (`video/scripts/v5-without-loose-ends.md`); it needs a test user deactivated
-on your yes.
+V5 (without Loose Ends) was filmed live on 15 Dec (a test user suspended, then restored; results in
+docs/VERIFY-LOG.md). It renders after one production deploy (a wording fix the filming found), then uploads like V1–V4.
 
 ## 3. Send Claude the URLs (you); Claude swaps them in and pushes · DONE 15 Dec (Devpost URL still to add)
 
