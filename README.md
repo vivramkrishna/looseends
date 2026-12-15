@@ -15,7 +15,7 @@
 [![Demo video](https://img.shields.io/badge/YouTube-4%3A06%20demo-FF0000?logo=youtube&logoColor=white)](https://youtu.be/IN_x4nMTcKE)
 [![MIT](https://img.shields.io/badge/licence-MIT-lightgrey)](LICENSE)
 
-Codegeist 2026 entry · **Apps for Business Teams** · bonus prizes: Teamwork Graph, Agents, MCP · Devpost: <!--link:devpost-->_coming soon_<!--/link-->
+Codegeist 2026 entry · **Apps for Business Teams** · bonus prizes: Teamwork Graph, Agents, MCP · Devpost: <!--link:devpost-->[devpost.com/software/loose-ends-h83unt](https://devpost.com/software/loose-ends-h83unt)<!--/link-->
 
 **Install:** [one-click install link][install-link] (Jira + Confluence, production, no Marketplace needed) · **Videos:** [submission video](https://youtu.be/IN_x4nMTcKE) and four more below · **Try it in 3 minutes:** [docs/JUDGES.md](docs/JUDGES.md) · **Site:** [vivramkrishna.github.io/looseends](https://vivramkrishna.github.io/looseends/)
 
