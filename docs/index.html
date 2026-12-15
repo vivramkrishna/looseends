@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loose Ends: find every loose end before someone leaves</title>
+<meta name="description" content="Loose Ends is an Atlassian Forge app that shows everything that will break, lock or go dark in Jira and Confluence before a person is deactivated, moves it to the right people, and proves every change. Codegeist 2026.">
+<meta property="og:title" content="Loose Ends: find every loose end before someone leaves">
+<meta property="og:description" content="Before an account is deactivated, see what breaks in Jira and Confluence, hand it over, and prove it. Atlassian Forge app, Codegeist 2026.">
+<meta property="og:image" content="https://vivramkrishna.github.io/looseends/images/video-thumbnail.jpg">
+<style>
+  :root {
+    --bg: #0b0f17; --panel: #121826; --line: #232c3f; --text: #e8ecf4; --muted: #9aa6bd;
+    --accent: #ffb547; --blue: #4c9aff; --green: #36b37e; --red: #ff5630;
+    --max: 1120px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  a { color: var(--blue); }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+  header { border-bottom: 1px solid var(--line); }
+  nav { display: flex; align-items: center; gap: 24px; height: 64px; }
+  nav .brand { font-weight: 800; color: var(--text); text-decoration: none; font-size: 19px; margin-right: auto; }
+  nav a { color: var(--muted); text-decoration: none; font-size: 15px; }
+  nav a:hover { color: var(--text); }
+  .hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center; padding: 72px 0 56px; }
+  .kicker { color: var(--blue); font-weight: 700; letter-spacing: .08em; font-size: 13px; text-transform: uppercase; }
+  h1 { font-size: clamp(38px, 5vw, 60px); line-height: 1.05; margin: 14px 0 18px; letter-spacing: -.02em; }
+  h1 em { font-style: normal; color: var(--accent); }
+  .lead { color: var(--muted); font-size: 19px; max-width: 34em; }
+  .ctas { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 30px; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px; border-radius: 10px; font-weight: 700; text-decoration: none; font-size: 16px; }
+  .btn.primary { background: #0052cc; color: #fff; }
+  .btn.primary:hover { background: #0065ff; }
+  .btn.ghost { border: 1px solid var(--line); color: var(--text); }
+  .btn.ghost:hover { border-color: var(--muted); }
+  .note { color: var(--muted); font-size: 14px; margin-top: 14px; }
+  .hero-video { display: block; position: relative; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 30px 80px rgba(0,0,0,.45); }
+  .hero-video img { display: block; width: 100%; height: auto; }
+  .play { position: absolute; inset: 0; display: grid; place-items: center; }
+  .play span { width: 74px; height: 74px; border-radius: 50%; background: rgba(255,0,0,.92); display: grid; place-items: center; box-shadow: 0 8px 30px rgba(0,0,0,.5); }
+  .play span::after { content: ""; border-left: 22px solid #fff; border-top: 14px solid transparent; border-bottom: 14px solid transparent; margin-left: 6px; }
+  .quote { text-align: center; font-size: clamp(22px, 2.6vw, 30px); font-weight: 700; padding: 40px 0 8px; }
+  .quote small { display: block; font-weight: 400; color: var(--muted); font-size: 17px; margin-top: 10px; }
+  section { padding: 56px 0; }
+  h2 { font-size: 30px; margin: 0 0 8px; letter-spacing: -.01em; }
+  .sub { color: var(--muted); margin: 0 0 30px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 22px; }
+  .stat b { display: block; font-size: 34px; color: var(--accent); line-height: 1.1; }
+  .stat span { color: var(--muted); font-size: 15px; }
+  .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; counter-reset: s; }
+  .step { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+  .step::before { counter-increment: s; content: counter(s); display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #1d2a44; color: var(--blue); font-weight: 800; margin-bottom: 10px; }
+  .step h3 { margin: 0 0 6px; font-size: 18px; }
+  .step p { margin: 0; color: var(--muted); font-size: 15px; }
+  .videos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .vcard { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; text-decoration: none; color: var(--text); display: block; transition: border-color .15s, transform .15s; }
+  .vcard:hover { border-color: var(--blue); transform: translateY(-2px); }
+  .vcard img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+  .vcard div { padding: 16px 18px 18px; }
+  .vcard h3 { margin: 0 0 4px; font-size: 18px; }
+  .vcard p { margin: 0; color: var(--muted); font-size: 15px; }
+  .len { color: var(--accent); font-weight: 700; font-size: 14px; }
+  .shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  figure { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  figure img { display: block; width: 100%; height: auto; }
+  figcaption { padding: 12px 14px; color: var(--muted); font-size: 14px; }
+  .links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .links a { display: block; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; text-decoration: none; color: var(--text); }
+  .links a:hover { border-color: var(--blue); }
+  .links b { display: block; margin-bottom: 4px; }
+  .links span { color: var(--muted); font-size: 14px; }
+  footer { border-top: 1px solid var(--line); padding: 28px 0 48px; color: var(--muted); font-size: 14px; }
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; padding-top: 40px; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .steps { grid-template-columns: 1fr 1fr; }
+    .videos, .shots, .links { grid-template-columns: 1fr; }
+    nav a:not(.brand):not(.btn) { display: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="#">Loose Ends</a>
+      <a href="#how">How it works</a>
+      <a href="#videos">Videos</a>
+      <a href="#proof">Proof</a>
+      <a href="https://github.com/vivramkrishna/looseends">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <div class="kicker">Atlassian Forge app · Codegeist 2026 · Apps for Business Teams</div>
+        <h1>Someone leaves.<br><em>What breaks?</em></h1>
+        <p class="lead">Before an account is deactivated, Loose Ends shows everything in Jira and Confluence that will break, lock or go dark, picks who should take each thing over, moves it, and checks every change.</p>
+        <div class="ctas">
+          <a class="btn primary" id="install" href="https://developer.atlassian.com/console/install/2ac8dcb6-c560-47d1-96e2-1e9af0454058?signature=AYABeHaCt8Za%2FRWQAf8OnJ1pZ3AAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBymoM85Jz4Bu2M%2Fs%2BQBIBJgAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDIZGQcR4rNpMaG8pWgIBEIA72qRhMAO44LC1k47%2B3JWLhPM7BrHTErdYkmfCDKLRJBver1KzQyyLUthg79Q53X3SvBARWHgrwbQVFFUAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgGR2yszIYnOqibVivrPj319AAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMffPk8Z8rqE2wWdpBAgEQgDvjKqtZhB7Nuw939RwQQMYI41cIyPMaS2NOhKMM%2FsRZpGQa29JjHPak95TMVMcP1mBCvgMTTclSMVoyzgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAbZK2QiAUKMwlZ3lJTJztnAAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAxf%2FZ9W15YA8jkg2AMCARCAOwNdnYlYWAtRM5rE%2BaGdJ8FfwSVZQQxzjQH6PCcO%2BwZblZceX8zyGbVX%2BRY4oYX5hTHpvo5DieUE%2BnDiAgAAAAAMAAAQAAAAAAAAAAAAAAAAANfH6%2B2TRZgf0qwkaZ7zWOX%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADL0iX0vTJvVfaPxPbJ0LBuhDhqxFY9st9TJUtFa0RS4W%2FKAdj%2BxGCYHeMt2dboXrm4bCR%2Bbr4ocTywy0aOYFWlI9Es%3D&product=jira&product=confluence">Install on your site</a>
+          <a class="btn ghost" href="https://youtu.be/IN_x4nMTcKE">▶ Watch the 4-minute demo</a>
+        </div>
+        <p class="note">Jira + Confluence Cloud · runs on Atlassian, no outside hosts, no AI model · <a href="https://github.com/vivramkrishna/looseends/blob/main/docs/JUDGES.md">try it in 3 minutes</a></p>
+      </div>
+      <a class="hero-video" href="https://youtu.be/IN_x4nMTcKE" aria-label="Watch the submission video on YouTube">
+        <img src="images/video-thumbnail.jpg" width="1920" height="1080" alt="Loose Ends: someone leaves, what breaks?">
+        <span class="play"><span></span></span>
+      </a>
+    </div>
+
+    <p class="quote">Deactivating someone removes their access.<small>Nothing moves what they were holding: the filter behind a board, the component that routes new work, the rule that runs as them, the page only they can edit.</small></p>
+  </div>
+
+  <section id="how">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <p class="sub">One case per person leaving, from scan to a ticket that can't close until it is safe.</p>
+      <div class="steps">
+        <div class="step"><h3>Scan</h3><p>24 surfaces across Jira and Confluence, read as the admin, with coverage for each.</p></div>
+        <div class="step"><h3>Impact</h3><p>What breaks, locks or goes dark if they were deactivated today, and why, row by row.</p></div>
+        <div class="step"><h3>Successors</h3><p>Who should take each thing over, from evidence only: roles, recent work, shares, Teamwork Graph.</p></div>
+        <div class="step"><h3>Move</h3><p>Approve, dry run, execute. Every change is read back; undo works while they are still active.</p></div>
+        <div class="step"><h3>Gate</h3><p>The offboarding ticket can't move to Done until the case is ready.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="proof">
+    <div class="wrap">
+      <h2>Measured, not claimed</h2>
+      <p class="sub">Numbers from the benchmark and the live demo site, each with its source in the repo.</p>
+      <div class="stats">
+        <div class="stat"><b>544 / 544</b><span>blocking objects found on the frozen holdout. "Assignee = leaver" finds 0.</span></div>
+        <div class="stat"><b>24</b><span>surfaces checked across Jira and Confluence, each with its own coverage line.</span></div>
+        <div class="stat"><b>48 / 48</b><span>changes on the demo site read back from Jira or Confluence after moving.</span></div>
+        <div class="stat"><b>173</b><span>automated tests, plus a live check that plants 30 problems and finds them.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="videos">
+    <div class="wrap">
+      <h2>Videos</h2>
+      <p class="sub">Four more besides the <a href="https://youtu.be/IN_x4nMTcKE">submission video</a>, all recorded on a real Atlassian site, with captions.</p>
+      <div class="videos">
+        <a class="vcard" id="v5" href="https://github.com/vivramkrishna/looseends/blob/main/docs/submission/VIDEOS.md"><img src="images/videos/v5.jpg" alt="" loading="lazy"><div><span class="len">1:54</span><h3>Without Loose Ends: a live test</h3><p>We suspended a user with nothing checked first. What broke, and what didn't.</p></div></a>
+        <a class="vcard" href="https://youtu.be/VxPEugdfaj0"><img src="images/videos/v2.jpg" alt="" loading="lazy"><div><span class="len">3:19</span><h3>Judge walkthrough</h3><p>The 3-minute guide, step by step.</p></div></a>
+        <a class="vcard" href="https://youtu.be/oInfJUa896k"><img src="images/videos/v3.jpg" alt="" loading="lazy"><div><span class="len">6:23</span><h3>Complete feature guide</h3><p>Every feature, one chapter each.</p></div></a>
+        <a class="vcard" href="https://youtu.be/vqsQG5DssNY"><img src="images/videos/v4.jpg" alt="" loading="lazy"><div><span class="len">3:18</span><h3>How Loose Ends is built</h3><p>One service, resumable scans, the engine, the gate.</p></div></a>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>On a real site</h2>
+      <p class="sub">Screenshots from the demo site, northwind-ops.</p>
+      <div class="shots">
+        <figure><img src="evidence/impact-headline.png" alt="Impact: 36 things would break, lock or go dark" loading="lazy"><figcaption>Impact: what would break, lock or go dark</figcaption></figure>
+        <figure><img src="evidence/successors.png" alt="Successors suggested from evidence" loading="lazy"><figcaption>Successors, from evidence only</figcaption></figure>
+        <figure><img src="evidence/gate-blocked.png" alt="The offboarding ticket blocked by the gate" loading="lazy"><figcaption>The gate keeps the ticket open until it is safe</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Read more</h2>
+      <div class="links">
+        <a href="https://github.com/vivramkrishna/looseends/blob/main/docs/JUDGES.md"><b>Judge guide</b><span>Install, load demo data, see the result in 3 minutes.</span></a>
+        <a href="https://github.com/vivramkrishna/looseends"><b>Source code</b><span>MIT licence, tests and CI.</span></a>
+        <a href="https://github.com/vivramkrishna/looseends/blob/main/docs/BENCHMARK.md"><b>Benchmark</b><span>The holdout, the baselines, how it is scored.</span></a>
+        <a href="https://github.com/vivramkrishna/looseends/blob/main/docs/ARCHITECTURE.md"><b>Architecture</b><span>How the app is put together.</span></a>
+        <a href="https://github.com/vivramkrishna/looseends/blob/main/docs/VERIFY-LOG.md"><b>Verify log</b><span>Every live check, including what failed.</span></a>
+        <a href="https://github.com/vivramkrishna/looseends/blob/main/docs/PRIVACY.md"><b>Privacy</b><span>What it reads, what it stores, what it never sends.</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">Loose Ends · Codegeist 2026 entry · <a href="https://github.com/vivramkrishna/looseends">github.com/vivramkrishna/looseends</a> · MIT licence</div>
+</footer>
+</body>
+</html>

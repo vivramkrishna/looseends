@@ -9,17 +9,28 @@
 [![Rovo](https://img.shields.io/badge/Rovo-agent%20%2B%203%20actions-6554C0)](#what-it-does)
 [![MCP](https://img.shields.io/badge/MCP-3%20tools-6554C0)](#what-it-does)
 [![Runs on Atlassian](https://img.shields.io/badge/Runs%20on-Atlassian-36B37E)](#trust-and-safety)
-[![Tests](https://img.shields.io/badge/tests-171%20passing-36B37E)](#development)
+[![Tests](https://img.shields.io/badge/tests-173%20passing-36B37E)](#development)
 [![Holdout](https://img.shields.io/badge/holdout-544%2F544%20blocking%20found-36B37E)](docs/BENCHMARK.md)
+[![Install](https://img.shields.io/badge/Install-Jira%20%2B%20Confluence-0052CC?logo=atlassian&logoColor=white)][install-link]
+[![Demo video](https://img.shields.io/badge/YouTube-4%3A06%20demo-FF0000?logo=youtube&logoColor=white)](https://youtu.be/IN_x4nMTcKE)
 [![MIT](https://img.shields.io/badge/licence-MIT-lightgrey)](LICENSE)
 
 Codegeist 2026 entry · **Apps for Business Teams** · bonus prizes: Teamwork Graph, Agents, MCP · Devpost: <!--link:devpost-->_coming soon_<!--/link-->
 
+**Install:** [one-click install link][install-link] (Jira + Confluence, production, no Marketplace needed) · **Videos:** [submission video](https://youtu.be/IN_x4nMTcKE) and four more below · **Try it in 3 minutes:** [docs/JUDGES.md](docs/JUDGES.md) · **Site:** [vivramkrishna.github.io/looseends](https://vivramkrishna.github.io/looseends/)
+
 [![Loose Ends: someone leaves, what breaks? Watch the videos](docs/images/video-thumbnail.jpg)](https://youtu.be/IN_x4nMTcKE)
 
-**Submission video (4:06):** <!--link:v1-->[youtu.be/IN_x4nMTcKE](https://youtu.be/IN_x4nMTcKE)<!--/link--> · **[All videos](docs/submission/VIDEOS.md)**: the submission video (the problem, how it breaks, the fix, how it is
-built), a step-by-step [judge walkthrough](https://youtu.be/VxPEugdfaj0), a [complete feature guide](https://youtu.be/oInfJUa896k)
-and an [architecture walkthrough](https://youtu.be/vqsQG5DssNY).
+**Submission video (4:06):** <!--link:v1-->[youtu.be/IN_x4nMTcKE](https://youtu.be/IN_x4nMTcKE)<!--/link-->. The problem, how it breaks, the fix and how it is built. More videos:
+
+| | Video | For |
+|---|---|---|
+| [<img src="docs/images/videos/v2.jpg" width="240" alt="Judge walkthrough">](https://youtu.be/VxPEugdfaj0) | **[Judge walkthrough (3:19)](https://youtu.be/VxPEugdfaj0)** | Following [JUDGES.md](docs/JUDGES.md) step by step |
+| [<img src="docs/images/videos/v5.jpg" width="240" alt="Without Loose Ends">]({{YOUTUBE_V5}}) | **[Without Loose Ends (1:54)]({{YOUTUBE_V5}})** | "Is this a real problem?" A user suspended on a live site with nothing checked first: what broke, what didn't |
+| [<img src="docs/images/videos/v3.jpg" width="240" alt="Complete feature guide">](https://youtu.be/oInfJUa896k) | **[Complete feature guide (6:23)](https://youtu.be/oInfJUa896k)** | Every feature, one chapter each |
+| [<img src="docs/images/videos/v4.jpg" width="240" alt="How it is built">](https://youtu.be/vqsQG5DssNY) | **[How Loose Ends is built (3:18)](https://youtu.be/vqsQG5DssNY)** | One service, resumable scans, the engine, the gate |
+
+Details and scripts: [docs/submission/VIDEOS.md](docs/submission/VIDEOS.md).
 
 > Deactivating someone removes their access. Nothing moves what they were holding.
 
@@ -269,3 +280,5 @@ Logs: [DECISIONS](docs/DECISIONS.md) · [FAILURES](docs/FAILURES.md) · [VERIFY-
 ## License
 
 MIT
+
+[install-link]: https://developer.atlassian.com/console/install/2ac8dcb6-c560-47d1-96e2-1e9af0454058?signature=AYABeHaCt8Za%2FRWQAf8OnJ1pZ3AAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBymoM85Jz4Bu2M%2Fs%2BQBIBJgAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDIZGQcR4rNpMaG8pWgIBEIA72qRhMAO44LC1k47%2B3JWLhPM7BrHTErdYkmfCDKLRJBver1KzQyyLUthg79Q53X3SvBARWHgrwbQVFFUAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgGR2yszIYnOqibVivrPj319AAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMffPk8Z8rqE2wWdpBAgEQgDvjKqtZhB7Nuw939RwQQMYI41cIyPMaS2NOhKMM%2FsRZpGQa29JjHPak95TMVMcP1mBCvgMTTclSMVoyzgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAbZK2QiAUKMwlZ3lJTJztnAAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAxf%2FZ9W15YA8jkg2AMCARCAOwNdnYlYWAtRM5rE%2BaGdJ8FfwSVZQQxzjQH6PCcO%2BwZblZceX8zyGbVX%2BRY4oYX5hTHpvo5DieUE%2BnDiAgAAAAAMAAAQAAAAAAAAAAAAAAAAANfH6%2B2TRZgf0qwkaZ7zWOX%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADL0iX0vTJvVfaPxPbJ0LBuhDhqxFY9st9TJUtFa0RS4W%2FKAdj%2BxGCYHeMt2dboXrm4bCR%2Bbr4ocTywy0aOYFWlI9Es%3D&product=jira&product=confluence

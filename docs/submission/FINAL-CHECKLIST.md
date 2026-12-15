@@ -105,8 +105,26 @@ How Loose Ends is built, from a scan to a deactivation gate that can't be edited
 Source, benchmark and verify log: https://github.com/vivramkrishna/looseends
 ```
 
-V5 (without Loose Ends) was filmed live on 15 Dec (a test user suspended, then restored; results in
-docs/VERIFY-LOG.md). It renders after one production deploy (a wording fix the filming found), then uploads like V1–V4.
+### V5 · `video/out/v5.mp4` (1:54) · Public · captions `v5.srt` · thumbnail `docs/images/videos/v5.jpg`
+
+Filmed live on 15 Dec (a test user suspended, then restored; results in docs/VERIFY-LOG.md).
+
+Title: `We suspended a Jira user with nothing checked first. Here is what broke.`
+
+Description:
+```
+Filmed live on our demo Jira site (15 Dec 2026) with a test account. We suspended Sam's access in Atlassian Administration: one click, no confirmation, nothing checked first.
+
+What happened:
+- New Payments API work silently went to the project's default assignee instead of the right person.
+- An automation rule running as Sam failed on every new ticket ("the flow actor doesn't have permission").
+- The team board kept working, but its filter now has no active owner.
+
+Then we restored Sam and asked Loose Ends first: 4 things found before the click, and no "ready" until the automation export is checked.
+
+Every result, including what didn't break: https://github.com/vivramkrishna/looseends/blob/main/docs/VERIFY-LOG.md
+Source, benchmark and guide: https://github.com/vivramkrishna/looseends
+```
 
 ## 3. Send Claude the URLs (you); Claude swaps them in and pushes · DONE 15 Dec (Devpost URL still to add)
 

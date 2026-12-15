@@ -33,6 +33,7 @@ live check (30 of 30) → limits.
 | V2 · Judge walkthrough | 3:19 | Judges following [JUDGES.md](../JUDGES.md) | [v2-judge-walkthrough.md](../../video/scripts/v2-judge-walkthrough.md) | <!--link:v2-->[youtu.be/VxPEugdfaj0](https://youtu.be/VxPEugdfaj0)<!--/link--> |
 | V3 · Complete feature guide | 6:23 | Admins evaluating Loose Ends; judges who want depth (14 chapters: start a case, scan and coverage, impact, successors, plan and execute, automation and verdict, runbook, the gate, ticket panel and agents, orphan sweep, team continuity, settings and audit, how it is built) | [v3-feature-guide.md](../../video/scripts/v3-feature-guide.md) | <!--link:v3-->[youtu.be/oInfJUa896k](https://youtu.be/oInfJUa896k)<!--/link--> |
 | V4 · How Loose Ends is built | 3:18 | Judges scoring technical implementation; developers (one service, resumable scan, Teamwork Graph, pure engine and benchmark, executor precheck and read-back, hash-chained audit, a gate that trusts app storage, read-only agents, jobs) | [v4-architecture.md](../../video/scripts/v4-architecture.md) | <!--link:v4-->[youtu.be/vqsQG5DssNY](https://youtu.be/vqsQG5DssNY)<!--/link--> |
+| V5 · Without Loose Ends (live test) | 1:54 | Anyone asking "is this a real problem?": a test user suspended on a live site with nothing checked first, what broke and what didn't, then the same person through Loose Ends | [v5-without-loose-ends.md](../../video/scripts/v5-without-loose-ends.md) | <!--link:v5-->to upload<!--/link--> |
 
 V3 chapters (paste into the YouTube description):
 
