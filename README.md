@@ -21,7 +21,7 @@ Codegeist 2026 entry · **Apps for Business Teams** · bonus prizes: Teamwork Gr
 
 [![Loose Ends: someone leaves, what breaks? Watch the videos](docs/images/video-thumbnail.jpg)](https://youtu.be/IN_x4nMTcKE)
 
-**Submission video (4:06):** <!--link:v1-->[youtu.be/IN_x4nMTcKE](https://youtu.be/IN_x4nMTcKE)<!--/link-->. The problem, how it breaks, the fix and how it is built. More videos:
+**Submission video (4:06):** <!--link:v1-->[youtu.be/IN_x4nMTcKE](https://youtu.be/IN_x4nMTcKE)<!--/link-->. The problem, how it breaks, the fix and how it is built. More videos ([playlist](https://www.youtube.com/playlist?list=PLCZxKVZXFdg8)):
 
 | | Video | For |
 |---|---|---|

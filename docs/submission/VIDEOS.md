@@ -1,5 +1,7 @@
 # Loose Ends videos
 
+All videos in one playlist: https://www.youtube.com/playlist?list=PLCZxKVZXFdg8
+
 V1 is the Codegeist submission video. V2 follows the judge path step by step. V3 covers every feature, one chapter
 each. V4 shows how it is built. V1–V3 were recorded live on the demo site
 `northwind-ops` with the **production** install (10–11 Dec 2026, [VERIFY-LOG](../VERIFY-LOG.md) "Recording-site reset,
