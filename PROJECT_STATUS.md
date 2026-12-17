@@ -2,6 +2,23 @@
 
 _Created 2026-11-27 by Claude. Updated 2026-12-17 (V5 public on YouTube; see the first section). Single source of truth for resuming without chat history._
 
+## 17 Dec 2026 (Claude): V5 public, playlist, end screens
+
+- [x] **V5 is Public**: https://youtu.be/CyngFkKvd24 (watch page: isPrivate false, isUnlisted false, playable). Title and
+  description from FINAL-CHECKLIST, custom thumbnail, in the playlist, not made for kids, no paid promotion, altered
+  content No, English, Science and technology. End screen imported from V1 (playlist + judge walkthrough). V5 links are
+  in README, docs/index.html (V5 card), DEVPOST.md and VIDEOS.md (committed 17 Dec).
+- [x] **Public playlist** "Loose Ends · Codegeist 2026": https://www.youtube.com/playlist?list=PLCZxKVZXFdg8 (V1→V5),
+  linked from README, VIDEOS.md and the site.
+- [x] **End screens** on V1 (playlist + V2), V2 (playlist + V3), V3 (playlist + V4), V4 (playlist + V1), V5 (from V1).
+- [ ] V5 captions: only YouTube's automatic English track so far; upload `video/out/v5.srt` (Subtitles → V5 → Add
+  language/Upload file → With timing; the hidden `captions-file-loader` input).
+- [ ] Devpost story: add the V5 link (use the DEVPOST.md "About the project" line) and change "173 unit" to "175 unit";
+  add https://youtu.be/CyngFkKvd24 as the 8th try-it link (the empty 8th field is already there).
+- [!] Claude in Chrome disconnected mid-session on 17 Dec (V5 publish step); the items above need it back.
+- [!] Still the human's: `forge deploy -e production` (seed fix, not deployed: last production deploy is 15 Dec
+  01:41Z), Devpost personal/eligibility fields + bonus + Submit.
+
 ## 17 Dec 2026 (Claude): V5 uploaded, Public
 
 - [x] **V5 live: https://youtu.be/CyngFkKvd24** (Public, oEmbed confirms). Uploaded `v5-upload.mp4` (the CRF 25 copy,
