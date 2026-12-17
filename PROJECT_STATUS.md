@@ -30,9 +30,8 @@ _Created 2026-11-27 by Claude. Updated 2026-12-17 (V5 public on YouTube; see the
   details in docs/VERIFY-LOG.md (17 Dec). 177 tests.
 - [x] Human deployed 4.8.0: filters now pass; the dashboard step failed with the same kind of name clash. Fixed the
   same way (shared `withFreeName` helper), all other named objects checked. 178 tests.
-- [!] **Needs `forge deploy -e production` again (human).** Then: looseends-clean → Loose Ends (not DEV) → Cases →
-  Load demo data (resumes at the dashboard; expect "Exec overview (LEOPS<n>)") → open the demo case → Run the live
-  check (expect all found) → Add the gate for me → moving the demo ticket to Done is refused.
+- [x] Human deployed **4.9.0**. looseends-clean production: Load demo data completed (LEOPS2, ticket LEOPS2-9), scan
+  38 items, **live check 18 of 18**, gate added, moving LEOPS2-9 to Done refused (stays Backlog). See VERIFY-LOG 17 Dec.
 - Console URL (production): https://looseends-clean.atlassian.net/jira/settings/apps/2ac8dcb6-c560-47d1-96e2-1e9af0454058/4362ab76-8e5d-4339-8f42-95f968dd68e7
 - The site's Jira trial shows "5 days left" (bill 21 Dec).
 

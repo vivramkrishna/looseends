@@ -484,3 +484,11 @@ Verdict step, after Execute).
   gadget failure no longer makes a second dashboard. Test-first (the dashboard test failed with the live error).
   178 tests pass, typecheck and lint clean. Needs another production deploy; then Load demo data resumes at the
   dashboard step.
+- Production **4.9.0** (human). On looseends-clean's production install, Load demo data **completed** (resumed at the
+  dashboard step; project LEOPS2, offboarding ticket LEOPS2-9). Scan headline: "If Vivek Ramakrishna were deactivated
+  today, 38 things would break, lock or go dark" (LOCKS 2, DARK 2, MISROUTES 4, ORPHANS 14, KNOWLEDGE 16; more than
+  the DEV demo's 33 because the same person owns both demos). **Live check 18 of 18.** "Add the gate for me" put the
+  gate on the LEOPS2 workflow; moving LEOPS2-9 to Done through the REST API was refused with 400: "Loose Ends: not
+  ready to deactivate Vivek Ramakrishna: 8 item(s) still break, lock, go dark or misroute, 1 check(s) not done."
+  The ticket stayed in Backlog. The judge path (docs/JUDGES.md steps 1–3 and 5) now works on a Jira-only site that
+  already holds another demo.
