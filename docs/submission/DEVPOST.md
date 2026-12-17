@@ -74,7 +74,7 @@ leaver, has left the company in every test run and never once actually gone.
 **Before someone leaves, Loose Ends finds what will break, lock or go dark in Jira and Confluence, moves it to the right
 people with your approval, checks every change, and keeps the offboarding ticket open until nothing is left.**
 
-🎬 [Demo video (4:06)](https://youtu.be/IN_x4nMTcKE) · ▶️ [Judge walkthrough (3:19)](https://youtu.be/VxPEugdfaj0) · 📖 [Every feature (6:23)](https://youtu.be/oInfJUa896k) · 🏗️ [How it's built (3:18)](https://youtu.be/vqsQG5DssNY) · 🧪 [Live test, without Loose Ends (1:54)]({{YOUTUBE_V5}}) · 🌐 [Website](https://vivramkrishna.github.io/looseends/) · 🧭 [Judge guide](https://github.com/vivramkrishna/looseends/blob/main/docs/JUDGES.md) · 💻 [Source code (MIT)](https://github.com/vivramkrishna/looseends)
+🎬 [Demo video (4:06)](https://youtu.be/IN_x4nMTcKE) · ▶️ [Judge walkthrough (3:19)](https://youtu.be/VxPEugdfaj0) · 📖 [Every feature (6:23)](https://youtu.be/oInfJUa896k) · 🏗️ [How it's built (3:18)](https://youtu.be/vqsQG5DssNY) · 🧪 [Live test, without Loose Ends (1:54)](https://youtu.be/CyngFkKvd24) · 🌐 [Website](https://vivramkrishna.github.io/looseends/) · 🧭 [Judge guide](https://github.com/vivramkrishna/looseends/blob/main/docs/JUDGES.md) · 💻 [Source code (MIT)](https://github.com/vivramkrishna/looseends)
 
 ### Inspiration
 

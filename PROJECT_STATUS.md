@@ -1,6 +1,21 @@
 # Loose Ends: project status
 
-_Created 2026-11-27 by Claude. Updated 2026-12-15 (account renamed to Vivek Ramakrishna; V5 filmed, waiting on a production deploy; see the first sections). Single source of truth for resuming without chat history._
+_Created 2026-11-27 by Claude. Updated 2026-12-17 (V5 public on YouTube; see the first section). Single source of truth for resuming without chat history._
+
+## 17 Dec 2026 (Claude): V5 uploaded, Public
+
+- [x] **V5 live: https://youtu.be/CyngFkKvd24** (Public, oEmbed confirms). Uploaded `v5-upload.mp4` (the CRF 25 copy,
+  8 MB) through Claude in Chrome; the daily limit from 15 Dec had cleared. Title and description from FINAL-CHECKLIST V5
+  plus a line pointing at the site; thumbnail `docs/images/videos/v5.jpg`; playlist "Loose Ends · Codegeist 2026"; not
+  made for kids; no paid promotion; AI use "No" (the narration voice is synthetic, but none of YouTube's listed cases
+  apply); video language English (not set as the channel default).
+- [x] Links filled: `scripts/fill-links.ts v5=…` (README, VIDEOS.md, DEVPOST.md); V5 card in `docs/index.html`.
+- [ ] **Captions:** `video/out/v5.srt` was sent to the subtitle editor's file input (Subtitles → English → edit → ⋮ →
+  Upload file, "With timing"), then Claude in Chrome lost its connection before the result showed. Check
+  studio.youtube.com/video/CyngFkKvd24/translations: if the English track is still YouTube's automatic one, upload the
+  SRT again and press Publish in the editor.
+- Still open from 15 Dec: `forge deploy -e production` for the seed fix (human), Devpost Additional info (human), then
+  add the V5 link to the Devpost story and try-it links.
 
 ## 15 Dec 2026, evening (Claude): "do all of these" pass (V5, Devpost, production checks, seed fix)
 

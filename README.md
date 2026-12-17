@@ -26,7 +26,7 @@ Codegeist 2026 entry · **Apps for Business Teams** · bonus prizes: Teamwork Gr
 | | Video | For |
 |---|---|---|
 | [<img src="docs/images/videos/v2.jpg" width="240" alt="Judge walkthrough">](https://youtu.be/VxPEugdfaj0) | **[Judge walkthrough (3:19)](https://youtu.be/VxPEugdfaj0)** | Following [JUDGES.md](docs/JUDGES.md) step by step |
-| [<img src="docs/images/videos/v5.jpg" width="240" alt="Without Loose Ends">]({{YOUTUBE_V5}}) | **[Without Loose Ends (1:54)]({{YOUTUBE_V5}})** | "Is this a real problem?" A user suspended on a live site with nothing checked first: what broke, what didn't |
+| [<img src="docs/images/videos/v5.jpg" width="240" alt="Without Loose Ends">](https://youtu.be/CyngFkKvd24) | **[Without Loose Ends (1:54)](https://youtu.be/CyngFkKvd24)** | "Is this a real problem?" A user suspended on a live site with nothing checked first: what broke, what didn't |
 | [<img src="docs/images/videos/v3.jpg" width="240" alt="Complete feature guide">](https://youtu.be/oInfJUa896k) | **[Complete feature guide (6:23)](https://youtu.be/oInfJUa896k)** | Every feature, one chapter each |
 | [<img src="docs/images/videos/v4.jpg" width="240" alt="How it is built">](https://youtu.be/vqsQG5DssNY) | **[How Loose Ends is built (3:18)](https://youtu.be/vqsQG5DssNY)** | One service, resumable scans, the engine, the gate |
 
