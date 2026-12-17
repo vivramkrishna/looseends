@@ -27,10 +27,8 @@ _Created 2026-11-27 by Claude. Updated 2026-12-17 (V5 public on YouTube; see the
   made for kids; no paid promotion; AI use "No" (the narration voice is synthetic, but none of YouTube's listed cases
   apply); video language English (not set as the channel default).
 - [x] Links filled: `scripts/fill-links.ts v5=…` (README, VIDEOS.md, DEVPOST.md); V5 card in `docs/index.html`.
-- [ ] **Captions:** `video/out/v5.srt` was sent to the subtitle editor's file input (Subtitles → English → edit → ⋮ →
-  Upload file, "With timing"), then Claude in Chrome lost its connection before the result showed. Check
-  studio.youtube.com/video/CyngFkKvd24/translations: if the English track is still YouTube's automatic one, upload the
-  SRT again and press Publish in the editor.
+- [x] **Captions:** `video/out/v5.srt` uploaded with timing in the subtitle editor and published ("English subtitles
+  published"); YouTube's automatic track stays alongside it.
 - Still open from 15 Dec: `forge deploy -e production` for the seed fix (human), Devpost Additional info (human), then
   add the V5 link to the Devpost story and try-it links.
 
