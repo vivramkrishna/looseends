@@ -16,8 +16,12 @@ _Created 2026-11-27 by Claude. Updated 2026-12-17 (V5 public on YouTube; see the
 - [x] Devpost project details saved 17 Dec: V5 link added to the story links line, "175 unit" in the story, V5 as the
   8th try-it link (re-read from the edit page afterwards). Devpost's public page is behind a bot check, so curl cannot
   verify it; check it in a browser.
-- [!] Still the human's (all else is done): `forge deploy -e production` (seed fix, not deployed: last production deploy is 15 Dec
-  01:41Z), Devpost personal/eligibility fields + bonus + Submit.
+- [!] **Production deploy, round 3 (human):** 4.6.0 (01:08Z) and 4.7.0 (01:11:46Z) were both built before the
+  taken-filter-name fix (6f0a0ba, 01:12:01Z). Proof: both production failures (01:09:56Z, 01:13:03Z) are thrown at
+  seed/index.ts:200, which is the plain-name POST in the old code and the "already made" skip in the new. HEAD passes
+  177/177 and tsc. Run `cd /home/vivek/Work/code/looseends && npx forge deploy -e production`, then Load demo data on
+  looseends-clean production (resumes at filters) and the live check. Devpost personal/eligibility fields + bonus +
+  Submit are also still the human's.
 
 ## 17 Dec 2026, later (Claude): 4.6.0 checked on looseends-clean; second seed bug fixed
 
