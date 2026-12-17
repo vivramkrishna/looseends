@@ -20,7 +20,8 @@ only, and an app submitted for listing can't be shared by link (docs checked 17 
   installed on looseends-clean Jira. Seed bug F-017 found and fixed (shared code: it also helps the judges' app).
   Demo loads, live check 18/18, gate blocks (VERIFY-LOG 17 Dec, Jira-only edition). Tests 188; README/site/DEVPOST.md
   updated (the Devpost story itself still says 178).
-- [ ] Human: two production deploys (the safety check refuses Claude's):
+- [x] Edition production 2.1.0 deployed by the human (17 Dec), with the graph key and F-017.
+- [ ] Human: production deploy of the judges' app (the safety check refuses Claude's):
   `cd /home/vivek/Work/code/looseends/editions/jira && npx forge deploy -e production` (edition, with the graph key and
   F-017) and `cd /home/vivek/Work/code/looseends && npx forge deploy -e production` (judges' app, F-017).
 - [x] Claude: developer console (as notimportantupdatesonly@, via the account picker; Chrome's default Atlassian
