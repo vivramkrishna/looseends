@@ -105,7 +105,7 @@ How Loose Ends is built, from a scan to a deactivation gate that can't be edited
 Source, benchmark and verify log: https://github.com/vivramkrishna/looseends
 ```
 
-### V5 · `video/out/v5.mp4` (1:54) · Public · captions `v5.srt` · thumbnail `docs/images/videos/v5.jpg`
+### V5 · `video/out/v5.mp4` (1:54) · Public · captions `v5.srt` · thumbnail `docs/images/videos/v5.jpg` · **uploaded 17 Dec: https://youtu.be/CyngFkKvd24**
 
 Filmed live on 15 Dec (a test user suspended, then restored; results in docs/VERIFY-LOG.md).
 

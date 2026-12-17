@@ -451,3 +451,13 @@ Verdict step, after Execute).
   "Add the gate for me" → moving LEOPS3-9 to Done is refused: "Loose Ends: not ready to deactivate Vivek Ramakrishna:
   7 item(s) still break, lock, go dark or misroute, 1 check(s) not done." The production install on looseends-clean
   stays stuck at the filter step until production is deployed; then "Load demo data" resumes there.
+
+## 17 Dec 2026: V5 published, playlist and end screens
+
+- V5 https://youtu.be/CyngFkKvd24: watch page reports isPrivate false, isUnlisted false, playability OK; oEmbed 200
+  signed out. Custom captions track matches `video/out/v5.srt`.
+- End screens on V1–V5 (each: the public playlist plus the next video). Playlist
+  https://www.youtube.com/playlist?list=PLCZxKVZXFdg8 holds V1–V5.
+- Devpost project details re-read after save: V5 in the story and links, "175 unit" in the story.
+- Not re-checked: production still runs the 15 Dec 01:41Z deploy, which does not have the Components-field seed fix
+  (it needs `forge deploy -e production` by the human).

@@ -11,12 +11,12 @@ _Created 2026-11-27 by Claude. Updated 2026-12-17 (V5 public on YouTube; see the
 - [x] **Public playlist** "Loose Ends · Codegeist 2026": https://www.youtube.com/playlist?list=PLCZxKVZXFdg8 (V1→V5),
   linked from README, VIDEOS.md and the site.
 - [x] **End screens** on V1 (playlist + V2), V2 (playlist + V3), V3 (playlist + V4), V4 (playlist + V1), V5 (from V1).
-- [ ] V5 captions: only YouTube's automatic English track so far; upload `video/out/v5.srt` (Subtitles → V5 → Add
-  language/Upload file → With timing; the hidden `captions-file-loader` input).
-- [ ] Devpost story: add the V5 link (use the DEVPOST.md "About the project" line) and change "173 unit" to "175 unit";
-  add https://youtu.be/CyngFkKvd24 as the 8th try-it link (the empty 8th field is already there).
-- [!] Claude in Chrome disconnected mid-session on 17 Dec (V5 publish step); the items above need it back.
-- [!] Still the human's: `forge deploy -e production` (seed fix, not deployed: last production deploy is 15 Dec
+- [x] V5 captions: our own `v5.srt` is the published English track (first cues checked against the file), along with
+  YouTube's automatic track.
+- [x] Devpost project details saved 17 Dec: V5 link added to the story links line, "175 unit" in the story, V5 as the
+  8th try-it link (re-read from the edit page afterwards). Devpost's public page is behind a bot check, so curl cannot
+  verify it; check it in a browser.
+- [!] Still the human's (all else is done): `forge deploy -e production` (seed fix, not deployed: last production deploy is 15 Dec
   01:41Z), Devpost personal/eligibility fields + bonus + Submit.
 
 ## 17 Dec 2026 (Claude): V5 uploaded, Public
