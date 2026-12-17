@@ -2,6 +2,23 @@
 
 _Created 2026-11-27 by Claude. Updated 2026-12-17 (V5 public on YouTube; see the first section). Single source of truth for resuming without chat history._
 
+## 17 Dec 2026 (Claude): Marketplace listing, free Jira-only edition (in progress)
+
+Human chose the Marketplace bonus, then "free" (17 Dec). Facts: Atlassian lists Jira + Confluence Forge apps as paid
+only, and an app submitted for listing can't be shared by link (docs checked 17 Dec), so the listing is a second app.
+- [x] `scripts/edition-jira.ts` builds `editions/jira/` (git-ignored): same code, no Confluence scopes, no
+  `app.compatibility`, Jira-only Rovo description, own app ID (dummy until registered; saved to `editions/jira.app-id`),
+  optional `editions/jira.graph-queries.json` for the listed app's own `teammates` query key (D-028: keys are per app).
+  Tests: `test/scripts/edition-jira.test.ts` (6). Full suite 184, tsc clean.
+- [x] No code change needed for Jira-only: `people.ts` marks Confluence surfaces not applicable when the probe fails;
+  the verdict counts that as covered; the runbook step points at CSV; the seed skips Confluence.
+- [x] Listing images `docs/marketplace/` from `video/listing/render.mjs` (Jira-only shots: gate, successors, team,
+  orphans; crops kept clear of Confluence text). Listing copy and scope reasons: `docs/submission/MARKETPLACE.md`.
+- [ ] Human: `cd editions/jira && npx forge register "Loose Ends" -s 96692ac8-b377-440e-b0f8-2544340cffa4 &&
+  npx forge deploy -e production`. Then Claude: save the ID, register the teammates query, set Sharing, create the
+  listing, submit, put the review ticket in Devpost's Marketplace field (bonus prize choice changes to Marketplace).
+- [ ] README/site/DEVPOST test count: 178 → 184 when the edition work is done.
+
 ## 17 Dec 2026 (Claude): V5 public, playlist, end screens
 
 - [x] **V5 is Public**: https://youtu.be/CyngFkKvd24 (watch page: isPrivate false, isUnlisted false, playable). Title and
