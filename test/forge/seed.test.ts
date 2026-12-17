@@ -103,3 +103,28 @@ describe('seed: demo filter names', () => {
     expect(st!.created).toHaveLength(3);
   });
 });
+
+describe('seed: demo dashboard name', () => {
+  it('picks another name when the admin already owns a dashboard called "Exec overview"', async () => {
+    const repo = memoryRepo();
+    await repo.setKv(SEED_KEY, { ...atFilterStep(), step: 6, filters: { 'My triage (private)': '7' } });
+    const names: string[] = [];
+    const http: Http = {
+      async request() { throw new Error('not used'); },
+      async json<T>(_product: string, method: string, path: string, body?: unknown): Promise<T> {
+        if (method === 'POST' && path === '/rest/api/3/dashboard') {
+          const name = (body as { name: string }).name;
+          // Seen live on looseends-clean production, 17 Dec 2026.
+          if (name === 'Exec overview') throw new HttpError(400, path, 'Dashboard with same name already exists.');
+          names.push(name);
+          return { id: '55', name } as T;
+        }
+        throw new Error(`stop at ${method} ${path}`); // the gadget is not part of this test
+      },
+    };
+    await expect(seedStep(http, repo, 'me')).rejects.toThrow(/stop at/);
+    expect(names).toEqual(['Exec overview (LEOPS2)']);
+    const st = await repo.getKv<SeedState>(SEED_KEY);
+    expect(st!.created).toEqual([{ kind: 'dashboard', id: '55', title: 'Exec overview (LEOPS2)' }]);
+  });
+});

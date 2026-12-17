@@ -476,4 +476,11 @@ Verdict step, after Execute).
   `st.filters` stays keyed by the plain name, so the board, gadget and live check are unchanged; filters already made
   are skipped on a retry; state is saved after each filter. Test-first: 2 tests in `test/forge/seed.test.ts` failed
   with the live error before the fix. 177 tests pass, typecheck and lint clean.
-- Needs another production deploy; then Load demo data resumes at the filter step on looseends-clean.
+- Production **4.8.0** (human): the three filters went through (the payments one under a new name), then the next
+  step failed the same way: `400 on /rest/api/3/dashboard: Dashboard with same name already exists.` Dashboard names
+  are unique per owner too. Every other named object was checked: the project and space already retry with a new key,
+  components and pages live inside the new project or space, and Jira allows duplicate board names.
+- **Fix:** one helper (`withFreeName`) now names both the filters and the "Exec overview" dashboard; a retry after a
+  gadget failure no longer makes a second dashboard. Test-first (the dashboard test failed with the live error).
+  178 tests pass, typecheck and lint clean. Needs another production deploy; then Load demo data resumes at the
+  dashboard step.

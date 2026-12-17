@@ -89,7 +89,7 @@ async function addDemoGadget(http: Http, st: SeedState) {
   });
   const row = st.expected.find((e) => e.surface === 'J1' && e.id === filterId);
   if (row) row.mode = 'DARK';
-  st.log.push('Added a "Filter results" gadget on the private filter to "Exec overview"');
+  st.log.push(`Added a "Filter results" gadget on the private filter to "${dash.title}"`);
 }
 
 export async function seedStep(http: Http, repo: Repo, me: string, now: () => number = Date.now): Promise<SeedState> {
@@ -117,6 +117,18 @@ export async function seedStep(http: Http, repo: Repo, me: string, now: () => nu
   };
   const pk = () => st.projectKey ?? DEMO_PROJECT_KEY;
   const save = async () => { await repo.setKv(SEED_KEY, st); return st; };
+  // Jira filter and dashboard names are unique per owner, so another demo on the same site (or one not fully
+  // removed) blocks the plain name (looseends-clean production, 17 Dec 2026): retry as "<name> (<key>)", then numbered.
+  const withFreeName = async <T>(base: string, create: (name: string) => Promise<T>): Promise<{ made: T; name: string }> => {
+    for (let n = 1; ; n++) {
+      const name = n === 1 ? base : `${base} (${pk()}${n === 2 ? '' : ` ${n - 1}`})`;
+      try {
+        return { made: await create(name), name };
+      } catch (e) {
+        if (!(taken(e) && n < MAX_KEY_TRIES)) throw e;
+      }
+    }
+  };
   const start = now();
 
   while (!st.done && now() - start < 10_000) {
@@ -197,20 +209,9 @@ export async function seedStep(http: Http, repo: Repo, me: string, now: () => nu
           { name: 'Exec weekly', jql: `project = ${pk()} AND updated >= -7d`, share: [{ type: 'authenticated' }] },
         ];
         for (const f of specs) {
-          if (st.filters[f.name]) continue; // made on an earlier try of this step
-          // Filter names are unique per owner, so another demo on the same site blocks the plain name
-          // (looseends-clean production, 17 Dec 2026). st.filters stays keyed by the plain name.
-          let made1: { id: string } | undefined;
-          let name = f.name;
-          for (let n = 1; !made1; n++) {
-            name = n === 1 ? f.name : `${f.name} (${pk()}${n === 2 ? '' : ` ${n - 1}`})`;
-            try {
-              made1 = await http.json<{ id: string }>('jira', 'POST', '/rest/api/3/filter', { name, jql: f.jql, description: DEMO_LABEL, sharePermissions: f.share });
-            } catch (e) {
-              if (taken(e) && n < MAX_KEY_TRIES) continue;
-              throw e;
-            }
-          }
+          if (st.filters[f.name]) continue; // made on an earlier try of this step; st.filters stays keyed by the plain name
+          const { made: made1, name } = await withFreeName(f.name, (name) =>
+            http.json<{ id: string }>('jira', 'POST', '/rest/api/3/filter', { name, jql: f.jql, description: DEMO_LABEL, sharePermissions: f.share }));
           st.filters[f.name] = String(made1.id);
           made({ kind: 'filter', id: String(made1.id), title: name }, { surface: 'J1', id: String(made1.id) });
           await save(); // a failure on the next filter must not re-create this one or drop it from Remove
@@ -227,11 +228,13 @@ export async function seedStep(http: Http, repo: Repo, me: string, now: () => nu
         break;
       }
       case 6: { // 8. dashboard shared with logged-in users, with a gadget on the private filter (J4: makes #5 DARK)
-        const d = await http.json<{ id: string; name: string }>('jira', 'POST', '/rest/api/3/dashboard', {
-          name: 'Exec overview', description: DEMO_LABEL, sharePermissions: [{ type: 'authenticated' }], editPermissions: [],
-        });
-        made({ kind: 'dashboard', id: String(d.id), title: 'Exec overview' }, { surface: 'J3', id: String(d.id) });
-        await save();
+        if (!st.created.some((o) => o.kind === 'dashboard')) { // a retry after a gadget failure must not make a second one
+          const { made: d, name } = await withFreeName('Exec overview', (name) => http.json<{ id: string; name: string }>('jira', 'POST', '/rest/api/3/dashboard', {
+            name, description: DEMO_LABEL, sharePermissions: [{ type: 'authenticated' }], editPermissions: [],
+          }));
+          made({ kind: 'dashboard', id: String(d.id), title: name }, { surface: 'J3', id: String(d.id) });
+          await save();
+        }
         await addDemoGadget(http, st);
         st.step++;
         break;

@@ -110,7 +110,7 @@ a time, usually after something has already broken.
 
 Forge UI Kit modules (`jira:adminPage`, `jira:globalPage`, `jira:issuePanel`, `jira:workflowValidator`, `rovo:agent`,
 `rovo:mcp`, scheduled triggers), Forge SQL and KVS, Jira and Confluence REST, and three persisted Teamwork Graph Cypher
-queries. Every decision comes from a pure TypeScript engine with no I/O: 177 unit, property, invariant and fake-site
+queries. Every decision comes from a pure TypeScript engine with no I/O: 178 unit, property, invariant and fake-site
 tests. A benchmark of synthetic orgs with a frozen holdout (15 orgs, 2,143 planted objects, never tuned on) gates every
 release, and CI runs it on every push.
 
