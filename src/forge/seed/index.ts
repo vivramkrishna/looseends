@@ -27,6 +27,8 @@ export interface SeedState {
   /** Keys actually used: a removed demo stays in the trash for 60 days and keeps its key, so a reload takes the next one. */
   projectKey?: string;
   spaceKey?: string;
+  /** A work item already made and recorded whose comment didn't post yet: posted first on the next pass. */
+  pendingComment?: { key: string; text: string };
 }
 
 export const SEED_VERSION = 3;
@@ -46,17 +48,35 @@ const ISSUES: Array<{ summary: string; priority?: string; dueInDays?: number; co
   { summary: 'Hand over the vendor escalation contacts', comment: 'Only I know the escalation path.' },
 ];
 
-const pause = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+type Sleep = (ms: number) => Promise<void>;
+const pause: Sleep = (ms) => new Promise<void>((r) => setTimeout(r, ms));
+
+/**
+ * Jira's answers while a brand-new project or work item settles: the creator's new role hasn't applied yet, or a
+ * just-created item isn't visible yet (looseends-clean, Jira-only listed app, 17 Dec 2026). Both cleared within
+ * seconds; the same calls answered 200 from the admin's browser right after.
+ */
+const settling = (e: unknown) => e instanceof HttpError && (
+  (e.status === 400 && /browse project permission/i.test(e.excerpt))
+  || (e.status === 404 && /does not exist or you do not have permission/i.test(e.excerpt)));
+
+async function whenSettled<T>(sleep: Sleep, call: () => Promise<T>): Promise<T> {
+  for (const wait of [2000, 4000]) {
+    try { return await call(); } catch (e) { if (!settling(e)) throw e; }
+    await sleep(wait);
+  }
+  return call();
+}
 
 /**
  * Create a demo work item. On a brand-new site a new project's permissions settle for a few seconds, and
  * Jira answers 400/403 meanwhile ("not on the appropriate screen", "no permission"): retry twice, then create
  * without the optional fields and assign in a second call (F-010).
  */
-async function createIssue(http: Http, fields: Record<string, unknown>, extras: Record<string, unknown>, log: string[], label: string): Promise<{ key: string }> {
+async function createIssue(http: Http, fields: Record<string, unknown>, extras: Record<string, unknown>, log: string[], label: string, sleep: Sleep): Promise<{ key: string }> {
   let last: unknown;
   for (const wait of [0, 3000, 6000]) {
-    if (wait) await pause(wait);
+    if (wait) await sleep(wait);
     try { return await http.json('jira', 'POST', '/rest/api/3/issue', { fields: { ...fields, ...extras } }); } catch (e) {
       if (!(e instanceof HttpError && (e.status === 400 || e.status === 403))) throw e;
       last = e;
@@ -92,7 +112,7 @@ async function addDemoGadget(http: Http, st: SeedState) {
   st.log.push(`Added a "Filter results" gadget on the private filter to "${dash.title}"`);
 }
 
-export async function seedStep(http: Http, repo: Repo, me: string, now: () => number = Date.now): Promise<SeedState> {
+export async function seedStep(http: Http, repo: Repo, me: string, now: () => number = Date.now, sleep: Sleep = pause): Promise<SeedState> {
   const st: SeedState = (await repo.getKv<SeedState>(SEED_KEY)) ?? {
     step: 0, issuesMade: 0, me, components: {}, filters: {}, created: [], expected: [], log: [], done: false,
   };
@@ -159,7 +179,7 @@ export async function seedStep(http: Http, repo: Repo, me: string, now: () => nu
         break;
       }
       case 1: { // the kanban template makes a board on its own filter, both owned by me
-        const boards = await http.json<{ values?: Array<{ id: number; name: string }> }>('jira', 'GET', p`/rest/agile/1.0/board?projectKeyOrId=${pk()}`);
+        const boards = await whenSettled(sleep, () => http.json<{ values?: Array<{ id: number; name: string }> }>('jira', 'GET', p`/rest/agile/1.0/board?projectKeyOrId=${pk()}`));
         for (const b of boards.values ?? []) {
           const cfg = await http.json<{ filter?: { id?: string | number; name?: string } }>('jira', 'GET', p`/rest/agile/1.0/board/${b.id}/configuration`);
           if (cfg.filter?.id !== undefined) made({ kind: 'filter', id: String(cfg.filter.id), title: cfg.filter.name ?? 'Board filter' }, { surface: 'J1', id: String(cfg.filter.id) });
@@ -178,8 +198,15 @@ export async function seedStep(http: Http, repo: Repo, me: string, now: () => nu
         st.step++;
         break;
       }
-      case 3: { // 3. eight work items assigned to me, three per pass
+      case 3: { // 3. eight work items assigned to me, up to three per pass
+        const comment = async (key: string, text: string) => {
+          await whenSettled(sleep, () => http.json('jira', 'POST', p`/rest/api/3/issue/${key}/comment`, { body: adf(text) }));
+          delete st.pendingComment;
+          await save();
+        };
+        if (st.pendingComment) await comment(st.pendingComment.key, st.pendingComment.text);
         for (const spec of ISSUES.slice(st.issuesMade, st.issuesMade + 3)) {
+          if (now() - start >= 10_000) break; // retries can make an item slow: leave the rest for the next call
           const fields: Record<string, unknown> = {
             project: { key: pk() }, issuetype: { name: 'Task' }, summary: spec.summary,
             assignee: { accountId: me }, labels: [DEMO_LABEL],
@@ -188,11 +215,12 @@ export async function seedStep(http: Http, repo: Repo, me: string, now: () => nu
           const extras: Record<string, unknown> = {};
           if (spec.priority) extras.priority = { name: spec.priority };
           if (spec.dueInDays !== undefined) extras.duedate = plusDays(now(), spec.dueInDays);
-          const issue = await createIssue(http, fields, extras, st.log, spec.summary);
-          if (spec.comment) await http.json('jira', 'POST', p`/rest/api/3/issue/${issue.key}/comment`, { body: adf(spec.comment) });
+          const issue = await createIssue(http, fields, extras, st.log, spec.summary, sleep);
           made({ kind: 'issue', id: issue.key, title: `${issue.key} ${spec.summary}` }, { surface: 'J9', id: issue.key });
           st.issuesMade++;
-          await save(); // a failure on the next item must not re-create this one (F-010)
+          if (spec.comment) st.pendingComment = { key: issue.key, text: spec.comment };
+          await save(); // recorded before its comment: a failure from here on must not re-create it (F-010, F-011)
+          if (spec.comment) await comment(issue.key, spec.comment);
         }
         if (st.issuesMade >= ISSUES.length) st.step++;
         break;

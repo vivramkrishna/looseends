@@ -4,7 +4,7 @@ _Created 2026-11-27 by Claude. Updated 2026-12-17 (V5 public on YouTube; see the
 
 ## 17 Dec 2026 (Claude): Marketplace listing, free Jira-only edition (in progress)
 
-Human chose the Marketplace bonus, then "free" (17 Dec). Facts: Atlassian lists Jira + Confluence Forge apps as paid
+Human: list on Marketplace, free, for the extra credit; the Devpost bonus stays Teamwork Graph (17 Dec). Facts: Atlassian lists Jira + Confluence Forge apps as paid
 only, and an app submitted for listing can't be shared by link (docs checked 17 Dec), so the listing is a second app.
 - [x] `scripts/edition-jira.ts` builds `editions/jira/` (git-ignored): same code, no Confluence scopes, no
   `app.compatibility`, Jira-only Rovo description, own app ID (dummy until registered; saved to `editions/jira.app-id`),
@@ -14,10 +14,20 @@ only, and an app submitted for listing can't be shared by link (docs checked 17 
   the verdict counts that as covered; the runbook step points at CSV; the seed skips Confluence.
 - [x] Listing images `docs/marketplace/` from `video/listing/render.mjs` (Jira-only shots: gate, successors, team,
   orphans; crops kept clear of Confluence text). Listing copy and scope reasons: `docs/submission/MARKETPLACE.md`.
-- [ ] Human: `cd editions/jira && npx forge register "Loose Ends" -s 96692ac8-b377-440e-b0f8-2544340cffa4 &&
-  npx forge deploy -e production`. Then Claude: save the ID, register the teammates query, set Sharing, create the
-  listing, submit, put the review ticket in Devpost's Marketplace field (bonus prize choice changes to Marketplace).
-- [ ] README/site/DEVPOST test count: 178 → 184 when the edition work is done.
+- [x] Human registered and deployed the edition: app **517f52ca-5678-44ed-88cf-7f98f3f227e0** (`editions/jira.app-id`).
+  A second registration, 10937b65-246c-4485-a740-ef98d29f2b01, is unused (the human may delete it in the console).
+- [x] Claude registered its `teammates` query (key in `editions/jira.graph-queries.json`), deployed development 2.1.0,
+  installed on looseends-clean Jira. Seed bug F-017 found and fixed (shared code: it also helps the judges' app).
+  Demo loads, live check 18/18, gate blocks (VERIFY-LOG 17 Dec, Jira-only edition). Tests 188; README/site/DEVPOST.md
+  updated (the Devpost story itself still says 178).
+- [ ] Human: two production deploys (the safety check refuses Claude's):
+  `cd /home/vivek/Work/code/looseends/editions/jira && npx forge deploy -e production` (edition, with the graph key and
+  F-017) and `cd /home/vivek/Work/code/looseends && npx forge deploy -e production` (judges' app, F-017).
+- [ ] Claude: developer console → app 517f52ca → Distribution → Sharing; complete the Developer Space setup the CLI
+  asks for; create the listing from `docs/submission/MARKETPLACE.md` with `docs/marketplace/` images; Privacy &
+  Security tab; submit; record the review ticket in MARKETPLACE.md, README and here.
+- Devpost: the bonus stays "Best apps with Teamwork Graph integration" (human, 17 Dec). Don't put the Marketplace link
+  into Devpost's bonus field.
 
 ## 17 Dec 2026 (Claude): V5 public, playlist, end screens
 

@@ -100,3 +100,18 @@ Append-only. Wrong behaviour → root cause → fix → measured effect.
   `node:crypto`; importing it from the console pulled that into the browser bundle.
 - **Fix:** moved it to its own module with no imports; the console imports only types from `audit.ts`.
 - **Effect:** deploy passed the same day. Rule kept: browser code imports types only from modules that use Node APIs.
+
+### F-017 (2026-12-17) Demo seed failed on the Jira-only listed app: Jira not settled yet
+- **Behaviour:** on looseends-clean (development install of the Jira-only edition, app 517f52ca), Load demo data
+  stopped with 400 "You must have the browse project permission to view this project" on the board lookup right after
+  the project was made. Continue loading then made four work items and stopped with 404 "Issue does not exist or you do
+  not have permission to see it" on the comment for LEOPS4-4, and the next call hit Forge's 25 s limit.
+- **Root cause:** Jira lags just after a create: the creator's new Administrators role and a new work item take a few
+  seconds to become visible. The same calls answered 200 from the admin's browser moments later. The item step also
+  posted a comment before recording the item, and did not watch the clock between items, so retries pushed one call
+  past 25 s.
+- **Fix:** the board lookup and comments retry those two answers (2 s, then 4 s); an item is recorded before its
+  comment, and a comment that didn't post is posted first on the next call; the item step stops when the call has
+  used its 10 s budget. Test-first: 4 tests failed with the live errors.
+- **Effect:** after removing the half-made demo, Load demo data finished in one go; live check 18 of 18; the gate
+  blocked LEOPS5-9.

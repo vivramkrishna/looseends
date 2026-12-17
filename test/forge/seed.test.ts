@@ -128,3 +128,99 @@ describe('seed: demo dashboard name', () => {
     expect(st!.created).toEqual([{ kind: 'dashboard', id: '55', title: 'Exec overview (LEOPS2)' }]);
   });
 });
+
+/**
+ * A fake Jira for the work-item step on a brand-new project, where Jira lags (looseends-clean, Jira-only listed app,
+ * 17 Dec 2026): a just-created item can answer 404 "does not exist or you do not have permission" for a moment.
+ */
+function freshProjectJira(opts: { commentFailures?: number; commentError?: HttpError } = {}) {
+  const issues: string[] = [];
+  const comments: string[] = [];
+  let failures = opts.commentFailures ?? 0;
+  const http: Http = {
+    async request() { throw new Error('not used'); },
+    async json<T>(_product: string, method: string, path: string, body?: unknown): Promise<T> {
+      if (method === 'POST' && path === '/rest/api/3/issue') {
+        const key = `LEOPS4-${issues.length + 1}`;
+        issues.push((body as { fields: { summary: string } }).fields.summary);
+        return { key } as T;
+      }
+      const c = /^\/rest\/api\/3\/issue\/([^/]+)\/comment$/.exec(path);
+      if (method === 'POST' && c) {
+        if (failures > 0) {
+          failures--;
+          throw opts.commentError ?? new HttpError(404, path, 'Issue does not exist or you do not have permission to see it.');
+        }
+        comments.push(c[1]!);
+        return {} as T;
+      }
+      throw new Error(`stop at ${method} ${path}`); // the filter step is not part of these tests
+    },
+  };
+  return { http, issues, comments };
+}
+
+const atIssueStep = (): SeedState => ({
+  step: 3, issuesMade: 0, me: 'me', projectId: '10000', projectKey: 'LEOPS4', components: { Payments: '1', Onboarding: '2' },
+  filters: {}, created: [], expected: [], log: [], done: false,
+});
+const noWait = async () => {};
+
+describe('seed: work items on a project Jira is still settling', () => {
+  it('waits out a "does not exist" answer on a comment and makes every item once', async () => {
+    const repo = memoryRepo();
+    await repo.setKv(SEED_KEY, atIssueStep());
+    const site = freshProjectJira({ commentFailures: 1 });
+    await expect(seedStep(site.http, repo, 'me', () => 0, noWait)).rejects.toThrow(/stop at/);
+    expect(site.issues).toHaveLength(8);
+    expect(new Set(site.issues).size).toBe(8);
+    expect(site.comments).toEqual(['LEOPS4-1', 'LEOPS4-4', 'LEOPS4-8']);
+  });
+
+  it('records an item before its comment, so a failed comment is posted on resume and the item is not made twice', async () => {
+    const repo = memoryRepo();
+    await repo.setKv(SEED_KEY, atIssueStep());
+    const broken = freshProjectJira({ commentFailures: 1, commentError: new HttpError(500, '/rest/api/3/issue/LEOPS4-1/comment', 'try again') });
+    await expect(seedStep(broken.http, repo, 'me', () => 0, noWait)).rejects.toThrow(/500/);
+    const after = await repo.getKv<SeedState>(SEED_KEY);
+    expect(after!.issuesMade).toBe(1);
+    expect(after!.created.map((o) => o.id)).toEqual(['LEOPS4-1']);
+
+    // Resume against the same site: the pending comment goes on LEOPS4-1, and LEOPS4-1 is not created again.
+    await expect(seedStep(broken.http, repo, 'me', () => 0, noWait)).rejects.toThrow(/stop at/);
+    expect(broken.issues).toHaveLength(8);
+    expect(broken.comments).toEqual(['LEOPS4-1', 'LEOPS4-4', 'LEOPS4-8']);
+  });
+
+  it('stops making items when the call has used its time, instead of running into the function limit', async () => {
+    const repo = memoryRepo();
+    await repo.setKv(SEED_KEY, atIssueStep());
+    const site = freshProjectJira();
+    let t = 0;
+    const st = await seedStep(site.http, repo, 'me', () => (t += 4_000), noWait); // every look at the clock costs 4 s
+    expect(st.done).toBe(false);
+    expect(site.issues.length).toBeGreaterThan(0);
+    expect(site.issues.length).toBeLessThan(3);
+    expect((await repo.getKv<SeedState>(SEED_KEY))!.issuesMade).toBe(site.issues.length);
+  });
+});
+
+describe('seed: board lookup right after the project is made', () => {
+  it('retries the "browse project permission" answer while the new role settles', async () => {
+    const repo = memoryRepo();
+    await repo.setKv(SEED_KEY, { ...atIssueStep(), step: 1 });
+    let refusals = 1;
+    const http: Http = {
+      async request() { throw new Error('not used'); },
+      async json<T>(_product: string, method: string, path: string): Promise<T> {
+        if (method === 'GET' && path.startsWith('/rest/agile/1.0/board?projectKeyOrId=LEOPS4')) {
+          if (refusals-- > 0) throw new HttpError(400, path, 'You must have the browse project permission to view this project.');
+          return { values: [] } as T;
+        }
+        throw new Error(`stop at ${method} ${path}`);
+      },
+    };
+    await expect(seedStep(http, repo, 'me', () => 0, noWait)).rejects.toThrow(/stop at .*component/);
+    expect((await repo.getKv<SeedState>(SEED_KEY))!.step).toBe(2);
+  });
+});

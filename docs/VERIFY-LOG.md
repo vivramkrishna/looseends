@@ -492,3 +492,18 @@ Verdict step, after Execute).
   ready to deactivate Vivek Ramakrishna: 8 item(s) still break, lock, go dark or misroute, 1 check(s) not done."
   The ticket stayed in Backlog. The judge path (docs/JUDGES.md steps 1–3 and 5) now works on a Jira-only site that
   already holds another demo.
+
+## 17 Dec 2026: the Jira-only edition (Marketplace app 517f52ca) on looseends-clean
+
+- Registered by the human (app `517f52ca-5678-44ed-88cf-7f98f3f227e0`, developer space "Vivek Ramakrishna Apps");
+  its own `teammates` persisted query registered by Claude (201, key in `editions/jira.graph-queries.json`).
+- Development install on looseends-clean Jira. The first Load demo data failed twice (F-017); fixed test-first,
+  redeployed development 2.1.0, removed the half-made LEOPS4 demo with Remove demo data.
+- Fresh Load demo data finished in one go (LEOPS5, ticket LEOPS5-9; Confluence skipped). Scan: "57 things would
+  break, lock or go dark" (counts LEOPS2/LEOPS3 demos of the other copies on the same site, same owner). Coverage:
+  every Confluence check "not on this site", 0 not fully checked; "Teamwork Graph: used for co-authors and teams".
+  Verdict at scan time CANNOT DETERMINE for the automation check (J15), as designed.
+- **Live check 18 of 18.** "Add the gate for me" put the gate on the LEOPS5 workflow; moving LEOPS5-9 to Done through
+  the REST API was refused with 400 ("12 item(s) still break, lock, go dark or misroute, 1 check(s) not done"); the
+  ticket stayed in Backlog.
+- 188 tests pass, tsc clean.

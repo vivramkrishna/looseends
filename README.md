@@ -9,7 +9,7 @@
 [![Rovo](https://img.shields.io/badge/Rovo-agent%20%2B%203%20actions-6554C0)](#what-it-does)
 [![MCP](https://img.shields.io/badge/MCP-3%20tools-6554C0)](#what-it-does)
 [![Runs on Atlassian](https://img.shields.io/badge/Runs%20on-Atlassian-36B37E)](#trust-and-safety)
-[![Tests](https://img.shields.io/badge/tests-178%20passing-36B37E)](#development)
+[![Tests](https://img.shields.io/badge/tests-188%20passing-36B37E)](#development)
 [![Holdout](https://img.shields.io/badge/holdout-544%2F544%20blocking%20found-36B37E)](docs/BENCHMARK.md)
 [![Install](https://img.shields.io/badge/Install-Jira%20%2B%20Confluence-0052CC?logo=atlassian&logoColor=white)][install-link]
 [![Demo video](https://img.shields.io/badge/YouTube-4%3A06%20demo-FF0000?logo=youtube&logoColor=white)](https://youtu.be/IN_x4nMTcKE)
@@ -72,7 +72,7 @@ blocking was open, **600 of 600** scenarios.
 
 | Criteria | Evidence |
 |---|---|
-| Technological implementation | Pure TypeScript engine with no I/O, resumable 12 s scan steps, read-back executor with undo, hash-chained audit, 178 tests, a frozen holdout with a release gate, CI on every push |
+| Technological implementation | Pure TypeScript engine with no I/O, resumable 12 s scan steps, read-back executor with undo, hash-chained audit, 188 tests, a frozen holdout with a release gate, CI on every push |
 | Design | "Try Loose Ends in 3 minutes" card in the app; one-click demo data; a case reads Scan → Impact → Successors → Approve → Dry run → Execute → Handover → Verdict; every row says why |
 | Potential impact | Atlassian's own tracker: AX-1166 (484 votes), ACCESS-720 (214); on the demo, 36 things would break, lock or go dark for one person, and the live check finds 30 of 30 planted problems |
 | Innovation | The other Codegeist 2026 handover entries cover knowledge silos, cover plans and shift handovers; the closest Marketplace app (Leaver Guard) is Jira-only. None checks Confluence locks, automation that runs as the person, or gates the offboarding ticket ([COMPETITORS.md](docs/COMPETITORS.md)) |
