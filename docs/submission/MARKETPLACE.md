@@ -97,15 +97,15 @@ No remote hosts: the manifest declares no `permissions.external` and no `llm` mo
 1. [x] **Partner (vendor) account**: "Vivek Ramakrishna Apps" (developer space `96692ac8-b377-440e-b0f8-2544340cffa4`,
    made for Plainsight, 12 Dec).
 2. [x] **Build the edition**: `npx tsx scripts/edition-jira.ts` (17 Dec; tests in `test/scripts/edition-jira.test.ts`).
-3. [ ] **Register it** (human: accepts Atlassian's terms): `cd editions/jira && npx forge register "Loose Ends" -s
+3. [x] **Register it** (human: accepts Atlassian's terms): `cd editions/jira && npx forge register "Loose Ends" -s
    96692ac8-b377-440e-b0f8-2544340cffa4`. Then rerun the build script so the new ID is saved to `editions/jira.app-id`;
    commit that file.
-4. [ ] **Deploy it** (human): `cd editions/jira && npx forge deploy -e production`.
-5. [ ] **Graph query** for the new app ID: register `teammates` (Cypher in README → Teamwork Graph) with
+4. [x] **Deploy it** (human): `cd editions/jira && npx forge deploy -e production`.
+5. [x] **Graph query** for the new app ID: register `teammates` (Cypher in README → Teamwork Graph) with
    `POST /gateway/api/twg/cypher-queries` from a site admin's browser, save `{ "teammates": "<key>" }` to
    `editions/jira.graph-queries.json`, rebuild and redeploy. Until then the edition says "Graph unavailable" and
    suggests successors from Jira history only.
-6. [ ] **Sharing**: developer console → the new app → Distribution → Edit → **Sharing** (not "within organization"),
+6. [x] **Sharing**: developer console → the new app → Distribution → Edit → **Sharing** (not "within organization"),
    Jira only, privacy URL above.
 7. [ ] **Create the listing**: Manage partner account → Create listing → pick the new app (NOT `2ac8dcb6…`) → paste
    the copy above, upload the images, add the links.

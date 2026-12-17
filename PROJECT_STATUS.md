@@ -23,8 +23,15 @@ only, and an app submitted for listing can't be shared by link (docs checked 17 
 - [ ] Human: two production deploys (the safety check refuses Claude's):
   `cd /home/vivek/Work/code/looseends/editions/jira && npx forge deploy -e production` (edition, with the graph key and
   F-017) and `cd /home/vivek/Work/code/looseends && npx forge deploy -e production` (judges' app, F-017).
-- [ ] Claude: developer console → app 517f52ca → Distribution → Sharing; complete the Developer Space setup the CLI
-  asks for; create the listing from `docs/submission/MARKETPLACE.md` with `docs/marketplace/` images; Privacy &
+- [x] Claude: developer console (as notimportantupdatesonly@, via the account picker; Chrome's default Atlassian
+  account is a different one) → app 517f52ca → Distribution: **Sharing with anyone**, Jira, company "Loose Ends",
+  support = GitHub issues, privacy = PRIVACY.md, stores personal data Yes (same as the judges' app). Developer Space
+  is already public on Marketplace (vendor 397066942); its only open prompt is Forge billing payment details (human
+  only, not needed inside the free allowance).
+- [!] Marketplace sign-in in Chrome stops on an error page at `marketplace.atlassian.com/SetCST` (tried three ways,
+  17 Dec). The human signs in to marketplace.atlassian.com/manage as notimportantupdatesonly@ once; then Claude
+  continues.
+- [ ] Claude: create the listing from `docs/submission/MARKETPLACE.md` with `docs/marketplace/` images; Privacy &
   Security tab; submit; record the review ticket in MARKETPLACE.md, README and here.
 - Devpost: the bonus stays "Best apps with Teamwork Graph integration" (human, 17 Dec). Don't put the Marketplace link
   into Devpost's bonus field.
