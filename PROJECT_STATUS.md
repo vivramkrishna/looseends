@@ -16,12 +16,14 @@ _Created 2026-11-27 by Claude. Updated 2026-12-17 (V5 public on YouTube; see the
 - [x] Devpost project details saved 17 Dec: V5 link added to the story links line, "175 unit" in the story, V5 as the
   8th try-it link (re-read from the edit page afterwards). Devpost's public page is behind a bot check, so curl cannot
   verify it; check it in a browser.
-- [!] **Production deploy, round 3 (human):** 4.6.0 (01:08Z) and 4.7.0 (01:11:46Z) were both built before the
-  taken-filter-name fix (6f0a0ba, 01:12:01Z). Proof: both production failures (01:09:56Z, 01:13:03Z) are thrown at
-  seed/index.ts:200, which is the plain-name POST in the old code and the "already made" skip in the new. HEAD passes
-  177/177 and tsc. Run `cd /home/vivek/Work/code/looseends && npx forge deploy -e production`, then Load demo data on
-  looseends-clean production (resumes at filters) and the live check. Devpost personal/eligibility fields + bonus +
-  Submit are also still the human's.
+- [x] **Production 4.9.0 (01:18:28Z) is live on looseends-clean** with both taken-name seed fixes (filters 6f0a0ba,
+  dashboard 52a6e1e; 178 tests). The demo loads, the live check finds 18 of 18, and the gate blocked LEOPS2-9 (production
+  log 01:20:58Z "gate LEOPS2-9: blocked"). Details in the "later" section below and VERIFY-LOG (3e578a1). 4.6.0 and 4.7.0
+  had been built before the fixes: their failures were thrown at seed/index.ts:200, the old plain-name POST.
+- [x] Devpost story test count updated to "178 unit" (re-read after save).
+- [!] **Still the human's:** Devpost Additional info (submitter type, country, province N/A, organization N/A, bonus
+  prize: recommend Best apps with Teamwork Graph integration, two survey ratings, three eligibility boxes) → Save →
+  Submit. Next action after that: add nothing; optionally re-check looseends-judge1 production before 21 Dec.
 
 ## 17 Dec 2026, later (Claude): 4.6.0 checked on looseends-clean; second seed bug fixed
 
@@ -569,3 +571,8 @@ final submission". Result, all pushed (77e481a, 8303efd, 47571db):
   The last full fresh-site run was 21 Nov; the button and steps were checked live on northwind 11 Dec.
 
 Next action: unchanged. Human: repo public, YouTube uploads, Devpost form (see the 13 Dec section).
+
+## 17 Dec 2026: install link for the submission form
+- [x] Submission form's "installation link" field: use the link already in `video/raw/install-link.txt`
+  (same as README.md, docs/JUDGES.md). Re-opened it today in the built-in browser: shows "Loose Ends, By Vivek
+  Ramakrishna (Loose Ends)", Get app, Jira + Confluence. No new link needed.
