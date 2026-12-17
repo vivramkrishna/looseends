@@ -461,3 +461,19 @@ Verdict step, after Execute).
 - Devpost project details re-read after save: V5 in the story and links, "175 unit" in the story.
 - Not re-checked: production still runs the 15 Dec 01:41Z deploy, which does not have the Components-field seed fix
   (it needs `forge deploy -e production` by the human).
+
+## 17 Dec 2026: production 4.6.0 on looseends-clean, a second seed failure
+
+- The human deployed **4.6.0** to production (the no-Components filter fix). On looseends-clean's production install,
+  Load demo data resumed at the filter step and failed again, differently:
+  `400 on /rest/api/3/filter: Filter with same name already exists.`
+- Root cause: Jira filter names are **unique per owner**. The DEV install's demo on the same site (15 Dec, project
+  LEOPS3) already owns "LEOPS open payments", so the production demo can't use the name. A judge hits the same thing
+  whenever an earlier demo's filters are still around. Second gap in the same step: it saved state only after all
+  three filters, so a failure on the second or third left the earlier ones out of the case log (Remove demo data
+  would not find them) and a retry tried to create them again.
+- **Fix** (`src/forge/seed/index.ts`, step 4): a taken name retries as "<name> (<project key>)", then with a number;
+  `st.filters` stays keyed by the plain name, so the board, gadget and live check are unchanged; filters already made
+  are skipped on a retry; state is saved after each filter. Test-first: 2 tests in `test/forge/seed.test.ts` failed
+  with the live error before the fix. 177 tests pass, typecheck and lint clean.
+- Needs another production deploy; then Load demo data resumes at the filter step on looseends-clean.

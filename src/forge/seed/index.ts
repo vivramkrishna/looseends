@@ -197,9 +197,23 @@ export async function seedStep(http: Http, repo: Repo, me: string, now: () => nu
           { name: 'Exec weekly', jql: `project = ${pk()} AND updated >= -7d`, share: [{ type: 'authenticated' }] },
         ];
         for (const f of specs) {
-          const made1 = await http.json<{ id: string }>('jira', 'POST', '/rest/api/3/filter', { name: f.name, jql: f.jql, description: DEMO_LABEL, sharePermissions: f.share });
+          if (st.filters[f.name]) continue; // made on an earlier try of this step
+          // Filter names are unique per owner, so another demo on the same site blocks the plain name
+          // (looseends-clean production, 17 Dec 2026). st.filters stays keyed by the plain name.
+          let made1: { id: string } | undefined;
+          let name = f.name;
+          for (let n = 1; !made1; n++) {
+            name = n === 1 ? f.name : `${f.name} (${pk()}${n === 2 ? '' : ` ${n - 1}`})`;
+            try {
+              made1 = await http.json<{ id: string }>('jira', 'POST', '/rest/api/3/filter', { name, jql: f.jql, description: DEMO_LABEL, sharePermissions: f.share });
+            } catch (e) {
+              if (taken(e) && n < MAX_KEY_TRIES) continue;
+              throw e;
+            }
+          }
           st.filters[f.name] = String(made1.id);
-          made({ kind: 'filter', id: String(made1.id), title: f.name }, { surface: 'J1', id: String(made1.id) });
+          made({ kind: 'filter', id: String(made1.id), title: name }, { surface: 'J1', id: String(made1.id) });
+          await save(); // a failure on the next filter must not re-create this one or drop it from Remove
         }
         st.step++;
         break;
